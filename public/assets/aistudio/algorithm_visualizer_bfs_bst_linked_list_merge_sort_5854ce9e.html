@@ -1,0 +1,2488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Algorithm Visualizer — BFS, BST, Linked List &amp; Merge Sort</title>
+  <style>
+    /* ==========================================================================
+       HIGH-CONTRAST DARK-SLATE THEME TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --bg-page: #0b1016;
+      --bg-card: #111822;
+      --bg-elevated: #17212f;
+      --bg-hover: #1f2d40;
+      --border: #253347;
+      --border-strong: #364a66;
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --yellow: #facc15;
+      --yellow-ink: #0b1016;
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.16);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.16);
+      --red: #f43f5e;
+      --red-soft: rgba(244, 63, 94, 0.16);
+      --violet: #c084fc;
+      --violet-soft: rgba(192, 132, 252, 0.16);
+      --amber: #fb923c;
+      --amber-soft: rgba(251, 146, 60, 0.16);
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", "SFMono-Regular", Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       NON-COMPRESSING SLIDE-OVER SIDEBAR & BACKDROP SCRIM
+       ========================================================================== */
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 12, 0.65);
+      backdrop-filter: blur(2px);
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .sidebar-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sidebar-drawer {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 270px;
+      z-index: 50;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border-strong);
+      box-shadow: 12px 0 40px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      padding: 14px 12px;
+      gap: 12px;
+      transform: translateX(-100%);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sidebar-drawer.open {
+      transform: translateX(0);
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sidebar-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .sidebar-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background-color 0.14s, color 0.14s, border-color 0.14s;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border-color: var(--sky);
+    }
+
+    .sidebar-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 2px;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.14s, border-color 0.14s;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .nav-item.active {
+      background: var(--sky-soft);
+      border-color: var(--sky);
+    }
+
+    .nav-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .nav-item-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .nav-tag {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--sky);
+      white-space: nowrap;
+    }
+
+    .nav-item.active .nav-tag {
+      background: var(--sky);
+      border-color: var(--sky);
+      color: var(--bg-page);
+    }
+
+    .nav-item-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .sidebar-footer {
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .sidebar-footer kbd {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       SLIM 44px TOP BAR
+       ========================================================================== */
+    .top-bar {
+      height: 44px;
+      flex-shrink: 0;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .menu-btn {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background-color 0.14s, border-color 0.14s;
+    }
+
+    .menu-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--sky);
+    }
+
+    .top-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      overflow-x: auto;
+    }
+
+    .top-hint {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .top-hint strong {
+      color: var(--yellow);
+      font-family: var(--font-mono);
+    }
+
+    .pill-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      font-family: var(--font-sans);
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+    }
+
+    .pill-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .pill-btn.active {
+      background: var(--sky-soft);
+      border-color: var(--sky);
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       TWO-COLUMN SINGLE-SCREEN WORKSPACE
+       ========================================================================== */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 10px;
+      padding: 10px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    /* ==========================================================================
+       LEFT COLUMN: DIAGRAM STAGE CARD + CONTROLS BAR
+       ========================================================================== */
+    .stage-card {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      background-color: var(--bg-card);
+      background-image: radial-gradient(circle at 1px 1px, #1e2a3b 1px, transparent 0);
+      background-size: 22px 22px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .stage-canvas {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    .stage-canvas svg {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      display: block;
+    }
+
+    /* Floating top-left legend pill */
+    .floating-legend {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      max-width: calc(100% - 20px);
+      z-index: 6;
+      background: rgba(11, 16, 22, 0.92);
+      backdrop-filter: blur(4px);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 5px 11px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 12px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .sw-white { background: #cbd5e1; border: 1.5px solid #94a3b8; }
+    .sw-gray  { background: #1e3a5f; border: 1.8px solid #38bdf8; }
+    .sw-black { background: #070a0f; border: 1.8px solid #64748b; }
+    .sw-amber { background: #fb923c; border: 1.5px solid #fed7aa; }
+    .sw-red   { background: #111822; border: 2px solid #f43f5e; }
+    .sw-violet { background: #111822; border: 2px solid #c084fc; }
+    .sw-sky   { background: #111822; border: 2px solid #38bdf8; }
+    .sw-box {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+    .sw-line {
+      display: inline-block;
+      width: 16px;
+      height: 0;
+      border-top: 2.5px solid;
+    }
+
+    /* Pinned bottom strip inside stage card */
+    .stage-footer {
+      flex-shrink: 0;
+      min-height: 44px;
+      padding: 6px 12px;
+      background: rgba(11, 16, 22, 0.96);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+    }
+
+    /* BFS Queue styles */
+    .queue-label { font-weight: 700; color: var(--text-primary); white-space: nowrap; }
+    .queue-dir {
+      font-family: var(--font-sans);
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+    .queue-track {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+    }
+    .queue-empty { color: var(--text-muted); font-size: 0.74rem; }
+    .queue-chip {
+      min-width: 26px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 5px;
+      background: var(--bg-elevated);
+      border: 1.6px solid var(--sky);
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 0.76rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .queue-chip.front { background: var(--sky-soft); color: #ffffff; }
+    .queue-chip.just-enqueued {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: #86efac;
+    }
+    .queue-status-badge {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-enqueue { background: var(--green-soft); color: #86efac; border: 1px solid var(--green); }
+    .badge-dequeue { background: var(--sky-soft); color: #bae6fd; border: 1px solid var(--sky); }
+
+    /* Linked List Call Stack chips */
+    .stack-label {
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .stack-track {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+    }
+    .stack-chip {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .stack-chip span {
+      font-family: var(--font-sans);
+      font-size: 0.64rem;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+    .stack-chip.waiting {
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+    }
+    .stack-chip.running {
+      background: var(--amber-soft);
+      color: #fdba74;
+      border-color: var(--amber);
+    }
+    .stack-chip.returned {
+      background: var(--green-soft);
+      color: #86efac;
+      border-color: var(--green);
+    }
+
+    /* Merge Sort operation summary strip */
+    .ms-summary-badge {
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .ms-badge-divide { background: var(--red-soft); color: #fda4af; border: 1px solid var(--red); }
+    .ms-badge-merge  { background: var(--green-soft); color: #86efac; border: 1px solid var(--green); }
+    .ms-badge-done   { background: var(--sky-soft); color: #bae6fd; border: 1px solid var(--sky); }
+    .ms-summary-text {
+      color: var(--text-primary);
+      font-size: 0.75rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ==========================================================================
+       PLAYBACK CONTROLS BAR (DIRECTLY UNDER DIAGRAM)
+       ========================================================================== */
+    .controls-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background-color 0.12s, border-color 0.12s;
+    }
+
+    .ctrl-btn:hover:not(:disabled) {
+      background: var(--bg-hover);
+      border-color: var(--sky);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .ctrl-btn.primary {
+      background: var(--sky);
+      border-color: var(--sky);
+      color: var(--bg-page);
+    }
+
+    .ctrl-btn.primary:hover:not(:disabled) {
+      background: #7dd3fc;
+    }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+    }
+
+    .speed-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    input[type="range"] {
+      accent-color: var(--sky);
+      width: 68px;
+      cursor: pointer;
+    }
+
+    .step-counter {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--text-primary);
+      min-width: 82px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       RIGHT COLUMN: PSEUDOCODE CARD + STEP EXPLANATION CARD
+       ========================================================================== */
+    .pseudo-card {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    .pseudo-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .context-banner {
+      flex-shrink: 0;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--sky);
+      border-radius: var(--radius-sm);
+      padding: 6px 9px;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .context-banner b,
+    .context-banner strong {
+      color: var(--text-primary);
+    }
+
+    .pseudocode-body {
+      flex: 1;
+      min-height: 0;
+      font-family: var(--font-mono);
+      font-size: clamp(0.68rem, 1.38vh, 0.84rem);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .code-line {
+      display: grid;
+      grid-template-columns: 16px 22px 1fr;
+      align-items: center;
+      padding: 2px 8px 2px 4px;
+      border-radius: 4px;
+      white-space: pre;
+      line-height: 1.32;
+      transition: background-color 0.1s, color 0.1s;
+    }
+
+    .code-line.active {
+      background-color: var(--yellow);
+      color: var(--yellow-ink);
+      font-weight: 700;
+    }
+
+    .line-arrow {
+      color: var(--yellow-ink);
+      font-size: 0.66rem;
+      visibility: hidden;
+      text-align: center;
+    }
+
+    .code-line.active .line-arrow {
+      visibility: visible;
+    }
+
+    .line-num {
+      color: var(--text-muted);
+      text-align: right;
+      padding-right: 8px;
+      user-select: none;
+      font-size: 0.68rem;
+    }
+
+    .code-line.active .line-num {
+      color: var(--yellow-ink);
+      font-weight: 700;
+    }
+
+    .kw {
+      font-weight: 700;
+      color: var(--sky);
+    }
+
+    .code-line.active .kw {
+      color: var(--yellow-ink);
+    }
+
+    .ref-box {
+      flex-shrink: 0;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .ref-box strong {
+      color: var(--sky);
+    }
+
+    .explanation-card {
+      flex-shrink: 0;
+      min-height: 76px;
+      max-height: 110px;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--yellow);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 0.81rem;
+      line-height: 1.45;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .exp-phase {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--yellow);
+    }
+
+    .explanation-card code {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--yellow);
+      padding: 0 4px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .explanation-card b,
+    .explanation-card strong {
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       SVG ELEMENT STYLES (BFS, BST, LINKED LIST, MERGE SORT)
+       ========================================================================== */
+    /* BFS */
+    .edge-base { stroke: #334155; stroke-width: 2.5; stroke-linecap: round; }
+    .edge-tree { stroke: var(--green); stroke-width: 3.6; stroke-linecap: round; }
+    .edge-inspect {
+      stroke: var(--violet);
+      stroke-width: 4;
+      stroke-dasharray: 7 5;
+      stroke-linecap: round;
+      animation: dash-flow 0.65s linear infinite;
+    }
+    @keyframes dash-flow { to { stroke-dashoffset: -12; } }
+
+    .node-group { cursor: grab; }
+    .node-group:active { cursor: grabbing; }
+    .node-circle { transition: fill 0.18s ease, stroke 0.18s ease; }
+    .node-label {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+    .dist-badge-bg { fill: #0b1016; stroke: #364a66; stroke-width: 1.2; rx: 5; ry: 5; }
+    .dist-badge-text {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      fill: var(--text-primary);
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+    .role-badge-bg { rx: 5; ry: 5; }
+    .role-badge-text {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      fill: #0b1016;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    /* BST */
+    .bst-node { transition: transform 0.9s ease, opacity 0.9s ease; }
+
+    /* Linked List */
+    .ll-th { font-family: var(--font-mono); font-size: 15px; font-weight: 700; fill: var(--text-primary); }
+    .ll-ts { font-family: var(--font-mono); font-size: 12px; fill: var(--text-secondary); }
+    .ll-box { fill: var(--bg-elevated); stroke: var(--border-strong); stroke-width: 1.8; }
+    .ll-amber rect { fill: var(--amber-soft); stroke: var(--amber); stroke-width: 2.2; }
+    .ll-amber text { fill: #fdba74; }
+    .ll-green rect { fill: var(--green-soft); stroke: var(--green); stroke-width: 2; }
+    .ll-green text { fill: #86efac; }
+
+    /* Merge Sort Diamond Tree */
+    .ms-side-label {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      text-anchor: middle;
+    }
+    .ms-cell-text {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- NON-COMPRESSING SLIDE-OVER SIDEBAR (STARTS OPEN ON LOAD) -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop open"></div>
+  <aside id="sidebar-drawer" class="sidebar-drawer open" aria-label="Algorithm selector">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <span class="sidebar-title">Algorithm Visualizers</span>
+        <span class="sidebar-sub">Pick an algorithm to begin</span>
+      </div>
+      <button id="btn-close-sidebar" class="icon-btn" title="Close sidebar (Esc)" aria-label="Close sidebar">&#10005;</button>
+    </div>
+
+    <nav id="sidebar-list" class="sidebar-list"></nav>
+
+    <div class="sidebar-footer">
+      <div><kbd>&larr;</kbd> <kbd>&rarr;</kbd> Step &middot; <kbd>Space</kbd> Play/Pause</div>
+      <div><kbd>R</kbd> Reset &middot; <kbd>Esc</kbd> Toggle sidebar</div>
+    </div>
+  </aside>
+
+  <!-- SLIM 44px TOP BAR -->
+  <header class="top-bar">
+    <div class="top-left">
+      <button id="btn-open-sidebar" class="menu-btn" title="Open Algorithms menu (Esc)">&#9776; Algorithms</button>
+      <div id="top-title" class="top-title"></div>
+    </div>
+    <div class="top-right">
+      <span id="top-hint" class="top-hint hidden"></span>
+      <div id="top-pills" class="pill-group"></div>
+    </div>
+  </header>
+
+  <!-- TWO-COLUMN SINGLE-SCREEN MAIN WORKSPACE -->
+  <main class="workspace">
+    <!-- LEFT COLUMN: DIAGRAM STAGE CARD + PLAYBACK CONTROLS BAR -->
+    <div class="col">
+      <section class="stage-card">
+        <div id="stage-canvas" class="stage-canvas"></div>
+        <div id="stage-footer" class="stage-footer hidden"></div>
+      </section>
+
+      <section class="controls-bar">
+        <div class="btn-group">
+          <button id="btn-prev" class="ctrl-btn" title="Previous Step (Left Arrow)">&#9664; Back</button>
+          <button id="btn-play" class="ctrl-btn primary" title="Play / Pause (Space)">&#9654; Play</button>
+          <button id="btn-next" class="ctrl-btn" title="Next Step (Right Arrow)">Next &#9654;</button>
+          <button id="btn-skip-init" class="ctrl-btn hidden" title="Jump to main while loop">Skip Init</button>
+          <button id="btn-reset" class="ctrl-btn" title="Reset (R)">&#8634; Reset</button>
+        </div>
+
+        <div class="controls-right">
+          <div class="speed-wrap">
+            <span>Speed</span>
+            <input id="speed-slider" type="range" min="250" max="1500" step="50" value="700" />
+          </div>
+          <span id="step-counter" class="step-counter">Step 0 / 0</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT COLUMN: PSEUDOCODE CARD + STEP EXPLANATION CARD -->
+    <div class="col">
+      <section class="pseudo-card">
+        <div class="pseudo-header">
+          <span id="pseudo-title">Pseudocode</span>
+          <span id="pseudo-sub">Line-by-Line</span>
+        </div>
+        <div id="context-banner" class="context-banner hidden"></div>
+        <div id="pseudocode-body" class="pseudocode-body"></div>
+        <div id="ref-box" class="ref-box hidden"></div>
+      </section>
+
+      <section id="explanation-card" class="explanation-card" aria-live="polite"></section>
+    </div>
+  </main>
+
+  <script>
+    /* ==========================================================================
+       SHARED SVG HELPER
+       ========================================================================== */
+    function createSvgEl(tag, attrs = {}) {
+      const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      return el;
+    }
+
+    /* ==========================================================================
+       1. BFS TRAVERSAL (CLRS 18 LINES)
+       ========================================================================== */
+    function createBfsVisualizer(onStateChange) {
+      const PRESETS = {
+        clrs: {
+          label: "CLRS Classic",
+          defaultSource: "s",
+          nodes: [
+            { id: "r", x: 110, y: 110 }, { id: "s", x: 250, y: 110 },
+            { id: "t", x: 390, y: 110 }, { id: "u", x: 530, y: 110 },
+            { id: "v", x: 110, y: 270 }, { id: "w", x: 250, y: 270 },
+            { id: "x", x: 390, y: 270 }, { id: "y", x: 530, y: 270 }
+          ],
+          edges: [
+            ["r","s"],["r","v"],["s","w"],["w","t"],["w","x"],
+            ["t","x"],["t","u"],["x","u"],["x","y"],["u","y"]
+          ]
+        },
+        compact: {
+          label: "Compact",
+          defaultSource: "A",
+          nodes: [
+            { id: "A", x: 110, y: 195 }, { id: "B", x: 260, y: 100 },
+            { id: "C", x: 260, y: 290 }, { id: "D", x: 420, y: 100 },
+            { id: "E", x: 420, y: 290 }, { id: "F", x: 545, y: 195 }
+          ],
+          edges: [
+            ["A","B"],["A","C"],["B","D"],["B","E"],["C","E"],["D","F"],["E","F"]
+          ]
+        },
+        disconnected: {
+          label: "Disconnected",
+          defaultSource: "s",
+          nodes: [
+            { id: "s", x: 95,  y: 195 }, { id: "a", x: 215, y: 105 },
+            { id: "b", x: 215, y: 285 }, { id: "c", x: 335, y: 195 },
+            { id: "d", x: 430, y: 105 }, { id: "x", x: 535, y: 130 },
+            { id: "y", x: 535, y: 275 }
+          ],
+          edges: [
+            ["s","a"],["s","b"],["a","c"],["b","c"],["c","d"],["x","y"]
+          ]
+        }
+      };
+
+      const CODE_LINES = [
+        { num: "",  html: `<strong>BFS(G, s)</strong>` },
+        { num: 1,   html: `<span class="kw">for</span> each vertex u &isin; G.V - {s}` },
+        { num: 2,   html: `    u.color = WHITE` },
+        { num: 3,   html: `    u.d = &infin;` },
+        { num: 4,   html: `    u.&pi; = NIL` },
+        { num: 5,   html: `s.color = GRAY` },
+        { num: 6,   html: `s.d = 0` },
+        { num: 7,   html: `s.&pi; = NIL` },
+        { num: 8,   html: `Q = &emptyset;` },
+        { num: 9,   html: `ENQUEUE(Q, s)` },
+        { num: 10,  html: `<span class="kw">while</span> Q &ne; &emptyset;` },
+        { num: 11,  html: `    u = DEQUEUE(Q)` },
+        { num: 12,  html: `    <span class="kw">for</span> each v &isin; G.Adj[u]` },
+        { num: 13,  html: `        <span class="kw">if</span> v.color == WHITE` },
+        { num: 14,  html: `            v.color = GRAY` },
+        { num: 15,  html: `            v.d = u.d + 1` },
+        { num: 16,  html: `            v.&pi; = u` },
+        { num: 17,  html: `            ENQUEUE(Q, v)` },
+        { num: 18,  html: `    u.color = BLACK` }
+      ];
+
+      let presetId = "clrs";
+      let nodes = [], edges = [], adj = {}, sourceId = "s";
+      let steps = [], stepIdx = 0, mainLoopIdx = 0, drag = null;
+      let svgEl = null, layerBase = null, layerTree = null, layerInspect = null, layerNodes = null;
+      let queueTrackEl = null, queueBadgeEl = null;
+
+      function buildAdj(ns, es) {
+        const a = {};
+        ns.forEach(n => { a[n.id] = []; });
+        es.forEach(([u, v]) => {
+          if (!a[u].includes(v)) a[u].push(v);
+          if (!a[v].includes(u)) a[v].push(u);
+        });
+        return a;
+      }
+
+      function fmtD(d) {
+        if (d === null || d === undefined) return "—";
+        return d === Infinity ? "∞" : String(d);
+      }
+
+      function buildTrace() {
+        const out = [];
+        const V = {};
+        nodes.forEach(n => { V[n.id] = { color: "NONE", d: null, pi: null }; });
+        const Q = [];
+        const push = (line, exp, opts = {}) => {
+          const snap = {};
+          for (const id of Object.keys(V)) snap[id] = { ...V[id] };
+          out.push({
+            line, exp, V: snap, Q: [...Q],
+            activeU: opts.activeU || null,
+            activeV: opts.activeV || null,
+            inspectEdge: opts.inspectEdge || null,
+            qAct: opts.qAct || null,
+            isMainLoopStart: Boolean(opts.isMainLoopStart)
+          });
+        };
+
+        push(0, `Ready to run <code>BFS(G, ${sourceId})</code>. Click <strong>Next</strong> or <strong>Play</strong>.`);
+        for (const u of nodes.map(n => n.id).filter(id => id !== sourceId)) {
+          push(1, `Init loop: select <code>u = ${u}</code> &isin; G.V - {${sourceId}}.`, { activeU: u });
+          V[u].color = "WHITE";
+          push(2, `Mark <code>${u}.color = WHITE</code> (unvisited).`, { activeU: u });
+          V[u].d = Infinity;
+          push(3, `Set <code>${u}.d = &infin;</code> (distance unknown).`, { activeU: u });
+          V[u].pi = "NIL";
+          push(4, `Set <code>${u}.&pi; = NIL</code> (no predecessor).`, { activeU: u });
+        }
+
+        V[sourceId].color = "GRAY";
+        push(5, `Discover source: set <code>${sourceId}.color = GRAY</code>.`, { activeU: sourceId });
+        V[sourceId].d = 0;
+        push(6, `Source distance is zero: <code>${sourceId}.d = 0</code>.`, { activeU: sourceId });
+        V[sourceId].pi = "NIL";
+        push(7, `Source has no parent: <code>${sourceId}.&pi; = NIL</code>.`, { activeU: sourceId });
+        Q.length = 0;
+        push(8, `Initialize empty FIFO queue <code>Q = &emptyset;</code>.`, { activeU: sourceId });
+        Q.push(sourceId);
+        push(9, `Enqueue source vertex: <code>ENQUEUE(Q, ${sourceId})</code>.`, {
+          activeU: sourceId, qAct: { type: "enqueue", v: sourceId }
+        });
+
+        let firstLoop = true;
+        while (Q.length > 0) {
+          push(10, `Check <code>Q &ne; &emptyset;</code>: <code>Q = [${Q.join(", ")}]</code> is non-empty.`, { isMainLoopStart: firstLoop });
+          firstLoop = false;
+          const u = Q.shift();
+          push(11, `Dequeue front vertex: <code>u = DEQUEUE(Q)</code> &rarr; <code>u = ${u}</code> (<code>d = ${V[u].d}</code>).`, {
+            activeU: u, qAct: { type: "dequeue", v: u }
+          });
+
+          for (const v of (adj[u] || [])) {
+            push(12, `Inspect neighbor <code>v = ${v}</code> &isin; <code>G.Adj[${u}]</code>.`, { activeU: u, activeV: v, inspectEdge: [u, v] });
+            const isW = V[v].color === "WHITE";
+            push(13, `Check <code>${v}.color == WHITE</code>: currently <code>${V[v].color}</code> &rarr; <strong>${isW ? "TRUE" : "FALSE"}</strong>.`, {
+              activeU: u, activeV: v, inspectEdge: [u, v]
+            });
+            if (isW) {
+              V[v].color = "GRAY";
+              push(14, `Mark <code>${v}.color = GRAY</code> (discovered &amp; queued).`, { activeU: u, activeV: v, inspectEdge: [u, v] });
+              V[v].d = V[u].d + 1;
+              push(15, `Set distance <code>${v}.d = ${u}.d + 1 = ${V[v].d}</code>.`, { activeU: u, activeV: v, inspectEdge: [u, v] });
+              V[v].pi = u;
+              push(16, `Set predecessor <code>${v}.&pi; = ${u}</code> (tree edge <code>${u} &rarr; ${v}</code>).`, { activeU: u, activeV: v, inspectEdge: [u, v] });
+              Q.push(v);
+              push(17, `Enqueue <code>${v}</code>: <code>ENQUEUE(Q, ${v})</code>.`, {
+                activeU: u, activeV: v, inspectEdge: [u, v], qAct: { type: "enqueue", v }
+              });
+            }
+          }
+
+          V[u].color = "BLACK";
+          push(18, `All neighbors of <code>${u}</code> explored: mark <code>${u}.color = BLACK</code> (finished).`, { activeU: u });
+        }
+
+        push(10, `Check <code>Q &ne; &emptyset;</code>: queue is empty &rarr; loop terminates.`, { isMainLoopStart: firstLoop });
+        const unreach = nodes.filter(n => V[n.id].color === "WHITE").map(n => n.id);
+        push(19, unreach.length
+          ? `<strong>BFS Complete!</strong> Shortest distances from <code>${sourceId}</code> found. Unreachable: <code>${unreach.join(", ")}</code> (<code>d = &infin;</code>).`
+          : `<strong>BFS Complete!</strong> All reachable vertices from <code>${sourceId}</code> are <code>BLACK</code> with shortest-path distances.`
+        );
+        return out;
+      }
+
+      function loadPreset(id) {
+        presetId = id;
+        const p = PRESETS[id];
+        nodes = p.nodes.map(n => ({ ...n }));
+        edges = p.edges.map(e => [...e]);
+        adj = buildAdj(nodes, edges);
+        sourceId = p.defaultSource;
+        steps = buildTrace();
+        const idx = steps.findIndex(s => s.isMainLoopStart);
+        mainLoopIdx = idx === -1 ? 0 : idx;
+        stepIdx = 0;
+      }
+
+      function clientToSvg(cx, cy) {
+        const pt = svgEl.createSVGPoint();
+        pt.x = cx; pt.y = cy;
+        const ctm = svgEl.getScreenCTM();
+        return ctm ? pt.matrixTransform(ctm.inverse()) : { x: 0, y: 0 };
+      }
+
+      function render() {
+        if (!svgEl) return;
+        const step = steps[stepIdx];
+        const R = 22;
+        layerBase.innerHTML = "";
+        layerTree.innerHTML = "";
+        layerInspect.innerHTML = "";
+        layerNodes.innerHTML = "";
+
+        const getPos = id => nodes.find(n => n.id === id);
+
+        edges.forEach(([aId, bId]) => {
+          const a = getPos(aId), b = getPos(bId);
+          layerBase.appendChild(createSvgEl("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: "edge-base" }));
+        });
+
+        for (const node of nodes) {
+          const st = step.V[node.id];
+          if (st && st.pi && st.pi !== "NIL") {
+            const p = getPos(st.pi);
+            const dx = node.x - p.x, dy = node.y - p.y, dist = Math.hypot(dx, dy) || 1;
+            const ux = dx / dist, uy = dy / dist;
+            layerTree.appendChild(createSvgEl("line", {
+              x1: p.x + ux * (R + 2), y1: p.y + uy * (R + 2),
+              x2: node.x - ux * (R + 6), y2: node.y - uy * (R + 6),
+              class: "edge-tree", "marker-end": "url(#bfs-tree-arrow)"
+            }));
+          }
+        }
+
+        if (step.inspectEdge) {
+          const [uId, vId] = step.inspectEdge;
+          const uP = getPos(uId), vP = getPos(vId);
+          layerInspect.appendChild(createSvgEl("line", { x1: uP.x, y1: uP.y, x2: vP.x, y2: vP.y, class: "edge-inspect" }));
+        }
+
+        nodes.forEach(node => {
+          const st = step.V[node.id];
+          const isU = step.activeU === node.id, isV = step.activeV === node.id;
+          const g = createSvgEl("g", { class: "node-group", transform: `translate(${node.x}, ${node.y})` });
+
+          let fill = "#1e293b", stroke = "#475569", sw = "2", dash = "4 3", textFill = "#94a3b8";
+          if (st.color === "WHITE") { fill = "#cbd5e1"; stroke = "#94a3b8"; sw = "2.2"; dash = "none"; textFill = "#0b1016"; }
+          else if (st.color === "GRAY") { fill = "#1e3a5f"; stroke = "#38bdf8"; sw = "2.8"; dash = "none"; textFill = "#f1f5f9"; }
+          else if (st.color === "BLACK") { fill = "#070a0f"; stroke = "#64748b"; sw = "2.4"; dash = "none"; textFill = "#94a3b8"; }
+
+          if (isU || isV) {
+            g.appendChild(createSvgEl("circle", {
+              r: R + 6, fill: "none",
+              stroke: isU ? "#fb923c" : "#c084fc",
+              "stroke-width": "2.6", "stroke-dasharray": isV ? "4 3" : "none"
+            }));
+          }
+
+          g.appendChild(createSvgEl("circle", { r: R, class: "node-circle", fill, stroke, "stroke-width": sw, "stroke-dasharray": dash }));
+          const lbl = createSvgEl("text", { class: "node-label", fill: textFill });
+          lbl.textContent = node.id;
+          g.appendChild(lbl);
+
+          const dText = `d=${fmtD(st.d)}`;
+          const bw = Math.max(38, dText.length * 7.2 + 10);
+          g.appendChild(createSvgEl("rect", { x: -bw / 2, y: R + 5, width: bw, height: 17, class: "dist-badge-bg" }));
+          const dl = createSvgEl("text", { x: 0, y: R + 13.5, class: "dist-badge-text" });
+          dl.textContent = dText;
+          g.appendChild(dl);
+
+          if (isU || isV) {
+            const rText = isU && isV ? "u,v" : (isU ? "u" : "v");
+            const rw = rText.length > 1 ? 30 : 20;
+            g.appendChild(createSvgEl("rect", {
+              x: -rw / 2, y: -R - 23, width: rw, height: 17,
+              fill: isU ? "#fb923c" : "#c084fc", class: "role-badge-bg"
+            }));
+            const rl = createSvgEl("text", { x: 0, y: -R - 14.5, class: "role-badge-text" });
+            rl.textContent = rText;
+            g.appendChild(rl);
+          }
+
+          g.addEventListener("pointerdown", e => {
+            e.preventDefault();
+            const pt = clientToSvg(e.clientX, e.clientY);
+            drag = { node, sx: e.clientX, sy: e.clientY, ox: node.x - pt.x, oy: node.y - pt.y, moved: false };
+            g.setPointerCapture(e.pointerId);
+          });
+          g.addEventListener("pointermove", e => {
+            if (!drag || drag.node !== node) return;
+            if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 5) drag.moved = true;
+            if (drag.moved) {
+              const pt = clientToSvg(e.clientX, e.clientY);
+              node.x = Math.max(36, Math.min(604, pt.x + drag.ox));
+              node.y = Math.max(44, Math.min(340, pt.y + drag.oy));
+              render();
+            }
+          });
+          g.addEventListener("pointerup", () => {
+            if (!drag || drag.node !== node) return;
+            const wasClick = !drag.moved;
+            drag = null;
+            if (wasClick && node.id !== sourceId) {
+              sourceId = node.id;
+              steps = buildTrace();
+              const idx = steps.findIndex(s => s.isMainLoopStart);
+              mainLoopIdx = idx === -1 ? 0 : idx;
+              stepIdx = 0;
+              render();
+              onStateChange();
+            }
+          });
+
+          layerNodes.appendChild(g);
+        });
+
+        queueTrackEl.innerHTML = "";
+        if (!step.Q.length) {
+          queueTrackEl.innerHTML = `<span class="queue-empty">&emptyset; (empty)</span>`;
+        } else {
+          step.Q.forEach((vId, idx) => {
+            const chip = document.createElement("div");
+            chip.className = "queue-chip" + (idx === 0 ? " front" : "");
+            if (step.qAct && step.qAct.type === "enqueue" && step.qAct.v === vId && idx === step.Q.length - 1) {
+              chip.classList.add("just-enqueued");
+            }
+            chip.textContent = vId;
+            queueTrackEl.appendChild(chip);
+          });
+        }
+        if (step.qAct) {
+          queueBadgeEl.classList.remove("hidden");
+          queueBadgeEl.className = "queue-status-badge " + (step.qAct.type === "enqueue" ? "badge-enqueue" : "badge-dequeue");
+          queueBadgeEl.textContent = step.qAct.type === "enqueue" ? `ENQUEUE(${step.qAct.v})` : `DEQUEUE() → ${step.qAct.v}`;
+        } else {
+          queueBadgeEl.classList.add("hidden");
+        }
+      }
+
+      loadPreset("clrs");
+
+      return {
+        id: "bfs",
+        title: "BFS Traversal (CLRS)",
+        subtitle: "Graph · CLRS 18 lines",
+        tag: "Graph",
+        presets: Object.entries(PRESETS).map(([id, p]) => ({ id, label: p.label })),
+        hasSkipInit: true,
+        get hint() { return `Click node to set source <strong>${sourceId}</strong> · Drag to move`; },
+        codeTitle: "CLRS BFS Pseudocode",
+        codeSub: "18 Lines",
+        codeLines: CODE_LINES,
+        refBoxHtml: null,
+        mount(stageEl, footerEl) {
+          stageEl.innerHTML = `
+            <div class="floating-legend">
+              <span class="legend-item"><span class="swatch sw-white"></span> Unvisited (WHITE)</span>
+              <span class="legend-item"><span class="swatch sw-gray"></span> Queued (GRAY)</span>
+              <span class="legend-item"><span class="swatch sw-black"></span> Finished (BLACK)</span>
+              <span class="legend-item"><span class="swatch sw-amber"></span> Active u</span>
+              <span class="legend-item"><span class="sw-line" style="border-color:#c084fc;border-top-style:dashed"></span> Inspecting (u,v)</span>
+              <span class="legend-item"><span class="sw-line" style="border-color:#22c55e"></span> Tree edge (&pi;)</span>
+            </div>
+            <svg viewBox="0 0 640 385" preserveAspectRatio="xMidYMid meet" role="img" aria-label="BFS Graph">
+              <defs>
+                <marker id="bfs-tree-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#22c55e"></path>
+                </marker>
+              </defs>
+              <g id="bfs-l-base"></g>
+              <g id="bfs-l-tree"></g>
+              <g id="bfs-l-inspect"></g>
+              <g id="bfs-l-nodes"></g>
+            </svg>
+          `;
+          svgEl = stageEl.querySelector("svg");
+          layerBase = stageEl.querySelector("#bfs-l-base");
+          layerTree = stageEl.querySelector("#bfs-l-tree");
+          layerInspect = stageEl.querySelector("#bfs-l-inspect");
+          layerNodes = stageEl.querySelector("#bfs-l-nodes");
+
+          footerEl.classList.remove("hidden");
+          footerEl.innerHTML = `
+            <span class="queue-label">Q =</span>
+            <span class="queue-dir">HEAD</span>
+            <div id="bfs-q-track" class="queue-track"></div>
+            <span class="queue-dir">TAIL</span>
+            <span id="bfs-q-badge" class="queue-status-badge hidden"></span>
+          `;
+          queueTrackEl = footerEl.querySelector("#bfs-q-track");
+          queueBadgeEl = footerEl.querySelector("#bfs-q-badge");
+          render();
+        },
+        unmount() { svgEl = null; },
+        selectPreset(id) { loadPreset(id); render(); },
+        stepForward() { if (stepIdx < steps.length - 1) { stepIdx++; render(); return true; } return false; },
+        stepBack() { if (stepIdx > 0) { stepIdx--; render(); return true; } return false; },
+        reset() { stepIdx = 0; render(); },
+        skipInit() { stepIdx = mainLoopIdx; render(); },
+        getState() {
+          const step = steps[stepIdx];
+          return {
+            presetId,
+            contextBannerHtml: null,
+            displayStep: `Step ${stepIdx} / ${steps.length - 1}`,
+            activeLines: step.line > 0 && step.line <= 18 ? [step.line] : [],
+            phase: stepIdx === 0 ? "Ready" : (stepIdx < mainLoopIdx ? "Initialization · O(V)" : "Queue Traversal · O(V + E)"),
+            explanation: step.exp,
+            canBack: stepIdx > 0,
+            canNext: stepIdx < steps.length - 1,
+            canSkipInit: stepIdx < mainLoopIdx,
+            minPlayDelay: 250
+          };
+        }
+      };
+    }
+
+    /* ==========================================================================
+       2. BST NODE DELETION (CLRS 13 LINES · ALL 5 CASES)
+       ========================================================================== */
+    function createBstVisualizer() {
+      const CODE_LINES = [
+        { num: 0,  html: `<strong>TREE_DELETE(T, u)</strong>` },
+        { num: 1,  html: `<span class="kw">if</span> u-&gt;left == NULL` },
+        { num: 2,  html: `    TRANSPLANT(T, u, u-&gt;right)` },
+        { num: 3,  html: `<span class="kw">elseif</span> u-&gt;right == NULL` },
+        { num: 4,  html: `    TRANSPLANT(T, u, u-&gt;left)` },
+        { num: 5,  html: `<span class="kw">else</span> y = TREE_MINIMUM(u-&gt;right)` },
+        { num: 6,  html: `    <span class="kw">if</span> y-&gt;parent != u` },
+        { num: 7,  html: `        TRANSPLANT(T, y, y-&gt;right)` },
+        { num: 8,  html: `        y-&gt;right = u-&gt;right` },
+        { num: 9,  html: `        y-&gt;right-&gt;parent = y` },
+        { num: 10, html: `    TRANSPLANT(T, u, y)` },
+        { num: 11, html: `    y-&gt;left = u-&gt;left` },
+        { num: 12, html: `    y-&gt;left-&gt;parent = y` }
+      ];
+
+      const A = { q:[300,60], u:[300,150], l:[160,245], r:[430,245], y:[350,360], x:[440,450] };
+      const B = { ...A, y:[560,360], x:[350,360] };
+      const C = { ...B, y:[450,150] };
+      const D = { ...C, u:[90,120], y:[300,150] };
+
+      const E0  = [['q','u'],['u','l'],['u','r'],['r','y','d'],['y','x']];
+      const E7  = [['q','u'],['u','l'],['u','r'],['r','x','d']];
+      const E8  = [['q','u'],['u','l'],['u','r','g'],['y','r','o'],['r','x','d']];
+      const E9  = [['q','u'],['u','l'],['y','r'],['r','x','d']];
+      const E10 = [['q','y'],['u','l','g'],['y','r'],['r','x','d']];
+      const E11 = [['q','y'],['u','l','g'],['y','l','o'],['y','r'],['r','x','d']];
+      const E12 = [['q','y'],['y','l'],['y','r'],['r','x','d']];
+
+      const CB = [
+        [0,  A, E0,  '<b>Start.</b> We want to delete <b>u</b>. q is its parent, l and r are its children.'],
+        [1,  A, E0,  'Is u’s left child NULL? <b>No</b>, it is l.'],
+        [3,  A, E0,  'Is u’s right child NULL? <b>No</b>, it is r. So u has two children.'],
+        [5,  A, E0,  '<b>y</b> is the minimum of the right side: start at r and keep going left. y has <b>no left child</b>, but may have a right child x.'],
+        [6,  A, E0,  'Is y’s parent different from u? <b>Yes.</b> y is deeper down, so we must first free it.'],
+        [7,  B, E7,  '<b>x takes y’s old place.</b> y is now free. Nothing is lost, because y had no left child.'],
+        [8,  C, E8,  '<b>y adopts r</b> as its right child. y moves above r.'],
+        [9,  C, E9,  '<b>r now says “my parent is y”.</b> The link works both ways. y has a right side and no left child: this is now <b>Case A</b>.'],
+        [10, D, E10, '<b>y takes u’s place</b> under q. u is out of the main tree, but we still use it to find l.'],
+        [11, D, E11, '<b>y adopts l</b> as its left child.'],
+        [12, D, E12, '<b>l now says “my parent is y”.</b> u is completely disconnected.'],
+        [-1, D, E12, '<b>Done!</b> The BST order still holds: everything under l &lt; y, and everything under r &gt; y.']
+      ];
+
+      const q = A.q, u = A.u, gone = [90,120], at150 = [300,150];
+      const leaf = { q, u }, leaf2 = { q, u: gone };
+      const one  = { q, u, r: A.r }, one2 = { q, u: gone, r: at150 };
+      const lft  = { q, u, l: A.l }, lft2 = { q, u: gone, l: at150 };
+      const a1   = { q, u, l: A.l, y: A.r, x: [520,360] };
+      const a2   = { q, u: gone, l: A.l, y: at150, x: A.r };
+      const AE   = [['q','u'],['u','l'],['u','y'],['y','x']];
+      const done = (P, E) => [-1, P, E, '<b>Done!</b> The BST rule still holds.'];
+
+      const CASES = [
+        { id: "leaf", label: "No child", idea: "<b>u is a leaf.</b> Replace it with NULL.", steps: [
+          [0, leaf, [['q','u']], 'u has no children.'],
+          [1, leaf, [['q','u']], 'Is u’s left child NULL? <b>Yes.</b>'],
+          [2, leaf2, [], 'Put u-&gt;right in u’s place. It is NULL, so q now points to nothing.'],
+          done(leaf2, [])
+        ]},
+        { id: "right", label: "Only right", idea: "<b>u has only a right child r.</b> r moves up.", steps: [
+          [0, one, [['q','u'],['u','r']], 'u has one child, r.'],
+          [1, one, [['q','u'],['u','r']], 'Is u’s left child NULL? <b>Yes.</b>'],
+          [2, one2, [['q','r']], '<b>r takes u’s place.</b> Everything under r comes with it.'],
+          done(one2, [['q','r']])
+        ]},
+        { id: "left", label: "Only left", idea: "<b>u has only a left child l.</b> l moves up.", steps: [
+          [0, lft, [['q','u'],['u','l']], 'u has one child, l.'],
+          [1, lft, [['q','u'],['u','l']], 'Is u’s left child NULL? <b>No.</b>'],
+          [3, lft, [['q','u'],['u','l']], 'Is u’s right child NULL? <b>Yes.</b>'],
+          [4, lft2, [['q','l']], '<b>l takes u’s place.</b>'],
+          done(lft2, [['q','l']])
+        ]},
+        { id: "caseA", label: "2 children: Case A", idea: "<b>Case A: successor y is the immediate right child of u.</b> y moves up and adopts l.", steps: [
+          [0, a1, AE, 'u has two children. y is u’s right child and has no left child.'],
+          [1, a1, AE, 'Is u’s left child NULL? <b>No.</b>'],
+          [3, a1, AE, 'Is u’s right child NULL? <b>No.</b>'],
+          [5, a1, AE, 'The minimum of the right side is <b>y</b>, because y has no left child.'],
+          [6, a1, AE, 'Is y’s parent different from u? <b>No.</b> So skip lines 7 to 9.'],
+          [10, a2, [['q','y'],['u','l','g'],['y','x']], '<b>y takes u’s place</b> and keeps its own child x.'],
+          [11, a2, [['q','y'],['u','l','g'],['y','l','o'],['y','x']], '<b>y adopts l</b> as its left child.'],
+          [12, a2, [['q','y'],['y','l'],['y','x']], '<b>l now says “my parent is y”.</b>'],
+          done(a2, [['q','y'],['y','l'],['y','x']])
+        ]},
+        { id: "caseB", label: "2 children: Case B", idea: "<b>Case B: successor y is deeper down.</b> Free y, give it the right side, then it becomes Case A.", steps: CB }
+      ];
+
+      let caseId = "leaf";
+      let stepIdx = 0;
+      let edgeTimer = null;
+      let stageRoot = null, edgesEl = null;
+
+      function currentCase() { return CASES.find(c => c.id === caseId) || CASES[0]; }
+
+      function render() {
+        if (!stageRoot) return;
+        const c = currentCase();
+        const steps = c.steps;
+        const [line, P, E] = steps[stepIdx];
+
+        for (const k in A) {
+          const n = stageRoot.querySelector(`#bst-n-${k}`);
+          if (P[k]) n.style.transform = `translate(${P[k][0]}px, ${P[k][1]}px)`;
+          n.style.opacity = !P[k] ? 0 : (k === 'u' && !E.some(e => e[1] === 'u') ? 0.3 : 1);
+        }
+
+        const nul = P.y && !E.some(e => e[0] === 'y' && e[1] === 'l')
+          ? `<path d="M${P.y[0]} ${P.y[1]}l-44 62" stroke="#38bdf8" stroke-width="3.5"/><text x="${P.y[0]-68}" y="${P.y[1]+82}" font-size="14" font-family="monospace" fill="#94a3b8">NULL</text>`
+          : '';
+
+        const prev = stepIdx ? steps[stepIdx - 1][2] : E;
+        const key = e => e[0] + e[1];
+        const cut = prev.filter(e => e[2] !== 'g' && !E.some(n => key(n) === key(e)))
+                        .map(e => [e[0], e[1], e[2] === 'd' ? 'gd' : 'g']);
+
+        const drawEdges = () => {
+          if (!edgesEl) return;
+          edgesEl.innerHTML = [...cut, ...E].map(e => {
+            const [a, b, t = ''] = e;
+            const [x1, y1] = P[a] || A[a], [x2, y2] = P[b] || A[b];
+            if (!P[a] || !P[b]) return '';
+            const old = prev.find(p => key(p) === key(e));
+            const red = t[0] === 'g';
+            const green = !red && (!old || t === 'o' || old[2] === 'o');
+            const color = red ? '#f43f5e' : (green ? '#22c55e' : '#38bdf8');
+            let s = `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${red || green ? 6 : 3.8}" ${t.includes('d') ? 'stroke-dasharray="11 8"' : ''}/>`;
+            if (red) {
+              s += `<text x="${(x1+x2)/2}" y="${(y1+y2)/2+10}" text-anchor="middle" font-size="30" font-weight="800" fill="${color}" stroke="#111822" stroke-width="5" paint-order="stroke">✕</text>`;
+            }
+            if (t === 'o') {
+              const len = Math.hypot(x2 - x1, y2 - y1) || 1, k = (len - 28) / len;
+              s += `<circle cx="${x1+(x2-x1)*k}" cy="${y1+(y2-y1)*k}" r="8" fill="${color}"/>`;
+            }
+            return s;
+          }).join('') + nul;
+        };
+
+        clearTimeout(edgeTimer);
+        edgesEl.innerHTML = '';
+        edgeTimer = setTimeout(drawEdges, stepIdx && steps[stepIdx - 1][1] !== P ? 850 : 0);
+      }
+
+      return {
+        id: "bst",
+        title: "BST Node Deletion",
+        subtitle: "Tree · CLRS 13 lines · 5 cases",
+        tag: "Tree",
+        presets: CASES.map(c => ({ id: c.id, label: c.label })),
+        hasSkipInit: false,
+        hint: "",
+        codeTitle: "TREE_DELETE Pseudocode",
+        codeSub: "13 Lines · All Cases",
+        codeLines: CODE_LINES,
+        refBoxHtml: `<strong>TRANSPLANT(T, a, b):</strong> a&rsquo;s parent &rarr; b; b-&gt;parent = a-&gt;parent (if b exists); b&rsquo;s children do not change.`,
+        mount(stageEl, footerEl) {
+          stageRoot = stageEl;
+          footerEl.classList.add("hidden");
+          footerEl.innerHTML = "";
+          const stub = { l:[-1,1], r:[1], x:[-1,1] };
+          const nodesMarkup = Object.keys(A).map(k => {
+            const strokeCol = k === 'u' ? '#f43f5e' : (k === 'y' ? '#c084fc' : '#38bdf8');
+            const stubsHtml = (stub[k] || []).map(d =>
+              `<path d="M${d*14} 22l${d*22} 36" stroke="#364a66" stroke-width="3.5" stroke-dasharray="9 6"/>`
+            ).join('');
+            return `<g class="bst-node" id="bst-n-${k}">${stubsHtml}<circle r="24" fill="#17212f" stroke="${strokeCol}" stroke-width="4.5"/><text text-anchor="middle" dy="8" font-size="23" font-style="italic" fill="#f1f5f9">${k}</text></g>`;
+          }).join('');
+
+          stageEl.innerHTML = `
+            <div class="floating-legend">
+              <span class="legend-item"><span class="swatch sw-red"></span> u (delete)</span>
+              <span class="legend-item"><span class="swatch sw-violet"></span> y (successor)</span>
+              <span class="legend-item"><span class="swatch sw-sky"></span> other nodes</span>
+              <span class="legend-item" style="color:#22c55e">&#9473; new link</span>
+              <span class="legend-item" style="color:#f43f5e">&#10005; deleted link</span>
+              <span class="legend-item" style="color:#38bdf8">&#9473; other links</span>
+            </div>
+            <svg viewBox="0 0 640 500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="BST Deletion Diagram">
+              <g id="bst-edges"></g>
+              ${nodesMarkup}
+            </svg>
+          `;
+          edgesEl = stageEl.querySelector("#bst-edges");
+          render();
+        },
+        unmount() { clearTimeout(edgeTimer); stageRoot = null; edgesEl = null; },
+        selectPreset(id) { caseId = id; stepIdx = 0; render(); },
+        stepForward() {
+          const max = currentCase().steps.length - 1;
+          if (stepIdx < max) { stepIdx++; render(); return true; }
+          return false;
+        },
+        stepBack() { if (stepIdx > 0) { stepIdx--; render(); return true; } return false; },
+        reset() { stepIdx = 0; render(); },
+        skipInit() {},
+        getState() {
+          const c = currentCase();
+          const [line, , , text] = c.steps[stepIdx];
+          return {
+            presetId: caseId,
+            contextBannerHtml: c.idea,
+            displayStep: `Step ${stepIdx + 1} / ${c.steps.length}`,
+            activeLines: line >= 0 ? [line] : [],
+            phase: c.label,
+            explanation: text,
+            canBack: stepIdx > 0,
+            canNext: stepIdx < c.steps.length - 1,
+            canSkipInit: false,
+            minPlayDelay: 950
+          };
+        }
+      };
+    }
+
+    /* ==========================================================================
+       3. REVERSE SINGLY LINKED LIST (RECURSIVE C++ · 5 LINES)
+       ========================================================================== */
+    function createReverseLLVisualizer() {
+      const VALS = [15, 5, 10, 32, 12];
+      const X = [44, 168, 292, 416, 540];
+      const W = 76, T = 54, H = 44;
+
+      const CODE_LINES = [
+        { num: 1, html: `<span class="kw">if</span> (head == nullptr || head-&gt;next == nullptr) <span class="kw">return</span> head;` },
+        { num: 2, html: `Node* newHead = reverse(head-&gt;next);` },
+        { num: 3, html: `head-&gt;next-&gt;next = head;` },
+        { num: 4, html: `head-&gt;next = nullptr;` },
+        { num: 5, html: `<span class="kw">return</span> newHead;` }
+      ];
+
+      const L = [1, 2, 3, 4, -1];
+      const STEPS = [
+        { n: L, h: 0, st: 1, d: [], hl: [2], ch: -1, nx: 1,
+          cap: "Start: <code>reverse(15)</code> is called. 15 isn't the last node, so it calls <code>reverse</code> on <code>head->next</code> (5) and waits." },
+        { n: L, h: 1, st: 2, d: [], hl: [2], ch: -1, nx: 2,
+          cap: "<code>reverse(5)</code> runs. <code>head</code> is 5 and <code>head->next</code> is 10. It calls <code>reverse(10)</code> and waits." },
+        { n: L, h: 2, st: 3, d: [], hl: [2], ch: -1, nx: 3,
+          cap: "<code>reverse(10)</code> runs. <code>head</code> is 10 and <code>head->next</code> is 32. It calls <code>reverse(32)</code> and waits." },
+        { n: L, h: 3, st: 4, d: [], hl: [2], ch: -1, nx: 4,
+          cap: "<code>reverse(32)</code> runs. <code>head</code> is 32 and <code>head->next</code> is 12. It calls <code>reverse(12)</code> and waits." },
+        { n: L, h: 4, st: 5, d: [], hl: [1], ch: -1, nx: -1,
+          cap: "<code>reverse(12)</code> hits the <strong>base case</strong> (<code>head->next == nullptr</code>) and returns 12 as <code>newHead</code>." },
+        { n: [1,2,3,4,3], h: 3, st: 5, d: [4], hl: [3], ch: 4, nx: 4,
+          cap: "Unwinding into <code>reverse(32)</code>: <code>head->next->next = head</code> makes 12 point back to 32 (emerald curve)." },
+        { n: [1,2,3,-1,3], h: 3, st: 5, d: [4], hl: [4], ch: 3, nx: -1,
+          cap: "<code>head->next = nullptr</code> cuts 32's old forward link (coral red dashed). Now <strong>12 &rarr; 32 &rarr; null</strong>." },
+        { n: [1,2,3,2,3], h: 2, st: 5, d: [4,3], hl: [3], ch: 3, nx: 3,
+          cap: "Back in <code>reverse(10)</code>: <code>head->next->next = head</code> draws an emerald curve from 32 back to 10." },
+        { n: [1,2,-1,2,3], h: 2, st: 5, d: [4,3], hl: [4], ch: 2, nx: -1,
+          cap: "Cut 10's old forward link to 32. The reversed list is now <strong>12 &rarr; 32 &rarr; 10 &rarr; null</strong>." },
+        { n: [1,2,1,2,3], h: 1, st: 5, d: [4,3,2], hl: [3], ch: 2, nx: 2,
+          cap: "Back in <code>reverse(5)</code>: <code>head->next->next = head</code> points 10 back to 5." },
+        { n: [1,-1,1,2,3], h: 1, st: 5, d: [4,3,2], hl: [4], ch: 1, nx: -1,
+          cap: "Cut 5's old forward link to 10. The reversed list is now <strong>12 &rarr; 32 &rarr; 10 &rarr; 5 &rarr; null</strong>." },
+        { n: [1,0,1,2,3], h: 0, st: 5, d: [4,3,2,1], hl: [3], ch: 1, nx: 1,
+          cap: "Back in <code>reverse(15)</code>: <code>head->next->next = head</code> points 5 back to 15." },
+        { n: [-1,0,1,2,3], h: 0, st: 5, d: [0,1,2,3,4], hl: [4,5], ch: 0, nx: -1,
+          cap: "Cut 15's forward link to 5 and <code>return newHead</code> (12). Final list: <strong>12 &rarr; 32 &rarr; 10 &rarr; 5 &rarr; 15 &rarr; null</strong>." }
+      ];
+
+      const LAST = STEPS.length - 1;
+      let stepIdx = 0;
+      let svgGroupEl = null, stackTrackEl = null;
+
+      function render() {
+        if (!svgGroupEl) return;
+        const st = STEPS[stepIdx];
+        const isCut = st.hl.includes(4);
+        let svg = "";
+
+        for (let i = 0; i < 5; i++) {
+          const x = X[i];
+          const isHead = (i === st.h && stepIdx < LAST);
+          const done = st.d.includes(i);
+          const cls = isHead ? "ll-amber" : (done ? "ll-green" : "");
+          const rectCls = (isHead || done) ? "" : "ll-box";
+          svg += `<g class="${cls}">` +
+            `<rect class="${rectCls}" x="${x}" y="${T}" width="${W}" height="${H}" rx="8"/>` +
+            `<text class="ll-th" x="${x + W / 2}" y="${T + H / 2}" text-anchor="middle" dominant-baseline="central">${VALS[i]}</text></g>`;
+        }
+
+        for (let i = 0; i < 5; i++) {
+          const x = X[i], nx = st.n[i], changed = (i === st.ch);
+          if (nx === i + 1) {
+            svg += `<line x1="${x + W + 2}" y1="${T + 14}" x2="${X[nx] - 3}" y2="${T + 14}" stroke="#94a3b8" stroke-width="2" marker-end="url(#ll-arrow-gray)"/>`;
+          } else if (nx === i - 1) {
+            const sx = x + 14, ex = X[nx] + W - 14, y0 = T + H + 2;
+            svg += `<path d="M${sx} ${y0} C${sx} ${y0 + 44} ${ex} ${y0 + 44} ${ex} ${y0 + 2}" fill="none" stroke="#22c55e" stroke-width="${changed ? 3 : 2}" marker-end="url(#ll-arrow-green)"/>`;
+            if (changed && !isCut) {
+              svg += `<text class="ll-ts" x="${(sx + ex) / 2}" y="${T + H + 66}" text-anchor="middle" fill="#22c55e">head-&gt;next-&gt;next = head</text>`;
+            }
+          } else if (nx === -1) {
+            svg += `<line x1="${x + W / 2}" y1="${T + H + 2}" x2="${x + W / 2}" y2="${T + H + 24}" stroke="${changed ? "#fb923c" : "#94a3b8"}" stroke-width="${changed ? 2.8 : 2}" marker-end="url(#${changed ? "ll-arrow-amber" : "ll-arrow-gray"})"/>`;
+            svg += `<text class="ll-ts" x="${x + W / 2}" y="${T + H + 40}" text-anchor="middle">null</text>`;
+          }
+        }
+
+        if (isCut) {
+          const a = st.h, mx = X[a] + W + 24, my = T + 14;
+          svg += `<line x1="${X[a] + W + 2}" y1="${my}" x2="${X[a + 1] - 3}" y2="${my}" stroke="#f43f5e" stroke-width="2" stroke-dasharray="4 3"/>`;
+          svg += `<path d="M${mx - 6} ${my - 6}L${mx + 6} ${my + 6}M${mx + 6} ${my - 6}L${mx - 6} ${my + 6}" stroke="#f43f5e" stroke-width="2.4" stroke-linecap="round" fill="none"/>`;
+          svg += `<text class="ll-ts" x="${X[a] + W / 2}" y="${T + H + 66}" text-anchor="middle" fill="#f43f5e">head-&gt;next = nullptr</text>`;
+        }
+
+        for (let i = 0; i < 5; i++) {
+          const x = X[i];
+          if (i === st.h && stepIdx < LAST) {
+            svg += `<text class="ll-th" x="${x + W / 2}" y="40" text-anchor="middle" fill="#fb923c">head</text>`;
+          } else if (i === 4 && stepIdx >= 5) {
+            svg += `<text class="ll-th" x="${x + W / 2}" y="40" text-anchor="middle" fill="#22c55e">newHead</text>`;
+          }
+          if (i === st.nx) {
+            svg += `<text class="ll-ts" x="${x + W / 2}" y="20" text-anchor="middle">head-&gt;next</text>`;
+          }
+        }
+
+        svgGroupEl.innerHTML = svg;
+
+        stackTrackEl.innerHTML = "";
+        for (let i = 0; i < st.st; i++) {
+          let status = "returned";
+          if (stepIdx < LAST) {
+            if (i < st.h) status = "waiting";
+            else if (i === st.h) status = "running";
+          }
+          const chip = document.createElement("div");
+          chip.className = `stack-chip ${status}`;
+          chip.innerHTML = `reverse(${VALS[i]}) <span>${status}</span>`;
+          stackTrackEl.appendChild(chip);
+        }
+      }
+
+      return {
+        id: "reverse-ll",
+        title: "Reverse Singly Linked List",
+        subtitle: "Linked List · Recursive C++ · 5 lines",
+        tag: "Linked List",
+        presets: [],
+        hasSkipInit: false,
+        hint: "List: <strong>15 &rarr; 5 &rarr; 10 &rarr; 32 &rarr; 12</strong>",
+        codeTitle: "Recursive C++ Implementation",
+        codeSub: "5 Lines",
+        codeLines: CODE_LINES,
+        refBoxHtml: null,
+        mount(stageEl, footerEl) {
+          stageEl.innerHTML = `
+            <div class="floating-legend">
+              <span class="legend-item"><span class="sw-box" style="background:rgba(251,146,60,0.2);border:1.5px solid #fb923c"></span> active head</span>
+              <span class="legend-item"><span class="sw-box" style="background:rgba(34,197,94,0.2);border:1.5px solid #22c55e"></span> reversed node</span>
+              <span class="legend-item"><span class="sw-line" style="border-color:#94a3b8"></span> original next</span>
+              <span class="legend-item"><span class="sw-line" style="border-color:#22c55e"></span> reversed pointer</span>
+              <span class="legend-item"><span class="sw-line" style="border-color:#f43f5e;border-top-style:dashed"></span> cut link</span>
+            </div>
+            <svg viewBox="0 0 680 190" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Linked list pointer diagram">
+              <defs>
+                <marker id="ll-arrow-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M2 1L8 5L2 9" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </marker>
+                <marker id="ll-arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M2 1L8 5L2 9" fill="none" stroke="#22c55e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </marker>
+                <marker id="ll-arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M2 1L8 5L2 9" fill="none" stroke="#fb923c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </marker>
+              </defs>
+              <g id="ll-g"></g>
+            </svg>
+          `;
+          svgGroupEl = stageEl.querySelector("#ll-g");
+
+          footerEl.classList.remove("hidden");
+          footerEl.innerHTML = `
+            <span class="stack-label">Call Stack</span>
+            <div id="ll-stack-track" class="stack-track"></div>
+          `;
+          stackTrackEl = footerEl.querySelector("#ll-stack-track");
+          render();
+        },
+        unmount() { svgGroupEl = null; stackTrackEl = null; },
+        selectPreset() {},
+        stepForward() { if (stepIdx < LAST) { stepIdx++; render(); return true; } return false; },
+        stepBack() { if (stepIdx > 0) { stepIdx--; render(); return true; } return false; },
+        reset() { stepIdx = 0; render(); },
+        skipInit() {},
+        getState() {
+          const st = STEPS[stepIdx];
+          return {
+            presetId: null,
+            contextBannerHtml: null,
+            displayStep: `Step ${stepIdx + 1} / ${STEPS.length}`,
+            activeLines: st.hl,
+            phase: stepIdx <= 4 ? "Going down (Recursion)" : "Coming back up (Rewiring)",
+            explanation: st.cap,
+            canBack: stepIdx > 0,
+            canNext: stepIdx < LAST,
+            canSkipInit: false,
+            minPlayDelay: 600
+          };
+        }
+      };
+    }
+
+    /* ==========================================================================
+       4. MERGE SORT — DIVIDE & MERGE TREE (CLRS 16 LINES)
+       ========================================================================== */
+    function createMergeSortVisualizer() {
+      const PRESETS = {
+        classic8:  { label: "Classic (8)",  arr: [5, 2, 4, 7, 1, 3, 2, 6] },
+        reversed8: { label: "Reversed (8)", arr: [8, 7, 6, 5, 4, 3, 2, 1] },
+        simple4:   { label: "Simple (4)",   arr: [5, 2, 4, 1] }
+      };
+
+      const CODE_LINES = [
+        { num: "", html: `<strong>MERGE-SORT(A, p, r)</strong>` },
+        { num: 1,  html: `<span class="kw">if</span> p &lt; r` },
+        { num: 2,  html: `    q = &lfloor;(p + r) / 2&rfloor;` },
+        { num: 3,  html: `    MERGE-SORT(A, p, q)` },
+        { num: 4,  html: `    MERGE-SORT(A, q + 1, r)` },
+        { num: 5,  html: `    MERGE(A, p, q, r)` },
+        { num: "", html: `<strong>MERGE(A, p, q, r)</strong>` },
+        { num: 6,  html: `L = A[p..q],  R = A[q+1..r]` },
+        { num: 7,  html: `i = 1,  j = 1` },
+        { num: 8,  html: `<span class="kw">for</span> k = p <span class="kw">to</span> r` },
+        { num: 9,  html: `    <span class="kw">if</span> L[i] &le; R[j]` },
+        { num: 10, html: `        A[k] = L[i];  i = i + 1` },
+        { num: 11, html: `    <span class="kw">else</span> A[k] = R[j];  j = j + 1` }
+      ];
+
+      let presetId = "classic8";
+      let steps = [], stepIdx = 0;
+      let svgEl = null, footerBadgeEl = null, footerTextEl = null;
+
+      /* Build the diamond Divide & Merge Tree structure and step trace */
+      function buildDiamondTrace(inputArr) {
+        const n = inputArr.length; // 4 or 8
+        const levels = Math.log2(n); // 2 or 3
+        const totalRows = 2 * levels + 1; // 5 or 7
+
+        // Geometry constants inside viewBox 0 0 680 420
+        const startX = 64, endX = 660, usableW = endX - startX;
+        const topY = 58, botY = 390;
+        const rowGap = (botY - topY) / (totalRows - 1);
+        const boxH = 28;
+        const cellW = n === 8 ? 30 : 44;
+
+        // Create nodes for every row:
+        // Row 0..levels: divide rows; Row levels+1..2*levels: merge rows
+        // Each node key: `r{row}-c{col}`
+        const treeNodes = {};
+        for (let r = 0; r < totalRows; r++) {
+          const depth = r <= levels ? r : (totalRows - 1 - r);
+          const count = 1 << depth;
+          const size = n / count;
+          const slotW = usableW / count;
+          for (let c = 0; c < count; c++) {
+            const cx = startX + slotW * (c + 0.5);
+            const cy = topY + r * rowGap;
+            const lo = c * size;
+            const hi = lo + size - 1;
+            const id = `r${r}-c${c}`;
+            treeNodes[id] = {
+              id, row: r, col: c, depth, cx, cy, lo, hi, size,
+              w: size * cellW, h: boxH, cellW
+            };
+          }
+        }
+
+        // State per node: { visible, vals: [...], state: 'idle'|'active'|'sorted' }
+        const state = {};
+        for (const id of Object.keys(treeNodes)) {
+          const nd = treeNodes[id];
+          state[id] = {
+            visible: nd.row === 0,
+            vals: nd.row === 0 ? inputArr.slice() : Array(nd.size).fill(null),
+            status: "idle"
+          };
+        }
+
+        const splitEdges = []; // { from, to }
+        const mergeEdges = []; // { from, to }
+        const trace = [];
+
+        function snap(opts) {
+          const nodesCopy = {};
+          for (const k of Object.keys(state)) {
+            nodesCopy[k] = {
+              visible: state[k].visible,
+              vals: state[k].vals.slice(),
+              status: state[k].status
+            };
+          }
+          trace.push({
+            nodes: nodesCopy,
+            splitEdges: splitEdges.map(e => ({ ...e })),
+            mergeEdges: mergeEdges.map(e => ({ ...e })),
+            activeLines: opts.lines || [],
+            phase: opts.phase || "Ready",
+            badgeType: opts.badgeType || "divide",
+            badgeText: opts.badgeText || "DIVIDE",
+            summary: opts.summary || "",
+            explanation: opts.explanation || "",
+            // Highlight metadata
+            splitFocus: opts.splitFocus || null, // nodeId
+            mergeFocus: opts.mergeFocus || null  // { leftId, rightId, targetId, i, j, placedIdx }
+          });
+        }
+
+        snap({
+          lines: [1],
+          phase: "Ready",
+          badgeType: "divide",
+          badgeText: "START",
+          summary: `Input A[1..${n}] = [${inputArr.join(", ")}]`,
+          explanation: `Start <code>MERGE-SORT(A, 1, ${n})</code> on <code>[${inputArr.join(", ")}]</code>. Top half splits into single elements; bottom half merges them back in sorted order.`
+        });
+
+        // PHASE 1: DIVIDE (level by level top-down)
+        for (let r = 0; r < levels; r++) {
+          const count = 1 << r;
+          for (let c = 0; c < count; c++) {
+            const pid = `r${r}-c${c}`;
+            const lid = `r${r + 1}-c${c * 2}`;
+            const rid = `r${r + 1}-c${c * 2 + 1}`;
+            const pNode = treeNodes[pid];
+            const pVals = state[pid].vals;
+            const mid = pVals.length / 2;
+
+            state[pid].status = "active";
+            state[lid].visible = true;
+            state[lid].vals = pVals.slice(0, mid);
+            state[rid].visible = true;
+            state[rid].vals = pVals.slice(mid);
+            splitEdges.push({ from: pid, to: lid }, { from: pid, to: rid });
+
+            snap({
+              lines: [2, 3, 4],
+              phase: `Divide · Level ${r + 1}`,
+              badgeType: "divide",
+              badgeText: "DIVIDE",
+              summary: `Split [${pVals.join(", ")}] → [${state[lid].vals.join(", ")}] & [${state[rid].vals.join(", ")}]`,
+              explanation: `Split <code>A[${pNode.lo + 1}..${pNode.hi + 1}]</code> at <code>q = ${pNode.lo + mid}</code> into left half <code>[${state[lid].vals.join(", ")}]</code> and right half <code>[${state[rid].vals.join(", ")}]</code>.`,
+              splitFocus: pid
+            });
+            state[pid].status = "idle";
+          }
+        }
+
+        // Mark single-element base cases as sorted
+        for (let c = 0; c < n; c++) {
+          state[`r${levels}-c${c}`].status = "sorted";
+        }
+        snap({
+          lines: [1],
+          phase: "Base Case Reached",
+          badgeType: "merge",
+          badgeText: "BASE CASE",
+          summary: `All ${n} single-element subarrays are trivially sorted`,
+          explanation: `Every subarray has size 1 (<code>p == r</code>). Now begin the <strong>MERGE</strong> phase from bottom to top.`
+        });
+
+        // PHASE 2: MERGE (level by level bottom-up)
+        for (let r = levels + 1; r < totalRows; r++) {
+          const depth = totalRows - 1 - r;
+          const count = 1 << depth;
+          for (let c = 0; c < count; c++) {
+            const tid = `r${r}-c${c}`;
+            const lid = `r${r - 1}-c${c * 2}`;
+            const rid = `r${r - 1}-c${c * 2 + 1}`;
+            const L = state[lid].vals.slice();
+            const R = state[rid].vals.slice();
+            const tNode = treeNodes[tid];
+
+            state[tid].visible = true;
+            state[tid].vals = Array(tNode.size).fill(null);
+            state[tid].status = "active";
+            mergeEdges.push({ from: lid, to: tid }, { from: rid, to: tid });
+
+            snap({
+              lines: [5, 6, 7],
+              phase: `Merge · Size ${tNode.size}`,
+              badgeType: "merge",
+              badgeText: "MERGE",
+              summary: `L = [${L.join(", ")}]  +  R = [${R.join(", ")}]`,
+              explanation: `Begin <code>MERGE(A, ${tNode.lo + 1}, ${tNode.lo + L.length}, ${tNode.hi + 1})</code> combining sky-blue <code>L = [${L.join(", ")}]</code> and violet <code>R = [${R.join(", ")}]</code>.`,
+              mergeFocus: { leftId: lid, rightId: rid, targetId: tid, i: 0, j: 0, placedIdx: -1 }
+            });
+
+            let i = 0, j = 0, k = 0;
+            while (i < L.length || j < R.length) {
+              if (i < L.length && j < R.length) {
+                const takeLeft = L[i] <= R[j];
+                // Show comparison + placement
+                if (takeLeft) {
+                  state[tid].vals[k] = L[i];
+                  snap({
+                    lines: [9, 10],
+                    phase: `Merge · Compare & Place`,
+                    badgeType: "merge",
+                    badgeText: "COMPARE",
+                    summary: `Compare L[${i + 1}]=${L[i]} ≤ R[${j + 1}]=${R[j]} → place ${L[i]}`,
+                    explanation: `Compare <code>L[${i + 1}] = ${L[i]}</code> and <code>R[${j + 1}] = ${R[j]}</code>: <strong>${L[i]} &le; ${R[j]}</strong>, so place <code>${L[i]}</code> into sorted slot ${k + 1}.`,
+                    mergeFocus: { leftId: lid, rightId: rid, targetId: tid, i, j, placedIdx: k }
+                  });
+                  i++;
+                } else {
+                  state[tid].vals[k] = R[j];
+                  snap({
+                    lines: [9, 11],
+                    phase: `Merge · Compare & Place`,
+                    badgeType: "merge",
+                    badgeText: "COMPARE",
+                    summary: `Compare L[${i + 1}]=${L[i]} > R[${j + 1}]=${R[j]} → place ${R[j]}`,
+                    explanation: `Compare <code>L[${i + 1}] = ${L[i]}</code> and <code>R[${j + 1}] = ${R[j]}</code>: <strong>${R[j]} &lt; ${L[i]}</strong>, so place <code>${R[j]}</code> into sorted slot ${k + 1}.`,
+                    mergeFocus: { leftId: lid, rightId: rid, targetId: tid, i, j, placedIdx: k }
+                  });
+                  j++;
+                }
+              } else if (i < L.length) {
+                state[tid].vals[k] = L[i];
+                snap({
+                  lines: [10],
+                  phase: `Merge · Copy Remaining L`,
+                  badgeType: "merge",
+                  badgeText: "COPY L",
+                  summary: `R exhausted → copy remaining L[${i + 1}] = ${L[i]}`,
+                  explanation: `Right half <code>R</code> is exhausted; copy remaining <code>L[${i + 1}] = ${L[i]}</code> into slot ${k + 1}.`,
+                  mergeFocus: { leftId: lid, rightId: rid, targetId: tid, i, j: -1, placedIdx: k }
+                });
+                i++;
+              } else {
+                state[tid].vals[k] = R[j];
+                snap({
+                  lines: [11],
+                  phase: `Merge · Copy Remaining R`,
+                  badgeType: "merge",
+                  badgeText: "COPY R",
+                  summary: `L exhausted → copy remaining R[${j + 1}] = ${R[j]}`,
+                  explanation: `Left half <code>L</code> is exhausted; copy remaining <code>R[${j + 1}] = ${R[j]}</code> into slot ${k + 1}.`,
+                  mergeFocus: { leftId: lid, rightId: rid, targetId: tid, i: -1, j, placedIdx: k }
+                });
+                j++;
+              }
+              k++;
+            }
+
+            state[tid].status = "sorted";
+          }
+        }
+
+        const finalVals = state[`r${totalRows - 1}-c0`].vals;
+        snap({
+          lines: [],
+          phase: "Merge Sort Complete",
+          badgeType: "done",
+          badgeText: "SORTED",
+          summary: `Final sorted array: [${finalVals.join(", ")}]`,
+          explanation: `<strong>Done!</strong> The entire array is sorted in <code>O(n log n)</code> time: <code>[${finalVals.join(", ")}]</code>.`
+        });
+
+        return { treeNodes, levels, totalRows, topY, botY, trace };
+      }
+
+      let model = null;
+
+      function loadPreset(id) {
+        presetId = id;
+        model = buildDiamondTrace(PRESETS[id].arr);
+        steps = model.trace;
+        stepIdx = 0;
+      }
+
+      function render() {
+        if (!svgEl || !model) return;
+        const st = steps[stepIdx];
+        const { treeNodes, levels, totalRows, topY, botY } = model;
+        const midY = (topY + botY) / 2;
+
+        let html = `
+          <defs>
+            <marker id="ms-arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M1 1.5L8.5 5L1 8.5" fill="none" stroke="#f43f5e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </marker>
+            <marker id="ms-arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M1 1.5L8.5 5L1 8.5" fill="none" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </marker>
+          </defs>
+        `;
+
+        // Vertical DIVIDE & MERGE labels on the left
+        const divMidY = (topY + midY) / 2;
+        const mrgMidY = (midY + botY) / 2;
+        html += `<line x1="34" y1="${topY + 4}" x2="34" y2="${midY - 8}" stroke="#f43f5e" stroke-width="2" stroke-dasharray="4 3" opacity="0.6"/>`;
+        html += `<text x="20" y="${divMidY}" class="ms-side-label" fill="#f43f5e" transform="rotate(-90 20 ${divMidY})">DIVIDE</text>`;
+        html += `<line x1="34" y1="${midY + 8}" x2="34" y2="${botY - 4}" stroke="#22c55e" stroke-width="2" stroke-dasharray="4 3" opacity="0.6"/>`;
+        html += `<text x="20" y="${mrgMidY}" class="ms-side-label" fill="#22c55e" transform="rotate(-90 20 ${mrgMidY})">MERGE</text>`;
+
+        // Split arrows (coral red)
+        st.splitEdges.forEach(({ from, to }) => {
+          const a = treeNodes[from], b = treeNodes[to];
+          const isHot = st.splitFocus === from;
+          html += `<line x1="${a.cx}" y1="${a.cy + a.h / 2 + 2}" x2="${b.cx}" y2="${b.cy - b.h / 2 - 4}" stroke="#f43f5e" stroke-width="${isHot ? 2.6 : 1.5}" opacity="${isHot ? 1 : 0.55}" marker-end="url(#ms-arr-red)"/>`;
+        });
+
+        // Merge arrows (emerald green)
+        st.mergeEdges.forEach(({ from, to }) => {
+          const a = treeNodes[from], b = treeNodes[to];
+          const isHot = st.mergeFocus && st.mergeFocus.targetId === to;
+          html += `<line x1="${a.cx}" y1="${a.cy + a.h / 2 + 2}" x2="${b.cx}" y2="${b.cy - b.h / 2 - 4}" stroke="#22c55e" stroke-width="${isHot ? 2.6 : 1.5}" opacity="${isHot ? 1 : 0.55}" marker-end="url(#ms-arr-green)"/>`;
+        });
+
+        // Segmented array boxes
+        const mf = st.mergeFocus;
+        for (const id of Object.keys(treeNodes)) {
+          const nd = treeNodes[id];
+          const ns = st.nodes[id];
+          if (!ns.visible) continue;
+
+          const x0 = nd.cx - nd.w / 2;
+          const y0 = nd.cy - nd.h / 2;
+
+          const isLeftSrc = mf && mf.leftId === id;
+          const isRightSrc = mf && mf.rightId === id;
+          const isTarget = mf && mf.targetId === id;
+          const isSplitSrc = st.splitFocus === id;
+
+          let outerStroke = "#364a66";
+          if (isSplitSrc) outerStroke = "#f43f5e";
+          else if (isLeftSrc) outerStroke = "#38bdf8";
+          else if (isRightSrc) outerStroke = "#c084fc";
+          else if (isTarget) outerStroke = "#22c55e";
+          else if (ns.status === "sorted") outerStroke = "#22c55e";
+
+          // Draw each cell
+          for (let idx = 0; idx < nd.size; idx++) {
+            const cx = x0 + idx * nd.cellW;
+            const val = ns.vals[idx];
+
+            let cellFill = "#17212f";
+            let textFill = "#f1f5f9";
+
+            if (isLeftSrc) {
+              cellFill = (mf.i === idx) ? "rgba(251, 146, 60, 0.35)" : "rgba(56, 189, 248, 0.16)";
+              textFill = (mf.i === idx) ? "#fdba74" : "#bae6fd";
+            } else if (isRightSrc) {
+              cellFill = (mf.j === idx) ? "rgba(251, 146, 60, 0.35)" : "rgba(192, 132, 252, 0.16)";
+              textFill = (mf.j === idx) ? "#fdba74" : "#e9d5ff";
+            } else if (isTarget) {
+              if (idx === mf.placedIdx) {
+                cellFill = "rgba(34, 197, 94, 0.38)";
+                textFill = "#ffffff";
+              } else if (val !== null) {
+                cellFill = "rgba(34, 197, 94, 0.16)";
+                textFill = "#86efac";
+              } else {
+                cellFill = "#0f1722";
+              }
+            } else if (ns.status === "sorted") {
+              cellFill = "rgba(34, 197, 94, 0.12)";
+              textFill = "#86efac";
+            }
+
+            html += `<rect x="${cx}" y="${y0}" width="${nd.cellW}" height="${nd.h}" fill="${cellFill}" stroke="${outerStroke}" stroke-width="${(isLeftSrc && mf.i === idx) || (isRightSrc && mf.j === idx) ? 2.4 : 1.3}"/>`;
+            if (val !== null) {
+              html += `<text x="${cx + nd.cellW / 2}" y="${nd.cy}" class="ms-cell-text" fill="${textFill}">${val}</text>`;
+            }
+          }
+        }
+
+        svgEl.innerHTML = html;
+
+        // Update pinned operation summary strip
+        footerBadgeEl.className = "ms-summary-badge " + (
+          st.badgeType === "divide" ? "ms-badge-divide" :
+          st.badgeType === "merge" ? "ms-badge-merge" : "ms-badge-done"
+        );
+        footerBadgeEl.textContent = st.badgeText;
+        footerTextEl.textContent = st.summary;
+      }
+
+      loadPreset("classic8");
+
+      return {
+        id: "merge-sort",
+        title: "Merge Sort (Divide & Merge Tree)",
+        subtitle: "Sorting · CLRS Divide & Conquer",
+        tag: "Sorting",
+        presets: Object.entries(PRESETS).map(([id, p]) => ({ id, label: p.label })),
+        hasSkipInit: false,
+        hint: "Diamond tree: <strong>DIVIDE</strong> top-down, <strong>MERGE</strong> bottom-up",
+        codeTitle: "CLRS MERGE-SORT & MERGE",
+        codeSub: "11 Lines",
+        codeLines: CODE_LINES,
+        refBoxHtml: null,
+        mount(stageEl, footerEl) {
+          stageEl.innerHTML = `
+            <div class="floating-legend">
+              <span class="legend-item"><span class="sw-line" style="border-color:#f43f5e"></span> Divide split</span>
+              <span class="legend-item"><span class="sw-box" style="background:rgba(56,189,248,0.25);border:1.5px solid #38bdf8"></span> Left half L</span>
+              <span class="legend-item"><span class="sw-box" style="background:rgba(192,132,252,0.25);border:1.5px solid #c084fc"></span> Right half R</span>
+              <span class="legend-item"><span class="sw-box" style="background:rgba(251,146,60,0.35);border:1.5px solid #fb923c"></span> Comparing</span>
+              <span class="legend-item"><span class="sw-box" style="background:rgba(34,197,94,0.3);border:1.5px solid #22c55e"></span> Placed / Sorted</span>
+            </div>
+            <svg viewBox="0 0 680 420" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Merge Sort Divide and Merge Tree"></svg>
+          `;
+          svgEl = stageEl.querySelector("svg");
+
+          footerEl.classList.remove("hidden");
+          footerEl.innerHTML = `
+            <span id="ms-sum-badge" class="ms-summary-badge ms-badge-divide">START</span>
+            <span id="ms-sum-text" class="ms-summary-text"></span>
+          `;
+          footerBadgeEl = footerEl.querySelector("#ms-sum-badge");
+          footerTextEl = footerEl.querySelector("#ms-sum-text");
+          render();
+        },
+        unmount() { svgEl = null; footerBadgeEl = null; footerTextEl = null; },
+        selectPreset(id) { loadPreset(id); render(); },
+        stepForward() { if (stepIdx < steps.length - 1) { stepIdx++; render(); return true; } return false; },
+        stepBack() { if (stepIdx > 0) { stepIdx--; render(); return true; } return false; },
+        reset() { stepIdx = 0; render(); },
+        skipInit() {},
+        getState() {
+          const st = steps[stepIdx];
+          return {
+            presetId,
+            contextBannerHtml: null,
+            displayStep: `Step ${stepIdx + 1} / ${steps.length}`,
+            activeLines: st.activeLines,
+            phase: st.phase,
+            explanation: st.explanation,
+            canBack: stepIdx > 0,
+            canNext: stepIdx < steps.length - 1,
+            canSkipInit: false,
+            minPlayDelay: 450
+          };
+        }
+      };
+    }
+
+    /* ==========================================================================
+       EXTENSIBLE VISUALIZERS REGISTRY
+       ========================================================================== */
+    let activeViz = null;
+    let isPlaying = false;
+    let playTimer = null;
+    let playDelayMs = 700;
+
+    const VISUALIZERS = [
+      createBfsVisualizer(() => syncUI()),
+      createBstVisualizer(),
+      createReverseLLVisualizer(),
+      createMergeSortVisualizer()
+    ];
+
+    /* ==========================================================================
+       SHELL CONTROLLER
+       ========================================================================== */
+    const sidebarDrawer = document.getElementById("sidebar-drawer");
+    const sidebarBackdrop = document.getElementById("sidebar-backdrop");
+    const sidebarList = document.getElementById("sidebar-list");
+    const btnOpenSidebar = document.getElementById("btn-open-sidebar");
+    const btnCloseSidebar = document.getElementById("btn-close-sidebar");
+
+    const topTitle = document.getElementById("top-title");
+    const topHint = document.getElementById("top-hint");
+    const topPills = document.getElementById("top-pills");
+
+    const stageCanvas = document.getElementById("stage-canvas");
+    const stageFooter = document.getElementById("stage-footer");
+
+    const btnPrev = document.getElementById("btn-prev");
+    const btnPlay = document.getElementById("btn-play");
+    const btnNext = document.getElementById("btn-next");
+    const btnSkipInit = document.getElementById("btn-skip-init");
+    const btnReset = document.getElementById("btn-reset");
+    const speedSlider = document.getElementById("speed-slider");
+    const stepCounter = document.getElementById("step-counter");
+
+    const pseudoTitle = document.getElementById("pseudo-title");
+    const pseudoSub = document.getElementById("pseudo-sub");
+    const contextBanner = document.getElementById("context-banner");
+    const pseudocodeBody = document.getElementById("pseudocode-body");
+    const refBox = document.getElementById("ref-box");
+    const explanationCard = document.getElementById("explanation-card");
+
+    function setSidebarOpen(open) {
+      sidebarDrawer.classList.toggle("open", open);
+      sidebarBackdrop.classList.toggle("open", open);
+    }
+
+    function stopPlayback() {
+      isPlaying = false;
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+      }
+      btnPlay.innerHTML = "&#9654; Play";
+    }
+
+    function renderSidebar() {
+      sidebarList.innerHTML = "";
+      VISUALIZERS.forEach(viz => {
+        const btn = document.createElement("button");
+        btn.className = "nav-item" + (activeViz && activeViz.id === viz.id ? " active" : "");
+        btn.innerHTML = `
+          <div class="nav-item-top">
+            <span class="nav-item-title">${viz.title}</span>
+            <span class="nav-tag">${viz.tag}</span>
+          </div>
+          <span class="nav-item-sub">${viz.subtitle}</span>
+        `;
+        btn.addEventListener("click", () => {
+          activateVisualizer(viz.id);
+          setSidebarOpen(false);
+        });
+        sidebarList.appendChild(btn);
+      });
+    }
+
+    function renderPseudocodeDOM(viz) {
+      pseudocodeBody.innerHTML = "";
+      viz.codeLines.forEach(line => {
+        const row = document.createElement("div");
+        row.className = "code-line";
+        row.dataset.line = String(line.num);
+        row.innerHTML = `
+          <span class="line-arrow">&#9654;</span>
+          <span class="line-num">${line.num === "" ? "" : line.num}</span>
+          <span>${line.html}</span>
+        `;
+        pseudocodeBody.appendChild(row);
+      });
+    }
+
+    function renderTopPills(viz, currentPresetId) {
+      topPills.innerHTML = "";
+      if (!viz.presets || !viz.presets.length) return;
+      viz.presets.forEach(p => {
+        const btn = document.createElement("button");
+        btn.className = "pill-btn" + (p.id === currentPresetId ? " active" : "");
+        btn.textContent = p.label;
+        btn.addEventListener("click", () => {
+          stopPlayback();
+          viz.selectPreset(p.id);
+          syncUI();
+        });
+        topPills.appendChild(btn);
+      });
+    }
+
+    function syncUI() {
+      if (!activeViz) return;
+      const st = activeViz.getState();
+
+      topTitle.textContent = activeViz.title;
+      if (activeViz.hint) {
+        topHint.innerHTML = activeViz.hint;
+        topHint.classList.remove("hidden");
+      } else {
+        topHint.classList.add("hidden");
+      }
+      renderTopPills(activeViz, st.presetId);
+
+      if (st.contextBannerHtml) {
+        contextBanner.innerHTML = st.contextBannerHtml;
+        contextBanner.classList.remove("hidden");
+      } else {
+        contextBanner.classList.add("hidden");
+      }
+
+      const activeSet = new Set(st.activeLines || []);
+      pseudocodeBody.querySelectorAll(".code-line").forEach(row => {
+        const num = row.dataset.line === "" ? -999 : Number(row.dataset.line);
+        row.classList.toggle("active", activeSet.has(num));
+      });
+
+      explanationCard.innerHTML =
+        (st.phase ? `<div class="exp-phase">${st.phase}</div>` : "") +
+        `<div>${st.explanation}</div>`;
+
+      stepCounter.textContent = st.displayStep;
+      btnPrev.disabled = !st.canBack;
+      btnNext.disabled = !st.canNext;
+      btnSkipInit.classList.toggle("hidden", !activeViz.hasSkipInit);
+      btnSkipInit.disabled = !st.canSkipInit;
+      btnPlay.innerHTML = isPlaying ? "&#10074;&#10074; Pause" : "&#9654; Play";
+    }
+
+    function activateVisualizer(id) {
+      const nextViz = VISUALIZERS.find(v => v.id === id);
+      if (!nextViz) return;
+      stopPlayback();
+
+      if (activeViz && activeViz !== nextViz) activeViz.unmount();
+      activeViz = nextViz;
+
+      pseudoTitle.textContent = activeViz.codeTitle;
+      pseudoSub.textContent = activeViz.codeSub || "Line-by-Line";
+      renderPseudocodeDOM(activeViz);
+
+      if (activeViz.refBoxHtml) {
+        refBox.innerHTML = activeViz.refBoxHtml;
+        refBox.classList.remove("hidden");
+      } else {
+        refBox.classList.add("hidden");
+      }
+
+      activeViz.mount(stageCanvas, stageFooter);
+      renderSidebar();
+      syncUI();
+    }
+
+    function togglePlayback() {
+      if (!activeViz) return;
+      if (isPlaying) { stopPlayback(); return; }
+      const st = activeViz.getState();
+      if (!st.canNext) activeViz.reset();
+
+      isPlaying = true;
+      syncUI();
+      const delay = Math.max(playDelayMs, st.minPlayDelay || 250);
+      playTimer = setInterval(() => {
+        if (!activeViz.stepForward()) stopPlayback();
+        syncUI();
+      }, delay);
+    }
+
+    /* ==========================================================================
+       EVENT LISTENERS & KEYBOARD SHORTCUTS
+       ========================================================================== */
+    btnOpenSidebar.addEventListener("click", () => setSidebarOpen(true));
+    btnCloseSidebar.addEventListener("click", () => setSidebarOpen(false));
+    sidebarBackdrop.addEventListener("click", () => setSidebarOpen(false));
+
+    btnPrev.addEventListener("click", () => { stopPlayback(); activeViz.stepBack(); syncUI(); });
+    btnNext.addEventListener("click", () => { stopPlayback(); activeViz.stepForward(); syncUI(); });
+    btnPlay.addEventListener("click", togglePlayback);
+    btnReset.addEventListener("click", () => { stopPlayback(); activeViz.reset(); syncUI(); });
+    btnSkipInit.addEventListener("click", () => { stopPlayback(); activeViz.skipInit(); syncUI(); });
+
+    speedSlider.addEventListener("input", e => {
+      playDelayMs = Number(e.target.value);
+      if (isPlaying) { stopPlayback(); togglePlayback(); }
+    });
+
+    document.addEventListener("keydown", e => {
+      if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+      if (e.code === "Escape") {
+        e.preventDefault();
+        setSidebarOpen(!sidebarDrawer.classList.contains("open"));
+      } else if (e.code === "ArrowRight") {
+        e.preventDefault(); stopPlayback(); activeViz.stepForward(); syncUI();
+      } else if (e.code === "ArrowLeft") {
+        e.preventDefault(); stopPlayback(); activeViz.stepBack(); syncUI();
+      } else if (e.code === "Space") {
+        e.preventDefault(); togglePlayback();
+      } else if (e.code === "KeyR") {
+        e.preventDefault(); stopPlayback(); activeViz.reset(); syncUI();
+      }
+    });
+
+    /* ==========================================================================
+       BOOTSTRAP (SIDEBAR OPEN ON INITIAL LOAD)
+       ========================================================================== */
+    activateVisualizer("bfs");
+    setSidebarOpen(true);
+  </script>
+</body>
+</html>

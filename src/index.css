@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+:root {
+  --bg-page: #0b1016;
+  --bg-card: #111822;
+  --bg-elevated: #17212f;
+  --bg-hover: #1f2d40;
+  --border: #253347;
+  --border-strong: #364a66;
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  --yellow: #facc15;
+  --yellow-ink: #0b1016;
+  --sky: #38bdf8;
+  --sky-soft: rgba(56, 189, 248, 0.16);
+  --green: #22c55e;
+  --green-soft: rgba(34, 197, 94, 0.16);
+  --red: #f43f5e;
+  --red-soft: rgba(244, 63, 94, 0.16);
+  --violet: #c084fc;
+  --violet-soft: rgba(192, 132, 252, 0.16);
+  --amber: #fb923c;
+  --amber-soft: rgba(251, 146, 60, 0.16);
+
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.stage-grid-bg {
+  background-color: var(--bg-card);
+  background-image: radial-gradient(circle at 1px 1px, #1e2a3b 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
+.edge-inspect-animated {
+  animation: dash-flow 0.65s linear infinite;
+}
+
+.code-line-kw {
+  font-weight: 700;
+  color: var(--sky);
+}
+
+.code-line-active .code-line-kw {
+  color: var(--yellow-ink);
+}
+
+.explanation-rich code {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  color: var(--yellow);
+  padding: 0 5px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.explanation-rich b,
+.explanation-rich strong {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.bst-node-transition {
+  transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edge-inspect-animated {
+    animation: none;
+  }
+  .bst-node-transition {
+    transition: none;
+  }
+}

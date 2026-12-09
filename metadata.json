@@ -1,0 +1,6 @@
+{
+  "name": "Algorithm Visualizer",
+  "description": "Single-screen interactive algorithm visualizer with synchronized pseudocode, visual step explanations, and a color-coded BFS enqueue/dequeue queue.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
