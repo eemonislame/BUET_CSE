@@ -119,6 +119,22 @@ body,
   box-shadow: 3px 3px 0 var(--shadow);
 }
 
+.comic-card {
+  background-color: var(--surface);
+  border: 2.5px solid var(--edge);
+  box-shadow: 5px 5px 0 var(--shadow);
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s ease;
+}
+
+.comic-card:hover {
+  box-shadow: 7px 7px 0 var(--shadow);
+}
+
+.comic-halftone {
+  background-image: radial-gradient(rgba(20, 20, 20, 0.16) 1.3px, transparent 1.3px);
+  background-size: 8px 8px;
+}
+
 .hlb-chip {
   border: 2px solid var(--edge);
   background-color: var(--surface);

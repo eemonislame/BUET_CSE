@@ -14,6 +14,8 @@ export interface AlgorithmMeta {
   id: VisualizerId;
   title: string;
   subtitle: string;
+  description: string;
+  complexity: string;
   tag: string;
   codeTitle: string;
   codeSub: string;

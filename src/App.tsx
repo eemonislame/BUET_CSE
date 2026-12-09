@@ -3,6 +3,7 @@ import {
   ChevronLeft,
   ChevronRight,
   FastForward,
+  Home,
   Menu,
   Moon,
   Pause,
@@ -41,6 +42,7 @@ import { AlgorithmMeta, VisualizerId } from "./algorithms/types";
 import { BfsStage } from "./components/BfsStage";
 import { BstStage } from "./components/BstStage";
 import { DfsStage } from "./components/DfsStage";
+import { HomePage } from "./components/HomePage";
 import { LinkedListStage } from "./components/LinkedListStage";
 import { MergeSortStage } from "./components/MergeSortStage";
 import { PseudocodePanel } from "./components/PseudocodePanel";
@@ -51,6 +53,9 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
     id: "bfs",
     title: "BFS Traversal (CLRS)",
     subtitle: "Graph · CLRS 18 lines · Live Queue",
+    description:
+      "Explores a graph level by level from a source vertex using a color-coded FIFO queue to find shortest path distances.",
+    complexity: "Θ(V + E)",
     tag: "Graph",
     codeTitle: "CLRS BFS Pseudocode",
     codeSub: "18 Lines",
@@ -62,6 +67,9 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
     id: "dfs",
     title: "DFS Traversal (CLRS)",
     subtitle: "Graph · CLRS 17 lines · Stack & Timestamps",
+    description:
+      "Dives deep along each branch via recursion, tracking White, Green, and Red states, call stack frames, and discovery/finishing times (d / f).",
+    complexity: "Θ(V + E)",
     tag: "Graph",
     codeTitle: "CLRS DFS & DFS-VISIT",
     codeSub: "17 Lines",
@@ -73,6 +81,9 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
     id: "bst",
     title: "BST Node Deletion",
     subtitle: "Tree · CLRS 13 lines · 5 cases",
+    description:
+      "Steps through all five CLRS TREE_DELETE pointer rewiring cases—leaf, single child, immediate successor, and deep successor.",
+    complexity: "O(h)",
     tag: "Tree",
     codeTitle: "TREE_DELETE Pseudocode",
     codeSub: "13 Lines · All Cases",
@@ -85,6 +96,9 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
     id: "reverse-ll",
     title: "Reverse Singly Linked List",
     subtitle: "Linked List · Recursive C++ · 5 lines",
+    description:
+      "Visualizes recursive stack unwinding and pointer rewiring as each node flips its next link to reverse a linked list in place.",
+    complexity: "O(n)",
     tag: "Linked List",
     codeTitle: "Recursive C++ Implementation",
     codeSub: "5 Lines",
@@ -96,6 +110,9 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
     id: "merge-sort",
     title: "Merge Sort (Divide & Merge Tree)",
     subtitle: "Sorting · CLRS Divide & Conquer",
+    description:
+      "Animates the top-down array split phase and bottom-up sorted merge comparisons across a full diamond recursion tree.",
+    complexity: "Θ(n log n)",
     tag: "Sorting",
     codeTitle: "CLRS MERGE-SORT & MERGE",
     codeSub: "11 Lines",
@@ -107,6 +124,7 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
 
 export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [activeView, setActiveView] = useState<"home" | "visualizer">("home");
   const [activeId, setActiveId] = useState<VisualizerId>("bfs");
   const [isPlaying, setIsPlaying] = useState(false);
   const [playDelayMs, setPlayDelayMs] = useState(700);
@@ -442,7 +460,12 @@ export default function App() {
       if (e.code === "Escape") {
         e.preventDefault();
         setSidebarOpen((o) => !o);
-      } else if (e.code === "ArrowRight") {
+        return;
+      }
+
+      if (activeView !== "visualizer") return;
+
+      if (e.code === "ArrowRight") {
         e.preventDefault();
         stopPlayback();
         stepForward();
@@ -461,7 +484,7 @@ export default function App() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [stopPlayback, stepForward, stepBack, togglePlayback, resetVisualizer]);
+  }, [activeView, stopPlayback, stepForward, stepBack, togglePlayback, resetVisualizer]);
 
   const handleMoveBfsNode = useCallback((id: string, x: number, y: number) => {
     setBfsNodes((prev) =>
@@ -493,6 +516,20 @@ export default function App() {
     [stopPlayback]
   );
 
+  const openVisualizer = useCallback(
+    (id: VisualizerId) => {
+      stopPlayback();
+      setActiveId(id);
+      setActiveView("visualizer");
+    },
+    [stopPlayback]
+  );
+
+  const goHome = useCallback(() => {
+    stopPlayback();
+    setActiveView("home");
+  }, [stopPlayback]);
+
   return (
     <div
       className="w-screen h-dvh flex flex-col overflow-hidden"
@@ -500,12 +537,11 @@ export default function App() {
     >
       <SidebarDrawer
         open={sidebarOpen}
+        isHome={activeView === "home"}
         activeId={activeId}
         items={ALGORITHM_LIST}
-        onSelect={(id) => {
-          stopPlayback();
-          setActiveId(id);
-        }}
+        onHome={goHome}
+        onSelect={openVisualizer}
         onClose={() => setSidebarOpen(false)}
       />
 
@@ -518,7 +554,7 @@ export default function App() {
           backdropFilter: "blur(8px)",
         }}
       >
-        <div className="flex items-center gap-2 lg:gap-3 min-w-0">
+        <div className="flex items-center gap-1.5 lg:gap-2.5 min-w-0">
           <button
             onClick={() => setSidebarOpen(true)}
             className="hlb-chip text-[11px] lg:text-xs font-semibold px-2.5 py-1 lg:px-3 lg:py-1 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
@@ -527,26 +563,58 @@ export default function App() {
             <Menu className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Algorithms</span>
           </button>
-          <h1
-            className="text-[14px] lg:text-[17px] font-bold truncate"
-            style={{ color: "var(--ink)" }}
-          >
-            <span
-              className="px-1.5 py-0.5 rounded-md mr-1.5 hidden sm:inline-block font-display text-[15px] lg:text-[18px] font-normal tracking-wide border"
-              style={{
-                background: "var(--yellow)",
-                color: "var(--on-yellow)",
-                borderColor: "var(--on-yellow)",
-              }}
+
+          {activeView === "visualizer" && (
+            <button
+              onClick={goHome}
+              className="hlb-chip text-[11px] lg:text-xs font-semibold px-2 py-1 lg:px-2.5 lg:py-1 inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
+              title="Back to Homepage"
+              aria-label="Back to Homepage"
             >
-              {activeMeta.tag}
-            </span>
-            {activeMeta.title}
-          </h1>
+              <Home className="w-3.5 h-3.5" />
+              <span className="hidden md:inline">Home</span>
+            </button>
+          )}
+
+          {activeView === "home" ? (
+            <h1
+              className="text-[14px] lg:text-[17px] font-bold truncate"
+              style={{ color: "var(--ink)" }}
+            >
+              <span
+                className="px-1.5 py-0.5 rounded-md mr-1.5 hidden sm:inline-block font-display text-[15px] lg:text-[18px] font-normal tracking-wide border"
+                style={{
+                  background: "var(--yellow)",
+                  color: "var(--on-yellow)",
+                  borderColor: "var(--on-yellow)",
+                }}
+              >
+                Visual CS
+              </span>
+              Algorithm Visualizer
+            </h1>
+          ) : (
+            <h1
+              className="text-[14px] lg:text-[17px] font-bold truncate"
+              style={{ color: "var(--ink)" }}
+            >
+              <span
+                className="px-1.5 py-0.5 rounded-md mr-1.5 hidden sm:inline-block font-display text-[15px] lg:text-[18px] font-normal tracking-wide border"
+                style={{
+                  background: "var(--yellow)",
+                  color: "var(--on-yellow)",
+                  borderColor: "var(--on-yellow)",
+                }}
+              >
+                {activeMeta.tag}
+              </span>
+              {activeMeta.title}
+            </h1>
+          )}
         </div>
 
         <div className="flex items-center gap-1.5 lg:gap-2.5 min-w-0">
-          {viewState.hintHtml && (
+          {activeView === "visualizer" && viewState.hintHtml && (
             <span
               className="text-xs whitespace-nowrap hidden xl:inline font-mono-tabular [&_strong]:px-1 [&_strong]:rounded [&_strong]:bg-[var(--paper)] [&_strong]:text-[var(--ink)] [&_strong]:border [&_strong]:border-[var(--edge)]"
               style={{ color: "var(--soft)" }}
@@ -554,7 +622,7 @@ export default function App() {
             />
           )}
 
-          {activeMeta.presets.length > 0 && (
+          {activeView === "visualizer" && activeMeta.presets.length > 0 && (
             <div className="flex items-center gap-1 lg:gap-1.5 max-w-[44vw] lg:max-w-none overflow-x-auto py-0.5 pr-0.5">
               {activeMeta.presets.map((p) => {
                 const active = p.id === viewState.presetId;
@@ -587,8 +655,11 @@ export default function App() {
         </div>
       </header>
 
-      {/* WORKSPACE: SIDE-BY-SIDE ON HORIZONTAL (LANDSCAPE) SCREENS, STACKED ON VERTICAL (PORTRAIT) SCREENS */}
-      <main className="flex-1 min-h-0 flex flex-col landscape:grid landscape:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-2 lg:gap-3 p-2 lg:p-3">
+      {activeView === "home" ? (
+        <HomePage items={ALGORITHM_LIST} onSelect={openVisualizer} />
+      ) : (
+        /* WORKSPACE: SIDE-BY-SIDE ON HORIZONTAL (LANDSCAPE) SCREENS, STACKED ON VERTICAL (PORTRAIT) SCREENS */
+        <main className="flex-1 min-h-0 flex flex-col landscape:grid landscape:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-2 lg:gap-3 p-2 lg:p-3">
         {/* LEFT / TOP COLUMN: INTERACTIVE STAGE + PLAYBACK CONTROLS */}
         <div className="flex flex-col gap-2 lg:gap-2.5 min-h-0 min-w-0 flex-[1.25] landscape:flex-none">
           <section className="hlb-card flex-1 min-h-0 relative stage-grid-bg flex flex-col overflow-hidden select-none">
@@ -772,6 +843,7 @@ export default function App() {
           </section>
         </div>
       </main>
+      )}
     </div>
   );
 }

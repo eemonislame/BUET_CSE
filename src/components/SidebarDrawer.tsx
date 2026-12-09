@@ -1,19 +1,23 @@
 import React from "react";
-import { X } from "lucide-react";
+import { Home, X } from "lucide-react";
 import { AlgorithmMeta, VisualizerId } from "../algorithms/types";
 
 interface SidebarDrawerProps {
   open: boolean;
+  isHome: boolean;
   activeId: VisualizerId;
   items: AlgorithmMeta[];
+  onHome: () => void;
   onSelect: (id: VisualizerId) => void;
   onClose: () => void;
 }
 
 export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
   open,
+  isHome,
   activeId,
   items,
+  onHome,
   onSelect,
   onClose,
 }) => {
@@ -64,8 +68,27 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
         </div>
 
         <nav className="flex-1 overflow-y-auto flex flex-col gap-2 pr-0.5">
+          <button
+            onClick={() => {
+              onHome();
+              onClose();
+            }}
+            className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl border-2 text-left cursor-pointer transition-transform duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5"
+            style={{
+              background: isHome ? "var(--yellow)" : "var(--bg)",
+              borderColor: isHome ? "var(--on-yellow)" : "var(--edge)",
+              color: isHome ? "var(--on-yellow)" : "var(--ink)",
+              boxShadow: "2px 2px 0 var(--shadow)",
+            }}
+          >
+            <span className="inline-flex items-center gap-2 text-[13.5px] font-bold">
+              <Home className="w-4 h-4" />
+              Homepage (All Cards)
+            </span>
+          </button>
+
           {items.map((item) => {
-            const isActive = item.id === activeId;
+            const isActive = !isHome && item.id === activeId;
             return (
               <button
                 key={item.id}
