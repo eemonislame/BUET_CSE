@@ -18,6 +18,13 @@ import {
   buildBfsTrace,
 } from "./algorithms/bfs";
 import {
+  DFS_CODE_LINES,
+  DFS_PRESETS,
+  DFS_PRESET_LIST,
+  DfsNode,
+  buildDfsTrace,
+} from "./algorithms/dfs";
+import {
   BST_CASES,
   BST_CODE_LINES,
   BST_PRESET_LIST,
@@ -33,6 +40,7 @@ import { LL_CODE_LINES, LL_STEPS } from "./algorithms/reverseLinkedList";
 import { AlgorithmMeta, VisualizerId } from "./algorithms/types";
 import { BfsStage } from "./components/BfsStage";
 import { BstStage } from "./components/BstStage";
+import { DfsStage } from "./components/DfsStage";
 import { LinkedListStage } from "./components/LinkedListStage";
 import { MergeSortStage } from "./components/MergeSortStage";
 import { PseudocodePanel } from "./components/PseudocodePanel";
@@ -48,6 +56,17 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
     codeSub: "18 Lines",
     codeLines: BFS_CODE_LINES,
     presets: BFS_PRESET_LIST,
+    hasSkipInit: true,
+  },
+  {
+    id: "dfs",
+    title: "DFS Traversal (CLRS)",
+    subtitle: "Graph · CLRS 17 lines · Stack & Timestamps",
+    tag: "Graph",
+    codeTitle: "CLRS DFS & DFS-VISIT",
+    codeSub: "17 Lines",
+    codeLines: DFS_CODE_LINES,
+    presets: DFS_PRESET_LIST,
     hasSkipInit: true,
   },
   {
@@ -128,6 +147,27 @@ export default function App() {
     [bfsNodes, bfsEdges, bfsSourceId]
   );
 
+  // DFS State
+  const [dfsPresetId, setDfsPresetId] = useState<string>("lecture");
+  const [dfsNodes, setDfsNodes] = useState<DfsNode[]>(() =>
+    DFS_PRESETS.lecture.nodes.map((n) => ({ ...n }))
+  );
+  const [dfsEdges, setDfsEdges] = useState<[string, string][]>(() =>
+    DFS_PRESETS.lecture.edges.map((e) => [...e] as [string, string])
+  );
+  const [dfsDirected, setDfsDirected] = useState<boolean>(
+    DFS_PRESETS.lecture.directed
+  );
+  const [dfsStartId, setDfsStartId] = useState<string>(
+    DFS_PRESETS.lecture.defaultStart
+  );
+  const [dfsStepIdx, setDfsStepIdx] = useState(0);
+
+  const dfsTrace = useMemo(
+    () => buildDfsTrace(dfsNodes, dfsEdges, dfsDirected, dfsStartId),
+    [dfsNodes, dfsEdges, dfsDirected, dfsStartId]
+  );
+
   // BST State
   const [bstCaseId, setBstCaseId] = useState<string>("leaf");
   const [bstStepIdx, setBstStepIdx] = useState(0);
@@ -171,6 +211,22 @@ export default function App() {
         canBack: bfsStepIdx > 0,
         canNext: bfsStepIdx < bfsTrace.steps.length - 1,
         canSkipInit: bfsStepIdx < bfsTrace.mainLoopIdx,
+        minPlayDelay: 250,
+      };
+    }
+    if (activeId === "dfs") {
+      const step = dfsTrace.steps[dfsStepIdx] || dfsTrace.steps[0];
+      return {
+        presetId: dfsPresetId,
+        hintHtml: `Click node to start at <strong>${dfsStartId}</strong> · Drag to move`,
+        contextBannerHtml: null,
+        displayStep: `Step ${dfsStepIdx} / ${dfsTrace.steps.length - 1}`,
+        activeLines: step.line > 0 && step.line <= 17 ? [step.line] : [],
+        phase: step.phase,
+        explanation: step.exp,
+        canBack: dfsStepIdx > 0,
+        canNext: dfsStepIdx < dfsTrace.steps.length - 1,
+        canSkipInit: dfsStepIdx < dfsTrace.mainLoopIdx,
         minPlayDelay: 250,
       };
     }
@@ -231,6 +287,10 @@ export default function App() {
     bfsStepIdx,
     bfsPresetId,
     bfsSourceId,
+    dfsTrace,
+    dfsStepIdx,
+    dfsPresetId,
+    dfsStartId,
     currentBstCase,
     bstStepIdx,
     bstCaseId,
@@ -244,6 +304,13 @@ export default function App() {
     if (activeId === "bfs") {
       if (bfsStepIdx < bfsTrace.steps.length - 1) {
         setBfsStepIdx((s) => s + 1);
+        return true;
+      }
+      return false;
+    }
+    if (activeId === "dfs") {
+      if (dfsStepIdx < dfsTrace.steps.length - 1) {
+        setDfsStepIdx((s) => s + 1);
         return true;
       }
       return false;
@@ -271,6 +338,8 @@ export default function App() {
     activeId,
     bfsStepIdx,
     bfsTrace.steps.length,
+    dfsStepIdx,
+    dfsTrace.steps.length,
     bstStepIdx,
     currentBstCase.steps.length,
     llStepIdx,
@@ -281,6 +350,8 @@ export default function App() {
   const stepBack = useCallback(() => {
     if (activeId === "bfs") {
       setBfsStepIdx((s) => Math.max(0, s - 1));
+    } else if (activeId === "dfs") {
+      setDfsStepIdx((s) => Math.max(0, s - 1));
     } else if (activeId === "bst") {
       setBstStepIdx((s) => Math.max(0, s - 1));
     } else if (activeId === "reverse-ll") {
@@ -292,6 +363,7 @@ export default function App() {
 
   const resetVisualizer = useCallback(() => {
     if (activeId === "bfs") setBfsStepIdx(0);
+    else if (activeId === "dfs") setDfsStepIdx(0);
     else if (activeId === "bst") setBstStepIdx(0);
     else if (activeId === "reverse-ll") setLlStepIdx(0);
     else setMsStepIdx(0);
@@ -300,8 +372,10 @@ export default function App() {
   const skipInit = useCallback(() => {
     if (activeId === "bfs") {
       setBfsStepIdx(bfsTrace.mainLoopIdx);
+    } else if (activeId === "dfs") {
+      setDfsStepIdx(dfsTrace.mainLoopIdx);
     }
-  }, [activeId, bfsTrace.mainLoopIdx]);
+  }, [activeId, bfsTrace.mainLoopIdx, dfsTrace.mainLoopIdx]);
 
   const selectPreset = useCallback(
     (presetId: string) => {
@@ -313,6 +387,14 @@ export default function App() {
         setBfsEdges(p.edges.map((e) => [...e] as [string, string]));
         setBfsSourceId(p.defaultSource);
         setBfsStepIdx(0);
+      } else if (activeId === "dfs") {
+        const p = DFS_PRESETS[presetId];
+        setDfsPresetId(presetId);
+        setDfsNodes(p.nodes.map((n) => ({ ...n })));
+        setDfsEdges(p.edges.map((e) => [...e] as [string, string]));
+        setDfsDirected(p.directed);
+        setDfsStartId(p.defaultStart);
+        setDfsStepIdx(0);
       } else if (activeId === "bst") {
         setBstCaseId(presetId);
         setBstStepIdx(0);
@@ -392,6 +474,21 @@ export default function App() {
       stopPlayback();
       setBfsSourceId(id);
       setBfsStepIdx(0);
+    },
+    [stopPlayback]
+  );
+
+  const handleMoveDfsNode = useCallback((id: string, x: number, y: number) => {
+    setDfsNodes((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, x, y } : n))
+    );
+  }, []);
+
+  const handleSelectDfsStart = useCallback(
+    (id: string) => {
+      stopPlayback();
+      setDfsStartId(id);
+      setDfsStepIdx(0);
     },
     [stopPlayback]
   );
@@ -503,6 +600,17 @@ export default function App() {
                 sourceId={bfsSourceId}
                 onMoveNode={handleMoveBfsNode}
                 onSelectSource={handleSelectBfsSource}
+              />
+            )}
+            {activeId === "dfs" && (
+              <DfsStage
+                nodes={dfsNodes}
+                edges={dfsEdges}
+                directed={dfsDirected}
+                step={dfsTrace.steps[dfsStepIdx] || dfsTrace.steps[0]}
+                startId={dfsStartId}
+                onMoveNode={handleMoveDfsNode}
+                onSelectStart={handleSelectDfsStart}
               />
             )}
             {activeId === "bst" && (
