@@ -14,9 +14,11 @@ const CARD_ACCENTS: Record<
 > = {
   bfs: { bg: "#63E2E0", tilt: "sm:-rotate-[0.9deg]" },
   dfs: { bg: "#F249A6", tilt: "sm:rotate-[0.7deg]" },
+  "min-heapify": { bg: "#58D68D", tilt: "sm:-rotate-[0.65deg]" },
+  "max-heapify": { bg: "#FF6B6B", tilt: "sm:rotate-[0.8deg]" },
   bst: { bg: "#FF8A1F", tilt: "sm:-rotate-[0.6deg]" },
-  "reverse-ll": { bg: "#FFD21E", tilt: "sm:rotate-[0.8deg]" },
-  "merge-sort": { bg: "#63E2E0", tilt: "sm:-rotate-[0.75deg]" },
+  "reverse-ll": { bg: "#FFD21E", tilt: "sm:rotate-[0.75deg]" },
+  "merge-sort": { bg: "#7CA8FF", tilt: "sm:-rotate-[0.75deg]" },
 };
 
 export const HomePage: React.FC<HomePageProps> = ({ items, onSelect }) => {

@@ -32,6 +32,16 @@ import {
   BST_REF_BOX_HTML,
 } from "./algorithms/bst";
 import {
+  HEAP_REF_BOX_HTML,
+  MAX_HEAPIFY_CODE_LINES,
+  MAX_HEAP_PRESETS,
+  MAX_HEAP_PRESET_LIST,
+  MIN_HEAPIFY_CODE_LINES,
+  MIN_HEAP_PRESETS,
+  MIN_HEAP_PRESET_LIST,
+  buildHeapifyTrace,
+} from "./algorithms/heapify";
+import {
   MS_CODE_LINES,
   MS_PRESETS,
   MS_PRESET_LIST,
@@ -42,6 +52,7 @@ import { AlgorithmMeta, VisualizerId } from "./algorithms/types";
 import { BfsStage } from "./components/BfsStage";
 import { BstStage } from "./components/BstStage";
 import { DfsStage } from "./components/DfsStage";
+import { HeapStage } from "./components/HeapStage";
 import { HomePage } from "./components/HomePage";
 import { LinkedListStage } from "./components/LinkedListStage";
 import { MergeSortStage } from "./components/MergeSortStage";
@@ -76,6 +87,36 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
     codeLines: DFS_CODE_LINES,
     presets: DFS_PRESET_LIST,
     hasSkipInit: true,
+  },
+  {
+    id: "min-heapify",
+    title: "Min-Heapify (Tree & Array)",
+    subtitle: "Heap · CLRS 10 lines · 1-Based Array",
+    description:
+      "Fixes a single min-heap violation at index i by letting A[i] float down to its smallest child across both the binary tree and 1-based array.",
+    complexity: "O(log n)",
+    tag: "Heap",
+    codeTitle: "CLRS MIN-HEAPIFY(A, i)",
+    codeSub: "10 Lines",
+    codeLines: MIN_HEAPIFY_CODE_LINES,
+    presets: MIN_HEAP_PRESET_LIST,
+    hasSkipInit: false,
+    refBoxHtml: HEAP_REF_BOX_HTML,
+  },
+  {
+    id: "max-heapify",
+    title: "Max-Heapify (Tree & Array)",
+    subtitle: "Heap · CLRS 10 lines · 1-Based Array",
+    description:
+      "Restores the max-heap property when A[i] is smaller than its children by sinking A[i] toward the largest child in tree and array views.",
+    complexity: "O(log n)",
+    tag: "Heap",
+    codeTitle: "CLRS MAX-HEAPIFY(A, i)",
+    codeSub: "10 Lines",
+    codeLines: MAX_HEAPIFY_CODE_LINES,
+    presets: MAX_HEAP_PRESET_LIST,
+    hasSkipInit: false,
+    refBoxHtml: HEAP_REF_BOX_HTML,
   },
   {
     id: "bst",
@@ -186,6 +227,40 @@ export default function App() {
     [dfsNodes, dfsEdges, dfsDirected, dfsStartId]
   );
 
+  // Min-Heapify State
+  const [minHeapPresetId, setMinHeapPresetId] = useState<string>("slide1");
+  const [minHeapStepIdx, setMinHeapStepIdx] = useState(0);
+  const currentMinHeapPreset = useMemo(
+    () => MIN_HEAP_PRESETS[minHeapPresetId] || MIN_HEAP_PRESETS.slide1,
+    [minHeapPresetId]
+  );
+  const minHeapTrace = useMemo(
+    () =>
+      buildHeapifyTrace(
+        "min",
+        currentMinHeapPreset.arr,
+        currentMinHeapPreset.startIndex
+      ),
+    [currentMinHeapPreset]
+  );
+
+  // Max-Heapify State
+  const [maxHeapPresetId, setMaxHeapPresetId] = useState<string>("clrs2");
+  const [maxHeapStepIdx, setMaxHeapStepIdx] = useState(0);
+  const currentMaxHeapPreset = useMemo(
+    () => MAX_HEAP_PRESETS[maxHeapPresetId] || MAX_HEAP_PRESETS.clrs2,
+    [maxHeapPresetId]
+  );
+  const maxHeapTrace = useMemo(
+    () =>
+      buildHeapifyTrace(
+        "max",
+        currentMaxHeapPreset.arr,
+        currentMaxHeapPreset.startIndex
+      ),
+    [currentMaxHeapPreset]
+  );
+
   // BST State
   const [bstCaseId, setBstCaseId] = useState<string>("leaf");
   const [bstStepIdx, setBstStepIdx] = useState(0);
@@ -246,6 +321,38 @@ export default function App() {
         canNext: dfsStepIdx < dfsTrace.steps.length - 1,
         canSkipInit: dfsStepIdx < dfsTrace.mainLoopIdx,
         minPlayDelay: 250,
+      };
+    }
+    if (activeId === "min-heapify") {
+      const step = minHeapTrace[minHeapStepIdx] || minHeapTrace[0];
+      return {
+        presetId: minHeapPresetId,
+        hintHtml: `1-based indices: <strong>l = 2i</strong>, <strong>r = 2i + 1</strong>`,
+        contextBannerHtml: currentMinHeapPreset.note,
+        displayStep: `Step ${minHeapStepIdx} / ${minHeapTrace.length - 1}`,
+        activeLines: step.line > 0 && step.line <= 10 ? [step.line] : [],
+        phase: step.phase,
+        explanation: step.exp,
+        canBack: minHeapStepIdx > 0,
+        canNext: minHeapStepIdx < minHeapTrace.length - 1,
+        canSkipInit: false,
+        minPlayDelay: 450,
+      };
+    }
+    if (activeId === "max-heapify") {
+      const step = maxHeapTrace[maxHeapStepIdx] || maxHeapTrace[0];
+      return {
+        presetId: maxHeapPresetId,
+        hintHtml: `1-based indices: <strong>l = 2i</strong>, <strong>r = 2i + 1</strong>`,
+        contextBannerHtml: currentMaxHeapPreset.note,
+        displayStep: `Step ${maxHeapStepIdx} / ${maxHeapTrace.length - 1}`,
+        activeLines: step.line > 0 && step.line <= 10 ? [step.line] : [],
+        phase: step.phase,
+        explanation: step.exp,
+        canBack: maxHeapStepIdx > 0,
+        canNext: maxHeapStepIdx < maxHeapTrace.length - 1,
+        canSkipInit: false,
+        minPlayDelay: 450,
       };
     }
     if (activeId === "bst") {
@@ -309,6 +416,14 @@ export default function App() {
     dfsStepIdx,
     dfsPresetId,
     dfsStartId,
+    minHeapTrace,
+    minHeapStepIdx,
+    minHeapPresetId,
+    currentMinHeapPreset,
+    maxHeapTrace,
+    maxHeapStepIdx,
+    maxHeapPresetId,
+    currentMaxHeapPreset,
     currentBstCase,
     bstStepIdx,
     bstCaseId,
@@ -329,6 +444,20 @@ export default function App() {
     if (activeId === "dfs") {
       if (dfsStepIdx < dfsTrace.steps.length - 1) {
         setDfsStepIdx((s) => s + 1);
+        return true;
+      }
+      return false;
+    }
+    if (activeId === "min-heapify") {
+      if (minHeapStepIdx < minHeapTrace.length - 1) {
+        setMinHeapStepIdx((s) => s + 1);
+        return true;
+      }
+      return false;
+    }
+    if (activeId === "max-heapify") {
+      if (maxHeapStepIdx < maxHeapTrace.length - 1) {
+        setMaxHeapStepIdx((s) => s + 1);
         return true;
       }
       return false;
@@ -358,6 +487,10 @@ export default function App() {
     bfsTrace.steps.length,
     dfsStepIdx,
     dfsTrace.steps.length,
+    minHeapStepIdx,
+    minHeapTrace.length,
+    maxHeapStepIdx,
+    maxHeapTrace.length,
     bstStepIdx,
     currentBstCase.steps.length,
     llStepIdx,
@@ -370,6 +503,10 @@ export default function App() {
       setBfsStepIdx((s) => Math.max(0, s - 1));
     } else if (activeId === "dfs") {
       setDfsStepIdx((s) => Math.max(0, s - 1));
+    } else if (activeId === "min-heapify") {
+      setMinHeapStepIdx((s) => Math.max(0, s - 1));
+    } else if (activeId === "max-heapify") {
+      setMaxHeapStepIdx((s) => Math.max(0, s - 1));
     } else if (activeId === "bst") {
       setBstStepIdx((s) => Math.max(0, s - 1));
     } else if (activeId === "reverse-ll") {
@@ -382,6 +519,8 @@ export default function App() {
   const resetVisualizer = useCallback(() => {
     if (activeId === "bfs") setBfsStepIdx(0);
     else if (activeId === "dfs") setDfsStepIdx(0);
+    else if (activeId === "min-heapify") setMinHeapStepIdx(0);
+    else if (activeId === "max-heapify") setMaxHeapStepIdx(0);
     else if (activeId === "bst") setBstStepIdx(0);
     else if (activeId === "reverse-ll") setLlStepIdx(0);
     else setMsStepIdx(0);
@@ -413,6 +552,12 @@ export default function App() {
         setDfsDirected(p.directed);
         setDfsStartId(p.defaultStart);
         setDfsStepIdx(0);
+      } else if (activeId === "min-heapify") {
+        setMinHeapPresetId(presetId);
+        setMinHeapStepIdx(0);
+      } else if (activeId === "max-heapify") {
+        setMaxHeapPresetId(presetId);
+        setMaxHeapStepIdx(0);
       } else if (activeId === "bst") {
         setBstCaseId(presetId);
         setBstStepIdx(0);
@@ -682,6 +827,18 @@ export default function App() {
                 startId={dfsStartId}
                 onMoveNode={handleMoveDfsNode}
                 onSelectStart={handleSelectDfsStart}
+              />
+            )}
+            {activeId === "min-heapify" && (
+              <HeapStage
+                mode="min"
+                step={minHeapTrace[minHeapStepIdx] || minHeapTrace[0]}
+              />
+            )}
+            {activeId === "max-heapify" && (
+              <HeapStage
+                mode="max"
+                step={maxHeapTrace[maxHeapStepIdx] || maxHeapTrace[0]}
               />
             )}
             {activeId === "bst" && (

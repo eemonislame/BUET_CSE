@@ -1,4 +1,11 @@
-export type VisualizerId = "bfs" | "dfs" | "bst" | "reverse-ll" | "merge-sort";
+export type VisualizerId =
+  | "bfs"
+  | "dfs"
+  | "min-heapify"
+  | "max-heapify"
+  | "bst"
+  | "reverse-ll"
+  | "merge-sort";
 
 export interface CodeLine {
   num: number | "";

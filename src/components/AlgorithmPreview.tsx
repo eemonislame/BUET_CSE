@@ -216,6 +216,104 @@ export const AlgorithmPreview: React.FC<AlgorithmPreviewProps> = ({ id }) => {
     );
   }
 
+  if (id === "min-heapify" || id === "max-heapify") {
+    const isMin = id === "min-heapify";
+    const vals = isMin ? [15, 9, 12, 10, 14, 26] : [4, 14, 10, 8, 7, 9];
+    const nodes = [
+      { idx: 1, x: 140, y: 26, fill: "var(--orange-soft)", stroke: "var(--orange)" },
+      { idx: 2, x: 86, y: 66, fill: "var(--mint)", stroke: "var(--green)" },
+      { idx: 3, x: 194, y: 66, fill: "var(--violet-soft)", stroke: "var(--violet)" },
+      { idx: 4, x: 56, y: 104, fill: "var(--surface)", stroke: "var(--edge)" },
+      { idx: 5, x: 116, y: 104, fill: "var(--surface)", stroke: "var(--edge)" },
+      { idx: 6, x: 168, y: 104, fill: "var(--surface)", stroke: "var(--edge)" },
+    ];
+    return (
+      <svg
+        viewBox="0 0 280 165"
+        className="w-full h-full pointer-events-none select-none"
+        aria-hidden="true"
+      >
+        <defs>
+          <marker
+            id={`prev-heap-sw-${id}`}
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="5"
+            markerHeight="5"
+            orient="auto-start-reverse"
+          >
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--red)" />
+          </marker>
+        </defs>
+        {/* Tree Edges */}
+        <line x1="140" y1="26" x2="86" y2="66" stroke="var(--red)" strokeWidth="2.4" markerStart={`url(#prev-heap-sw-${id})`} markerEnd={`url(#prev-heap-sw-${id})`} />
+        <line x1="140" y1="26" x2="194" y2="66" stroke="var(--edge)" strokeWidth="1.8" opacity="0.55" />
+        <line x1="86" y1="66" x2="56" y2="104" stroke="var(--edge)" strokeWidth="1.8" opacity="0.55" />
+        <line x1="86" y1="66" x2="116" y2="104" stroke="var(--edge)" strokeWidth="1.8" opacity="0.55" />
+        <line x1="194" y1="66" x2="168" y2="104" stroke="var(--edge)" strokeWidth="1.8" opacity="0.55" />
+        {/* Tree Nodes */}
+        {nodes.map((n, k) => (
+          <g key={n.idx} transform={`translate(${n.x}, ${n.y})`}>
+            <circle r="13" fill={n.fill} stroke={n.stroke} strokeWidth="2.2" />
+            <text
+              textAnchor="middle"
+              dominantBaseline="central"
+              className="font-mono-tabular"
+              fontSize="10.5"
+              fontWeight="700"
+              fill="var(--ink)"
+            >
+              {vals[k]}
+            </text>
+          </g>
+        ))}
+        {/* Curved Swap Arc on Array */}
+        <path
+          d="M 65 135 Q 80 121 95 135"
+          fill="none"
+          stroke="var(--red)"
+          strokeWidth="2"
+          markerStart={`url(#prev-heap-sw-${id})`}
+          markerEnd={`url(#prev-heap-sw-${id})`}
+        />
+        {/* 1-based Array Cells */}
+        {vals.map((v, k) => {
+          const x = 50 + k * 30;
+          const isSwap = k === 0 || k === 1;
+          return (
+            <g key={`arr-${k}`}>
+              <text x={x + 15} y={131} textAnchor="middle" className="font-mono-tabular" fontSize="7.5" fontWeight="700" fill="var(--soft)">
+                {k + 1}
+              </text>
+              <rect
+                x={x}
+                y={135}
+                width="30"
+                height="22"
+                fill={k === 0 ? "var(--orange-soft)" : k === 1 ? "var(--mint)" : "var(--surface)"}
+                stroke={isSwap ? "var(--red)" : "var(--edge)"}
+                strokeWidth={isSwap ? "2" : "1.5"}
+              />
+              <text
+                x={x + 15}
+                y={146}
+                textAnchor="middle"
+                dominantBaseline="central"
+                className="font-mono-tabular"
+                fontSize="10"
+                fontWeight="700"
+                fill="var(--ink)"
+              >
+                {v}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    );
+  }
+
   if (id === "bst") {
     return (
       <svg
