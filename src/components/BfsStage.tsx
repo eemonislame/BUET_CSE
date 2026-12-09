@@ -60,35 +60,54 @@ export const BfsStage: React.FC<BfsStageProps> = ({
       <div className="relative flex-1 min-h-0 w-full flex flex-col lg:flex-row lg:items-center lg:justify-center touch-none">
         {/* Top-left floating graph legend (compact strip on mobile, floating pill on desktop) */}
         <div
-          className="shrink-0 w-full lg:w-auto lg:absolute lg:top-2.5 lg:left-2.5 lg:max-w-[calc(100%-20px)] z-10 border-b lg:border lg:rounded-lg px-2 py-1 lg:px-2.5 lg:py-1.5 flex flex-wrap items-center gap-x-2 lg:gap-x-3 gap-y-0.5 lg:gap-y-1 text-[9.5px] lg:text-[11px] font-semibold pointer-events-none"
+          className="shrink-0 w-full lg:w-auto lg:absolute lg:top-2.5 lg:left-2.5 lg:max-w-[calc(100%-20px)] z-10 border-b-2 lg:border-2 lg:rounded-full px-2 py-1 lg:px-3 lg:py-1 flex flex-wrap items-center gap-x-2 lg:gap-x-3 gap-y-0.5 lg:gap-y-1 text-[9.5px] lg:text-[11px] font-mono-tabular font-semibold pointer-events-none"
           style={{
-            background: "rgba(11, 16, 22, 0.92)",
-            borderColor: "var(--border-strong)",
-            color: "var(--text-secondary)",
+            background: "var(--surface)",
+            borderColor: "var(--edge)",
+            color: "var(--soft)",
+            boxShadow: "2px 2px 0 var(--shadow)",
           }}
         >
           <span className="inline-flex items-center gap-1 lg:gap-1.5 whitespace-nowrap">
-            <span className="w-2 h-2 lg:w-2.5 lg:h-2.5 rounded-full bg-[#cbd5e1] border border-[#94a3b8]" />
+            <span
+              className="w-2.5 h-2.5 rounded-full border-2"
+              style={{ background: "var(--white-node)", borderColor: "var(--edge)" }}
+            />
             <span>Unvisited<span className="hidden sm:inline"> (WHITE)</span></span>
           </span>
           <span className="inline-flex items-center gap-1 lg:gap-1.5 whitespace-nowrap">
-            <span className="w-2 h-2 lg:w-2.5 lg:h-2.5 rounded-full bg-[#1e3a5f] border-2 border-[#38bdf8]" />
+            <span
+              className="w-2.5 h-2.5 rounded-full border-2"
+              style={{ background: "var(--blue-soft)", borderColor: "var(--blue)" }}
+            />
             <span>Queued<span className="hidden sm:inline"> (GRAY)</span></span>
           </span>
           <span className="inline-flex items-center gap-1 lg:gap-1.5 whitespace-nowrap">
-            <span className="w-2 h-2 lg:w-2.5 lg:h-2.5 rounded-full bg-[#070a0f] border-2 border-[#64748b]" />
+            <span
+              className="w-2.5 h-2.5 rounded-full border-2"
+              style={{ background: "var(--black-node)", borderColor: "var(--edge)" }}
+            />
             <span>Finished<span className="hidden sm:inline"> (BLACK)</span></span>
           </span>
           <span className="inline-flex items-center gap-1 lg:gap-1.5 whitespace-nowrap">
-            <span className="w-2 h-2 lg:w-2.5 lg:h-2.5 rounded-full bg-[#fb923c] border border-[#fed7aa]" />
+            <span
+              className="w-2.5 h-2.5 rounded-full border-2"
+              style={{ background: "var(--orange)", borderColor: "var(--edge)" }}
+            />
             <span>Active u</span>
           </span>
           <span className="inline-flex items-center gap-1 lg:gap-1.5 whitespace-nowrap">
-            <span className="w-3 lg:w-4 border-t-2 border-dashed border-[#c084fc]" />
+            <span
+              className="w-3 lg:w-4 border-t-2 border-dashed"
+              style={{ borderColor: "var(--violet)" }}
+            />
             <span>Edge (u,v)</span>
           </span>
           <span className="inline-flex items-center gap-1 lg:gap-1.5 whitespace-nowrap">
-            <span className="w-3 lg:w-4 border-t-2 border-[#22c55e]" />
+            <span
+              className="w-3 lg:w-4 border-t-2"
+              style={{ borderColor: "var(--green)" }}
+            />
             <span>Tree (&pi;)</span>
           </span>
         </div>
@@ -111,7 +130,7 @@ export const BfsStage: React.FC<BfsStageProps> = ({
               markerHeight="6.5"
               orient="auto-start-reverse"
             >
-              <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#22c55e" />
+              <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--green)" />
             </marker>
           </defs>
 
@@ -128,9 +147,10 @@ export const BfsStage: React.FC<BfsStageProps> = ({
                   y1={a.y}
                   x2={b.x}
                   y2={b.y}
-                  stroke="#334155"
+                  stroke="var(--muted)"
                   strokeWidth={2.5}
                   strokeLinecap="round"
+                  opacity={0.6}
                 />
               );
             })}
@@ -155,7 +175,7 @@ export const BfsStage: React.FC<BfsStageProps> = ({
                   y1={p.y + uy * (R + 2)}
                   x2={node.x - ux * (R + 6)}
                   y2={node.y - uy * (R + 6)}
-                  stroke="#22c55e"
+                  stroke="var(--green)"
                   strokeWidth={3.6}
                   strokeLinecap="round"
                   markerEnd="url(#bfs-tree-arrow)"
@@ -176,7 +196,7 @@ export const BfsStage: React.FC<BfsStageProps> = ({
                 y1={uP.y}
                 x2={vP.x}
                 y2={vP.y}
-                stroke="#c084fc"
+                stroke="var(--violet)"
                 strokeWidth={4}
                 strokeDasharray="7 5"
                 strokeLinecap="round"
@@ -193,36 +213,36 @@ export const BfsStage: React.FC<BfsStageProps> = ({
               const isV = step.activeV === node.id;
               const isJustEnqueued = enqueuedVertex === node.id;
 
-              let fill = "#1e293b";
-              let stroke = "#475569";
+              let fill = "var(--hover)";
+              let stroke = "var(--muted)";
               let sw = 2;
               let dash = "4 3";
-              let textFill = "#94a3b8";
+              let textFill = "var(--soft)";
 
               if (st?.color === "WHITE") {
-                fill = "#cbd5e1";
-                stroke = "#94a3b8";
-                sw = 2.2;
-                dash = "none";
-                textFill = "#0b1016";
-              } else if (st?.color === "GRAY") {
-                fill = "#1e3a5f";
-                stroke = isJustEnqueued ? "#22c55e" : "#38bdf8";
-                sw = 2.8;
-                dash = "none";
-                textFill = "#f1f5f9";
-              } else if (st?.color === "BLACK") {
-                fill = "#070a0f";
-                stroke = "#64748b";
+                fill = "var(--white-node)";
+                stroke = "var(--edge)";
                 sw = 2.4;
                 dash = "none";
-                textFill = "#94a3b8";
+                textFill = "var(--ink)";
+              } else if (st?.color === "GRAY") {
+                fill = isJustEnqueued ? "var(--mint)" : "var(--blue-soft)";
+                stroke = isJustEnqueued ? "var(--green)" : "var(--blue)";
+                sw = 2.8;
+                dash = "none";
+                textFill = "var(--ink)";
+              } else if (st?.color === "BLACK") {
+                fill = "var(--black-node)";
+                stroke = "var(--edge)";
+                sw = 2.4;
+                dash = "none";
+                textFill = "var(--black-node-ink)";
               }
 
               const dText = `d=${fmtDist(st?.d)}`;
               const bw = Math.max(38, dText.length * 7.2 + 10);
               const rText = isU && isV ? "u,v" : isU ? "u" : "v";
-              const rw = rText.length > 1 ? 30 : 20;
+              const rw = rText.length > 1 ? 30 : 22;
 
               return (
                 <g
@@ -270,8 +290,8 @@ export const BfsStage: React.FC<BfsStageProps> = ({
                     <circle
                       r={R + 6}
                       fill="none"
-                      stroke={isU ? "#fb923c" : isJustEnqueued ? "#22c55e" : "#c084fc"}
-                      strokeWidth={2.6}
+                      stroke={isU ? "var(--orange)" : isJustEnqueued ? "var(--green)" : "var(--violet)"}
+                      strokeWidth={2.8}
                       strokeDasharray={isV && !isU ? "4 3" : "none"}
                     />
                   )}
@@ -301,9 +321,9 @@ export const BfsStage: React.FC<BfsStageProps> = ({
                     width={bw}
                     height={17}
                     rx={5}
-                    fill="#0b1016"
-                    stroke="#364a66"
-                    strokeWidth={1.2}
+                    fill="var(--paper)"
+                    stroke="var(--edge)"
+                    strokeWidth={1.5}
                   />
                   <text
                     x={0}
@@ -311,7 +331,7 @@ export const BfsStage: React.FC<BfsStageProps> = ({
                     className="font-mono-tabular pointer-events-none"
                     fontSize={10.5}
                     fontWeight={700}
-                    fill="#f1f5f9"
+                    fill="var(--ink)"
                     textAnchor="middle"
                     dominantBaseline="central"
                   >
@@ -327,15 +347,17 @@ export const BfsStage: React.FC<BfsStageProps> = ({
                         width={rw}
                         height={17}
                         rx={5}
-                        fill={isU ? "#fb923c" : isJustEnqueued ? "#22c55e" : "#c084fc"}
+                        fill={isU ? "var(--orange)" : isJustEnqueued ? "var(--green)" : "var(--violet)"}
+                        stroke="var(--edge)"
+                        strokeWidth={1.2}
                       />
                       <text
                         x={0}
                         y={-R - 14.5}
                         className="font-mono-tabular pointer-events-none"
                         fontSize={10.5}
-                        fontWeight={800}
-                        fill="#0b1016"
+                        fontWeight={700}
+                        fill={isU ? "#232323" : "#FFFFFF"}
                         textAnchor="middle"
                         dominantBaseline="central"
                       >
@@ -354,20 +376,20 @@ export const BfsStage: React.FC<BfsStageProps> = ({
           DEDICATED COLOR-CODED FIFO QUEUE VISUALIZER (ENQUEUE vs DEQUEUE)
          ======================================================================== */}
       <div
-        className="shrink-0 border-t px-2 py-1 lg:px-3 lg:py-2 flex flex-col gap-1 lg:gap-1.5"
+        className="shrink-0 border-t-2 px-2 py-1 lg:px-3 lg:py-2 flex flex-col gap-1 lg:gap-1.5"
         style={{
-          background: "rgba(11, 16, 22, 0.97)",
-          borderColor: "var(--border)",
+          background: "var(--bg)",
+          borderColor: "var(--edge)",
         }}
       >
         {/* Queue Header + Color Key */}
         <div className="flex items-center justify-between gap-1.5 lg:gap-2 flex-wrap">
           <div className="flex items-center gap-1.5 lg:gap-2 text-[10.5px] lg:text-xs">
-            <span className="font-bold text-slate-100">
+            <span className="font-bold font-mono-tabular" style={{ color: "var(--ink)" }}>
               <span className="hidden sm:inline">FIFO </span>Queue (Q)
             </span>
-            <span className="text-slate-500" aria-hidden="true">·</span>
-            <span className="font-mono-tabular text-slate-400">
+            <span style={{ color: "var(--muted)" }} aria-hidden="true">·</span>
+            <span className="font-mono-tabular" style={{ color: "var(--soft)" }}>
               {!step.qInitialized ? (
                 <>
                   <span className="sm:hidden">Uninit</span>
@@ -383,23 +405,35 @@ export const BfsStage: React.FC<BfsStageProps> = ({
           </div>
 
           {/* Distinct Color Legend for Queue Operations */}
-          <div className="flex items-center gap-2 lg:gap-3 text-[9.5px] lg:text-[11px] font-medium text-slate-300">
+          <div
+            className="flex items-center gap-2 lg:gap-3 text-[9.5px] lg:text-[11px] font-mono-tabular font-semibold"
+            style={{ color: "var(--soft)" }}
+          >
             <span className="inline-flex items-center gap-1 lg:gap-1.5 whitespace-nowrap">
-              <span className="w-2 h-2 lg:w-2.5 lg:h-2.5 rounded-sm bg-[#fb923c]" />
-              <span className="text-[#fdba74]">
+              <span
+                className="w-2.5 h-2.5 rounded-sm border"
+                style={{ background: "var(--orange)", borderColor: "var(--edge)" }}
+              />
+              <span>
                 Dequeue<span className="hidden sm:inline"> (Front out)</span>
               </span>
             </span>
             <span className="inline-flex items-center gap-1 lg:gap-1.5 whitespace-nowrap">
-              <span className="w-2 h-2 lg:w-2.5 lg:h-2.5 rounded-sm bg-[#38bdf8]" />
-              <span className="text-[#7dd3fc]">
+              <span
+                className="w-2.5 h-2.5 rounded-sm border"
+                style={{ background: "var(--blue)", borderColor: "var(--edge)" }}
+              />
+              <span>
                 <span className="sm:hidden">In Q</span>
                 <span className="hidden sm:inline">Waiting in Q</span>
               </span>
             </span>
             <span className="inline-flex items-center gap-1 lg:gap-1.5 whitespace-nowrap">
-              <span className="w-2 h-2 lg:w-2.5 lg:h-2.5 rounded-sm bg-[#22c55e]" />
-              <span className="text-[#86efac]">
+              <span
+                className="w-2.5 h-2.5 rounded-sm border"
+                style={{ background: "var(--green)", borderColor: "var(--edge)" }}
+              />
+              <span>
                 Enqueue<span className="hidden sm:inline"> (Back in)</span>
               </span>
             </span>
@@ -408,20 +442,16 @@ export const BfsStage: React.FC<BfsStageProps> = ({
 
         {/* 3-Zone Queue Pipeline: [DEQUEUE OUT] <-- [ FRONT ... BACK ] <-- [ENQUEUE IN] */}
         <div className="flex items-stretch gap-1 lg:gap-2 min-h-[40px] lg:min-h-[54px]">
-          {/* ZONE 1: DEQUEUE EXIT SLOT (AMBER) */}
+          {/* ZONE 1: DEQUEUE EXIT SLOT (ORANGE) */}
           <div
-            className="shrink-0 w-[72px] sm:w-[104px] lg:w-[132px] rounded-lg border px-1 py-0.5 lg:px-2 lg:py-1 flex flex-col items-center justify-center transition-colors duration-150"
+            className="shrink-0 w-[72px] sm:w-[104px] lg:w-[132px] rounded-lg border-2 px-1 py-0.5 lg:px-2 lg:py-1 flex flex-col items-center justify-center transition-colors duration-150"
             style={{
               background: isDequeuing
-                ? "rgba(251, 146, 60, 0.18)"
+                ? "var(--orange-soft)"
                 : isExploringU
-                  ? "rgba(251, 146, 60, 0.07)"
-                  : "rgba(17, 24, 34, 0.7)",
-              borderColor: isDequeuing
-                ? "#fb923c"
-                : isExploringU
-                  ? "rgba(251, 146, 60, 0.45)"
-                  : "#253347",
+                  ? "var(--paper)"
+                  : "var(--surface)",
+              borderColor: isDequeuing || isExploringU ? "var(--orange)" : "var(--line)",
               borderStyle: isDequeuing || isExploringU ? "solid" : "dashed",
             }}
           >
@@ -435,16 +465,29 @@ export const BfsStage: React.FC<BfsStageProps> = ({
                   transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
                   className="flex flex-col items-center gap-0.5 w-full"
                 >
-                  <span className="text-[8.5px] lg:text-[10px] font-bold tracking-wide text-[#fb923c] flex items-center gap-0.5 lg:gap-1">
+                  <span
+                    className="font-mono-tabular text-[8.5px] lg:text-[10px] font-bold tracking-wide flex items-center gap-0.5 lg:gap-1"
+                    style={{ color: "var(--ink)" }}
+                  >
                     <ArrowLeft className="w-2.5 h-2.5 lg:w-3 lg:h-3" />
                     <span className="sm:hidden">DEQ</span>
                     <span className="hidden sm:inline">DEQUEUED</span>
                   </span>
                   <div className="flex items-center gap-1 lg:gap-1.5">
-                    <span className="font-mono-tabular text-[10.5px] lg:text-xs font-extrabold px-1.5 lg:px-2 py-0.5 rounded bg-[#fb923c] text-[#0b1016]">
+                    <span
+                      className="font-mono-tabular text-[10.5px] lg:text-xs font-bold px-1.5 lg:px-2 py-0.5 rounded border"
+                      style={{
+                        background: "var(--orange)",
+                        borderColor: "var(--edge)",
+                        color: "#232323",
+                      }}
+                    >
                       u={dequeuedVertex}
                     </span>
-                    <span className="hidden sm:inline font-mono-tabular text-[10px] lg:text-[11px] text-[#fdba74]">
+                    <span
+                      className="hidden sm:inline font-mono-tabular text-[10px] lg:text-[11px] font-semibold"
+                      style={{ color: "var(--ink)" }}
+                    >
                       d={fmtDist(step.V[dequeuedVertex]?.d)}
                     </span>
                   </div>
@@ -456,10 +499,17 @@ export const BfsStage: React.FC<BfsStageProps> = ({
                   animate={{ opacity: 1 }}
                   className="flex flex-col items-center gap-0.5"
                 >
-                  <span className="text-[9px] lg:text-[10px] font-semibold text-[#fdba74]/80">
+                  <span className="font-mono-tabular text-[9px] lg:text-[10px] font-semibold" style={{ color: "var(--soft)" }}>
                     Active u
                   </span>
-                  <span className="font-mono-tabular text-[10px] lg:text-xs font-bold px-1.5 lg:px-2 py-0.5 rounded border border-[#fb923c]/50 text-[#fdba74] bg-[#fb923c]/10">
+                  <span
+                    className="font-mono-tabular text-[10px] lg:text-xs font-bold px-1.5 lg:px-2 py-0.5 rounded border"
+                    style={{
+                      background: "var(--surface)",
+                      borderColor: "var(--orange)",
+                      color: "var(--ink)",
+                    }}
+                  >
                     {step.activeU}
                     <span className="hidden sm:inline">
                       {" "}(d={fmtDist(step.V[step.activeU]?.d)})
@@ -467,7 +517,10 @@ export const BfsStage: React.FC<BfsStageProps> = ({
                   </span>
                 </motion.div>
               ) : (
-                <div className="flex flex-col items-center text-[9px] lg:text-[10px] text-slate-500 leading-tight text-center">
+                <div
+                  className="flex flex-col items-center text-[9px] lg:text-[10px] leading-tight text-center font-mono-tabular"
+                  style={{ color: "var(--muted)" }}
+                >
                   <span className="flex items-center gap-0.5 lg:gap-1 font-semibold">
                     <ArrowLeft className="w-2.5 h-2.5 lg:w-3 lg:h-3" /> Dequeue
                   </span>
@@ -481,30 +534,39 @@ export const BfsStage: React.FC<BfsStageProps> = ({
           <div className="shrink-0 flex items-center justify-center">
             <ArrowLeft
               className="w-3 h-3 lg:w-4 lg:h-4 transition-colors duration-150"
-              style={{ color: isDequeuing ? "#fb923c" : "#475569" }}
+              style={{ color: isDequeuing ? "var(--orange)" : "var(--muted)" }}
             />
           </div>
 
           {/* ZONE 2: LIVE FIFO QUEUE TRACK */}
           <div
-            className="flex-1 min-w-0 rounded-lg border px-1.5 lg:px-2.5 py-0.5 lg:py-1 flex items-center gap-1.5 lg:gap-2 overflow-x-auto"
+            className="flex-1 min-w-0 rounded-lg border-2 px-1.5 lg:px-2.5 py-0.5 lg:py-1 flex items-center gap-1.5 lg:gap-2 overflow-x-auto"
             style={{
-              background: "#111822",
-              borderColor: step.qAct?.type === "check" ? "#38bdf8" : "#364a66",
+              background: "var(--surface)",
+              borderColor: step.qAct?.type === "check" ? "var(--blue)" : "var(--edge)",
             }}
           >
             {!step.qInitialized ? (
-              <div className="w-full text-center text-[10px] lg:text-xs text-slate-500 font-mono-tabular truncate">
+              <div
+                className="w-full text-center text-[10px] lg:text-xs font-mono-tabular truncate"
+                style={{ color: "var(--muted)" }}
+              >
                 <span className="sm:hidden">Q uninitialized (line 8)</span>
                 <span className="hidden sm:inline">Q not initialized yet (runs at line 8)</span>
               </div>
             ) : step.Q.length === 0 ? (
-              <div className="w-full text-center text-[10px] lg:text-xs text-slate-400 font-mono-tabular">
+              <div
+                className="w-full text-center text-[10px] lg:text-xs font-mono-tabular"
+                style={{ color: "var(--soft)" }}
+              >
                 &empty; (empty)
               </div>
             ) : (
               <div className="flex items-center gap-1 lg:gap-1.5 w-full">
-                <span className="shrink-0 text-[9px] lg:text-[10px] font-bold text-[#7dd3fc] pr-1 border-r border-slate-700">
+                <span
+                  className="shrink-0 font-mono-tabular text-[9px] lg:text-[10px] font-bold pr-1 border-r"
+                  style={{ color: "var(--blue)", borderColor: "var(--line)" }}
+                >
                   <span className="sm:hidden">F</span>
                   <span className="hidden sm:inline">FRONT</span>
                 </span>
@@ -526,39 +588,37 @@ export const BfsStage: React.FC<BfsStageProps> = ({
                           animate={{ opacity: 1, x: 0, scale: 1 }}
                           exit={{ opacity: 0, x: -18, scale: 0.9 }}
                           transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                          className="shrink-0 rounded-md border px-1.5 py-0.5 lg:px-2 lg:py-1 flex items-center gap-1 lg:gap-1.5 font-mono-tabular"
+                          className="shrink-0 rounded-md border-2 px-1.5 py-0.5 lg:px-2 lg:py-1 flex items-center gap-1 lg:gap-1.5 font-mono-tabular"
                           style={{
                             background: isNewlyEnqueued
-                              ? "rgba(34, 197, 94, 0.22)"
+                              ? "var(--mint)"
                               : isFront
-                                ? "rgba(56, 189, 248, 0.2)"
-                                : "rgba(56, 189, 248, 0.1)",
+                                ? "var(--blue-soft)"
+                                : "var(--bg)",
                             borderColor: isNewlyEnqueued
-                              ? "#22c55e"
+                              ? "var(--green)"
                               : isFront
-                                ? "#38bdf8"
-                                : "rgba(56, 189, 248, 0.5)",
-                            borderWidth: isNewlyEnqueued || isFront ? "1.8px" : "1.2px",
+                                ? "var(--blue)"
+                                : "var(--edge)",
                           }}
                         >
                           <span
-                            className="text-[11px] lg:text-xs font-extrabold"
-                            style={{
-                              color: isNewlyEnqueued ? "#86efac" : "#f1f5f9",
-                            }}
+                            className="text-[11px] lg:text-xs font-bold"
+                            style={{ color: "var(--ink)" }}
                           >
                             {vId}
                           </span>
                           <span
                             className="text-[9.5px] lg:text-[10px]"
-                            style={{
-                              color: isNewlyEnqueued ? "#bbf7d0" : "#94a3b8",
-                            }}
+                            style={{ color: "var(--soft)" }}
                           >
                             d={dist}
                           </span>
                           {isNewlyEnqueued && (
-                            <span className="hidden sm:inline text-[9px] font-bold px-1 rounded bg-[#22c55e] text-[#0b1016]">
+                            <span
+                              className="hidden sm:inline text-[9px] font-bold px-1 rounded"
+                              style={{ background: "var(--green)", color: "#FFFFFF" }}
+                            >
                               IN
                             </span>
                           )}
@@ -567,7 +627,10 @@ export const BfsStage: React.FC<BfsStageProps> = ({
                     })}
                   </AnimatePresence>
                 </div>
-                <span className="shrink-0 text-[9px] lg:text-[10px] font-bold text-slate-400 pl-1 border-l border-slate-700">
+                <span
+                  className="shrink-0 font-mono-tabular text-[9px] lg:text-[10px] font-bold pl-1 border-l"
+                  style={{ color: "var(--soft)", borderColor: "var(--line)" }}
+                >
                   <span className="sm:hidden">B</span>
                   <span className="hidden sm:inline">BACK</span>
                 </span>
@@ -579,18 +642,16 @@ export const BfsStage: React.FC<BfsStageProps> = ({
           <div className="shrink-0 flex items-center justify-center">
             <ArrowLeft
               className="w-3 h-3 lg:w-4 lg:h-4 transition-colors duration-150"
-              style={{ color: isEnqueuing ? "#22c55e" : "#475569" }}
+              style={{ color: isEnqueuing ? "var(--green)" : "var(--muted)" }}
             />
           </div>
 
-          {/* ZONE 3: ENQUEUE ENTRY SLOT (EMERALD GREEN) */}
+          {/* ZONE 3: ENQUEUE ENTRY SLOT (GREEN) */}
           <div
-            className="shrink-0 w-[72px] sm:w-[104px] lg:w-[132px] rounded-lg border px-1 py-0.5 lg:px-2 lg:py-1 flex flex-col items-center justify-center transition-colors duration-150"
+            className="shrink-0 w-[72px] sm:w-[104px] lg:w-[132px] rounded-lg border-2 px-1 py-0.5 lg:px-2 lg:py-1 flex flex-col items-center justify-center transition-colors duration-150"
             style={{
-              background: isEnqueuing
-                ? "rgba(34, 197, 94, 0.18)"
-                : "rgba(17, 24, 34, 0.7)",
-              borderColor: isEnqueuing ? "#22c55e" : "#253347",
+              background: isEnqueuing ? "var(--mint)" : "var(--surface)",
+              borderColor: isEnqueuing ? "var(--green)" : "var(--line)",
               borderStyle: isEnqueuing ? "solid" : "dashed",
             }}
           >
@@ -604,22 +665,38 @@ export const BfsStage: React.FC<BfsStageProps> = ({
                   transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
                   className="flex flex-col items-center gap-0.5 w-full"
                 >
-                  <span className="text-[8.5px] lg:text-[10px] font-bold tracking-wide text-[#22c55e] flex items-center gap-0.5 lg:gap-1">
+                  <span
+                    className="font-mono-tabular text-[8.5px] lg:text-[10px] font-bold tracking-wide flex items-center gap-0.5 lg:gap-1"
+                    style={{ color: "var(--green)" }}
+                  >
                     <ArrowLeft className="w-2.5 h-2.5 lg:w-3 lg:h-3" />
                     <span className="sm:hidden">ENQ</span>
                     <span className="hidden sm:inline">ENQUEUED</span>
                   </span>
                   <div className="flex items-center gap-1 lg:gap-1.5">
-                    <span className="font-mono-tabular text-[10.5px] lg:text-xs font-extrabold px-1.5 lg:px-2 py-0.5 rounded bg-[#22c55e] text-[#0b1016]">
+                    <span
+                      className="font-mono-tabular text-[10.5px] lg:text-xs font-bold px-1.5 lg:px-2 py-0.5 rounded border"
+                      style={{
+                        background: "var(--green)",
+                        borderColor: "var(--edge)",
+                        color: "#FFFFFF",
+                      }}
+                    >
                       +{enqueuedVertex}
                     </span>
-                    <span className="hidden sm:inline font-mono-tabular text-[10px] lg:text-[11px] text-[#86efac]">
+                    <span
+                      className="hidden sm:inline font-mono-tabular text-[10px] lg:text-[11px] font-semibold"
+                      style={{ color: "var(--ink)" }}
+                    >
                       d={fmtDist(step.V[enqueuedVertex]?.d)}
                     </span>
                   </div>
                 </motion.div>
               ) : (
-                <div className="flex flex-col items-center text-[9px] lg:text-[10px] text-slate-500 leading-tight text-center">
+                <div
+                  className="flex flex-col items-center text-[9px] lg:text-[10px] leading-tight text-center font-mono-tabular"
+                  style={{ color: "var(--muted)" }}
+                >
                   <span className="flex items-center gap-0.5 lg:gap-1 font-semibold">
                     <ArrowLeft className="w-2.5 h-2.5 lg:w-3 lg:h-3" /> Enqueue
                   </span>

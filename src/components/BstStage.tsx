@@ -45,32 +45,42 @@ export const BstStage: React.FC<BstStageProps> = ({ bstCase, stepIdx }) => {
     <div className="relative flex-1 min-h-0 w-full flex flex-col lg:flex-row lg:items-center lg:justify-center">
       {/* Legend: slim strip on mobile, floating pill on desktop */}
       <div
-        className="shrink-0 w-full lg:w-auto lg:absolute lg:top-2.5 lg:left-2.5 lg:max-w-[calc(100%-20px)] z-10 border-b lg:border lg:rounded-lg px-2 py-1 lg:px-2.5 lg:py-1.5 flex flex-wrap items-center gap-x-2 lg:gap-x-3 gap-y-0.5 lg:gap-y-1 text-[9.5px] lg:text-[11px] font-semibold pointer-events-none"
+        className="shrink-0 w-full lg:w-auto lg:absolute lg:top-2.5 lg:left-2.5 lg:max-w-[calc(100%-20px)] z-10 border-b-2 lg:border-2 lg:rounded-full px-2 py-1 lg:px-3 lg:py-1 flex flex-wrap items-center gap-x-2 lg:gap-x-3 gap-y-0.5 lg:gap-y-1 text-[9.5px] lg:text-[11px] font-mono-tabular font-semibold pointer-events-none"
         style={{
-          background: "rgba(11, 16, 22, 0.92)",
-          borderColor: "var(--border-strong)",
-          color: "var(--text-secondary)",
+          background: "var(--surface)",
+          borderColor: "var(--edge)",
+          color: "var(--soft)",
+          boxShadow: "2px 2px 0 var(--shadow)",
         }}
       >
         <span className="inline-flex items-center gap-1 lg:gap-1.5 whitespace-nowrap">
-          <span className="w-2 h-2 lg:w-2.5 lg:h-2.5 rounded-full bg-[#111822] border-2 border-[#f43f5e]" />
+          <span
+            className="w-2.5 h-2.5 rounded-full border-2"
+            style={{ background: "var(--surface)", borderColor: "var(--red)" }}
+          />
           u (delete)
         </span>
         <span className="inline-flex items-center gap-1 lg:gap-1.5 whitespace-nowrap">
-          <span className="w-2 h-2 lg:w-2.5 lg:h-2.5 rounded-full bg-[#111822] border-2 border-[#c084fc]" />
+          <span
+            className="w-2.5 h-2.5 rounded-full border-2"
+            style={{ background: "var(--surface)", borderColor: "var(--violet)" }}
+          />
           y (successor)
         </span>
         <span className="inline-flex items-center gap-1 lg:gap-1.5 whitespace-nowrap">
-          <span className="w-2 h-2 lg:w-2.5 lg:h-2.5 rounded-full bg-[#111822] border-2 border-[#38bdf8]" />
+          <span
+            className="w-2.5 h-2.5 rounded-full border-2"
+            style={{ background: "var(--surface)", borderColor: "var(--blue)" }}
+          />
           other nodes
         </span>
-        <span className="inline-flex items-center gap-1 whitespace-nowrap text-[#22c55e]">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap" style={{ color: "var(--green)" }}>
           &#9473; new link
         </span>
-        <span className="inline-flex items-center gap-1 whitespace-nowrap text-[#f43f5e]">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap" style={{ color: "var(--red)" }}>
           &#10005; deleted link
         </span>
-        <span className="inline-flex items-center gap-1 whitespace-nowrap text-[#38bdf8]">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap" style={{ color: "var(--blue)" }}>
           &#9473; other links
         </span>
       </div>
@@ -95,7 +105,11 @@ export const BstStage: React.FC<BstStageProps> = ({ bstCase, stepIdx }) => {
               const old = prevEdges.find((p) => keyOf(p) === keyOf(e));
               const isRed = t[0] === "g";
               const isGreen = !isRed && (!old || t === "o" || old[2] === "o");
-              const color = isRed ? "#f43f5e" : isGreen ? "#22c55e" : "#38bdf8";
+              const color = isRed
+                ? "var(--red)"
+                : isGreen
+                  ? "var(--green)"
+                  : "var(--blue)";
               const len = Math.hypot(x2 - x1, y2 - y1) || 1;
               const k = (len - 28) / len;
 
@@ -118,7 +132,7 @@ export const BstStage: React.FC<BstStageProps> = ({ bstCase, stepIdx }) => {
                       fontSize={30}
                       fontWeight={800}
                       fill={color}
-                      stroke="#111822"
+                      stroke="var(--surface)"
                       strokeWidth={5}
                       paintOrder="stroke"
                     >
@@ -141,7 +155,7 @@ export const BstStage: React.FC<BstStageProps> = ({ bstCase, stepIdx }) => {
             <>
               <path
                 d={`M${P.y[0]} ${P.y[1]}l-44 62`}
-                stroke="#38bdf8"
+                stroke="var(--blue)"
                 strokeWidth={3.5}
               />
               <text
@@ -149,7 +163,7 @@ export const BstStage: React.FC<BstStageProps> = ({ bstCase, stepIdx }) => {
                 y={P.y[1] + 82}
                 fontSize={14}
                 className="font-mono-tabular"
-                fill="#94a3b8"
+                fill="var(--soft)"
               >
                 NULL
               </text>
@@ -160,7 +174,14 @@ export const BstStage: React.FC<BstStageProps> = ({ bstCase, stepIdx }) => {
         {/* Nodes */}
         {Object.keys(BST_BASE_POS).map((k) => {
           const pos = P[k];
-          const strokeCol = k === "u" ? "#f43f5e" : k === "y" ? "#c084fc" : "#38bdf8";
+          const strokeCol =
+            k === "u" ? "var(--red)" : k === "y" ? "var(--violet)" : "var(--blue)";
+          const fillCol =
+            k === "u"
+              ? "var(--red-soft)"
+              : k === "y"
+                ? "var(--violet-soft)"
+                : "var(--surface)";
           const opacity = !pos ? 0 : k === "u" && !E.some((e) => e[1] === "u") ? 0.3 : 1;
           const transform = pos
             ? `translate(${pos[0]}px, ${pos[1]}px)`
@@ -176,14 +197,14 @@ export const BstStage: React.FC<BstStageProps> = ({ bstCase, stepIdx }) => {
                 <path
                   key={i}
                   d={`M${d * 14} 22l${d * 22} 36`}
-                  stroke="#364a66"
+                  stroke="var(--muted)"
                   strokeWidth={3.5}
                   strokeDasharray="9 6"
                 />
               ))}
               <circle
                 r={24}
-                fill="#17212f"
+                fill={fillCol}
                 stroke={strokeCol}
                 strokeWidth={4.5}
               />
@@ -192,7 +213,8 @@ export const BstStage: React.FC<BstStageProps> = ({ bstCase, stepIdx }) => {
                 dy={8}
                 fontSize={23}
                 fontStyle="italic"
-                fill="#f1f5f9"
+                fontWeight={700}
+                fill="var(--ink)"
               >
                 {k}
               </text>

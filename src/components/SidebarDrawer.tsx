@@ -25,40 +25,37 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
           open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
         style={{
-          background: "rgba(5, 8, 12, 0.65)",
+          background: "rgba(35, 35, 35, 0.45)",
           backdropFilter: "blur(2px)",
         }}
       />
       <aside
         aria-label="Algorithm selector"
-        className={`fixed left-0 top-0 bottom-0 w-[274px] z-50 border-r flex flex-col p-3.5 gap-3 transition-transform duration-200 ease-out ${
+        className={`fixed left-0 top-0 bottom-0 w-[280px] z-50 border-r-2 flex flex-col p-3.5 gap-3 transition-transform duration-200 ease-out ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
         style={{
-          background: "var(--bg-card)",
-          borderColor: "var(--border-strong)",
-          boxShadow: "12px 0 40px rgba(0, 0, 0, 0.6)",
+          background: "var(--surface)",
+          borderColor: "var(--edge)",
+          boxShadow: "6px 0 0 var(--shadow)",
+          color: "var(--ink)",
         }}
       >
         <div
-          className="flex items-center justify-between pb-2.5 border-b"
-          style={{ borderColor: "var(--border)" }}
+          className="flex items-center justify-between pb-2.5 border-b-2"
+          style={{ borderColor: "var(--line)" }}
         >
           <div className="flex flex-col gap-0.5">
-            <span className="text-sm font-bold text-slate-100">
+            <span className="font-display text-xl leading-none" style={{ color: "var(--ink)" }}>
               Algorithm Visualizers
             </span>
-            <span className="text-xs text-slate-400">
+            <span className="text-xs" style={{ color: "var(--soft)" }}>
               Pick an algorithm to explore
             </span>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-md border flex items-center justify-center text-slate-400 hover:text-slate-100 cursor-pointer transition-colors"
-            style={{
-              background: "var(--bg-elevated)",
-              borderColor: "var(--border-strong)",
-            }}
+            className="hlb-chip w-8 h-8 flex items-center justify-center cursor-pointer"
             title="Close sidebar (Esc)"
             aria-label="Close sidebar"
           >
@@ -76,54 +73,78 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
                   onSelect(item.id);
                   onClose();
                 }}
-                className="w-full flex flex-col gap-1 px-3 py-2.5 rounded-lg border text-left cursor-pointer transition-colors"
+                className="w-full flex flex-col gap-1 px-3 py-2.5 rounded-xl border-2 text-left cursor-pointer transition-transform duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5"
                 style={{
-                  background: isActive ? "var(--sky-soft)" : "var(--bg-elevated)",
-                  borderColor: isActive ? "var(--sky)" : "var(--border)",
+                  background: isActive ? "var(--yellow)" : "var(--bg)",
+                  borderColor: isActive ? "var(--on-yellow)" : "var(--edge)",
+                  color: isActive ? "var(--on-yellow)" : "var(--ink)",
+                  boxShadow: "2px 2px 0 var(--shadow)",
                 }}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13px] font-bold text-slate-100">
+                  <span className="text-[13.5px] font-bold">
                     {item.title}
                   </span>
                   <span
                     className="font-mono-tabular text-[11px] font-semibold shrink-0"
                     style={{
-                      color: isActive ? "#7dd3fc" : "var(--sky)",
+                      color: isActive ? "var(--on-yellow-soft)" : "var(--blue)",
                     }}
                   >
                     {item.tag}
                   </span>
                 </div>
-                <span className="text-xs text-slate-400">{item.subtitle}</span>
+                <span
+                  className="text-xs"
+                  style={{
+                    color: isActive ? "var(--on-yellow-soft)" : "var(--soft)",
+                  }}
+                >
+                  {item.subtitle}
+                </span>
               </button>
             );
           })}
         </nav>
 
         <div
-          className="pt-2.5 border-t text-[11px] text-slate-400 leading-relaxed flex flex-col gap-1"
-          style={{ borderColor: "var(--border)" }}
+          className="pt-2.5 border-t-2 text-[11px] leading-relaxed flex flex-col gap-1"
+          style={{ borderColor: "var(--line)", color: "var(--soft)" }}
         >
           <div>
-            <kbd className="font-mono-tabular px-1.5 py-0.5 rounded bg-[#17212f] border border-[#364a66] text-slate-100 text-[10px]">
+            <kbd
+              className="font-mono-tabular px-1.5 py-0.5 rounded border text-[10px]"
+              style={{ background: "var(--bg)", borderColor: "var(--edge)", color: "var(--ink)" }}
+            >
               &larr;
             </kbd>{" "}
-            <kbd className="font-mono-tabular px-1.5 py-0.5 rounded bg-[#17212f] border border-[#364a66] text-slate-100 text-[10px]">
+            <kbd
+              className="font-mono-tabular px-1.5 py-0.5 rounded border text-[10px]"
+              style={{ background: "var(--bg)", borderColor: "var(--edge)", color: "var(--ink)" }}
+            >
               &rarr;
             </kbd>{" "}
             Step &middot;{" "}
-            <kbd className="font-mono-tabular px-1.5 py-0.5 rounded bg-[#17212f] border border-[#364a66] text-slate-100 text-[10px]">
+            <kbd
+              className="font-mono-tabular px-1.5 py-0.5 rounded border text-[10px]"
+              style={{ background: "var(--bg)", borderColor: "var(--edge)", color: "var(--ink)" }}
+            >
               Space
             </kbd>{" "}
             Play / Pause
           </div>
           <div>
-            <kbd className="font-mono-tabular px-1.5 py-0.5 rounded bg-[#17212f] border border-[#364a66] text-slate-100 text-[10px]">
+            <kbd
+              className="font-mono-tabular px-1.5 py-0.5 rounded border text-[10px]"
+              style={{ background: "var(--bg)", borderColor: "var(--edge)", color: "var(--ink)" }}
+            >
               R
             </kbd>{" "}
             Reset &middot;{" "}
-            <kbd className="font-mono-tabular px-1.5 py-0.5 rounded bg-[#17212f] border border-[#364a66] text-slate-100 text-[10px]">
+            <kbd
+              className="font-mono-tabular px-1.5 py-0.5 rounded border text-[10px]"
+              style={{ background: "var(--bg)", borderColor: "var(--edge)", color: "var(--ink)" }}
+            >
               Esc
             </kbd>{" "}
             Toggle menu

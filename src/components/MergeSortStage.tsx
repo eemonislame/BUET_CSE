@@ -20,20 +20,20 @@ export const MergeSortStage: React.FC<MergeSortStageProps> = ({
   const badgeStyle =
     st.badgeType === "divide"
       ? {
-          background: "var(--red-soft)",
-          color: "#fda4af",
+          background: "var(--pink)",
+          color: "var(--ink)",
           borderColor: "var(--red)",
         }
       : st.badgeType === "merge"
         ? {
-            background: "var(--green-soft)",
-            color: "#86efac",
+            background: "var(--mint)",
+            color: "var(--ink)",
             borderColor: "var(--green)",
           }
         : {
-            background: "var(--sky-soft)",
-            color: "#bae6fd",
-            borderColor: "var(--sky)",
+            background: "var(--yellow)",
+            color: "var(--on-yellow)",
+            borderColor: "var(--on-yellow)",
           };
 
   return (
@@ -41,42 +41,43 @@ export const MergeSortStage: React.FC<MergeSortStageProps> = ({
       <div className="relative flex-1 min-h-0 w-full flex flex-col lg:flex-row lg:items-center lg:justify-center">
         {/* Legend: slim strip on mobile, floating pill on desktop */}
         <div
-          className="shrink-0 w-full lg:w-auto lg:absolute lg:top-2.5 lg:left-2.5 lg:max-w-[calc(100%-20px)] z-10 border-b lg:border lg:rounded-lg px-2 py-1 lg:px-2.5 lg:py-1.5 flex flex-wrap items-center gap-x-2 lg:gap-x-3 gap-y-0.5 lg:gap-y-1 text-[9.5px] lg:text-[11px] font-semibold pointer-events-none"
+          className="shrink-0 w-full lg:w-auto lg:absolute lg:top-2.5 lg:left-2.5 lg:max-w-[calc(100%-20px)] z-10 border-b-2 lg:border-2 lg:rounded-full px-2 py-1 lg:px-3 lg:py-1 flex flex-wrap items-center gap-x-2 lg:gap-x-3 gap-y-0.5 lg:gap-y-1 text-[9.5px] lg:text-[11px] font-mono-tabular font-semibold pointer-events-none"
           style={{
-            background: "rgba(11, 16, 22, 0.92)",
-            borderColor: "var(--border-strong)",
-            color: "var(--text-secondary)",
+            background: "var(--surface)",
+            borderColor: "var(--edge)",
+            color: "var(--soft)",
+            boxShadow: "2px 2px 0 var(--shadow)",
           }}
         >
           <span className="inline-flex items-center gap-1 lg:gap-1.5 whitespace-nowrap">
-            <span className="w-3 lg:w-4 border-t-2 border-[#f43f5e]" />
+            <span className="w-3 lg:w-4 border-t-2" style={{ borderColor: "var(--red)" }} />
             Divide
           </span>
           <span className="inline-flex items-center gap-1 lg:gap-1.5 whitespace-nowrap">
             <span
-              className="w-2 h-2 lg:w-2.5 lg:h-2.5 rounded-sm"
-              style={{ background: "rgba(56,189,248,0.25)", border: "1.5px solid #38bdf8" }}
+              className="w-2.5 h-2.5 rounded-sm border-2"
+              style={{ background: "var(--blue-soft)", borderColor: "var(--blue)" }}
             />
             Left L
           </span>
           <span className="inline-flex items-center gap-1 lg:gap-1.5 whitespace-nowrap">
             <span
-              className="w-2 h-2 lg:w-2.5 lg:h-2.5 rounded-sm"
-              style={{ background: "rgba(192,132,252,0.25)", border: "1.5px solid #c084fc" }}
+              className="w-2.5 h-2.5 rounded-sm border-2"
+              style={{ background: "var(--violet-soft)", borderColor: "var(--violet)" }}
             />
             Right R
           </span>
           <span className="inline-flex items-center gap-1 lg:gap-1.5 whitespace-nowrap">
             <span
-              className="w-2 h-2 lg:w-2.5 lg:h-2.5 rounded-sm"
-              style={{ background: "rgba(251,146,60,0.35)", border: "1.5px solid #fb923c" }}
+              className="w-2.5 h-2.5 rounded-sm border-2"
+              style={{ background: "var(--yellow)", borderColor: "var(--on-yellow)" }}
             />
             Compare
           </span>
           <span className="inline-flex items-center gap-1 lg:gap-1.5 whitespace-nowrap">
             <span
-              className="w-2 h-2 lg:w-2.5 lg:h-2.5 rounded-sm"
-              style={{ background: "rgba(34,197,94,0.3)", border: "1.5px solid #22c55e" }}
+              className="w-2.5 h-2.5 rounded-sm border-2"
+              style={{ background: "var(--mint)", borderColor: "var(--green)" }}
             />
             Sorted
           </span>
@@ -102,7 +103,7 @@ export const MergeSortStage: React.FC<MergeSortStageProps> = ({
               <path
                 d="M1 1.5L8.5 5L1 8.5"
                 fill="none"
-                stroke="#f43f5e"
+                stroke="var(--red)"
                 strokeWidth={1.8}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -120,7 +121,7 @@ export const MergeSortStage: React.FC<MergeSortStageProps> = ({
               <path
                 d="M1 1.5L8.5 5L1 8.5"
                 fill="none"
-                stroke="#22c55e"
+                stroke="var(--green)"
                 strokeWidth={1.8}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -134,10 +135,10 @@ export const MergeSortStage: React.FC<MergeSortStageProps> = ({
             y1={topY + 4}
             x2={34}
             y2={midY - 8}
-            stroke="#f43f5e"
+            stroke="var(--red)"
             strokeWidth={2}
             strokeDasharray="4 3"
-            opacity={0.6}
+            opacity={0.75}
           />
           <text
             x={20}
@@ -146,7 +147,7 @@ export const MergeSortStage: React.FC<MergeSortStageProps> = ({
             fontWeight={800}
             letterSpacing="0.2em"
             textAnchor="middle"
-            fill="#f43f5e"
+            fill="var(--red)"
             transform={`rotate(-90 20 ${divMidY})`}
           >
             DIVIDE
@@ -156,10 +157,10 @@ export const MergeSortStage: React.FC<MergeSortStageProps> = ({
             y1={midY + 8}
             x2={34}
             y2={botY - 4}
-            stroke="#22c55e"
+            stroke="var(--green)"
             strokeWidth={2}
             strokeDasharray="4 3"
-            opacity={0.6}
+            opacity={0.75}
           />
           <text
             x={20}
@@ -168,7 +169,7 @@ export const MergeSortStage: React.FC<MergeSortStageProps> = ({
             fontWeight={800}
             letterSpacing="0.2em"
             textAnchor="middle"
-            fill="#22c55e"
+            fill="var(--green)"
             transform={`rotate(-90 20 ${mrgMidY})`}
           >
             MERGE
@@ -186,9 +187,9 @@ export const MergeSortStage: React.FC<MergeSortStageProps> = ({
                 y1={a.cy + a.h / 2 + 2}
                 x2={b.cx}
                 y2={b.cy - b.h / 2 - 4}
-                stroke="#f43f5e"
-                strokeWidth={isHot ? 2.6 : 1.5}
-                opacity={isHot ? 1 : 0.55}
+                stroke="var(--red)"
+                strokeWidth={isHot ? 2.6 : 1.6}
+                opacity={isHot ? 1 : 0.65}
                 markerEnd="url(#ms-arr-red)"
               />
             );
@@ -206,9 +207,9 @@ export const MergeSortStage: React.FC<MergeSortStageProps> = ({
                 y1={a.cy + a.h / 2 + 2}
                 x2={b.cx}
                 y2={b.cy - b.h / 2 - 4}
-                stroke="#22c55e"
-                strokeWidth={isHot ? 2.6 : 1.5}
-                opacity={isHot ? 1 : 0.55}
+                stroke="var(--green)"
+                strokeWidth={isHot ? 2.6 : 1.6}
+                opacity={isHot ? 1 : 0.65}
                 markerEnd="url(#ms-arr-green)"
               />
             );
@@ -228,11 +229,11 @@ export const MergeSortStage: React.FC<MergeSortStageProps> = ({
             const isTarget = Boolean(mf && mf.targetId === id);
             const isSplitSrc = st.splitFocus === id;
 
-            let outerStroke = "#364a66";
-            if (isSplitSrc) outerStroke = "#f43f5e";
-            else if (isLeftSrc) outerStroke = "#38bdf8";
-            else if (isRightSrc) outerStroke = "#c084fc";
-            else if (isTarget || ns.status === "sorted") outerStroke = "#22c55e";
+            let outerStroke = "var(--edge)";
+            if (isSplitSrc) outerStroke = "var(--red)";
+            else if (isLeftSrc) outerStroke = "var(--blue)";
+            else if (isRightSrc) outerStroke = "var(--violet)";
+            else if (isTarget || ns.status === "sorted") outerStroke = "var(--green)";
 
             return (
               <g key={id}>
@@ -240,34 +241,28 @@ export const MergeSortStage: React.FC<MergeSortStageProps> = ({
                   const cx = x0 + idx * nd.cellW;
                   const val = ns.vals[idx];
 
-                  let cellFill = "#17212f";
-                  let textFill = "#f1f5f9";
+                  let cellFill = "var(--surface)";
+                  let textFill = "var(--ink)";
 
                   if (isLeftSrc && mf) {
-                    cellFill =
-                      mf.i === idx
-                        ? "rgba(251, 146, 60, 0.35)"
-                        : "rgba(56, 189, 248, 0.16)";
-                    textFill = mf.i === idx ? "#fdba74" : "#bae6fd";
+                    cellFill = mf.i === idx ? "var(--yellow)" : "var(--blue-soft)";
+                    textFill = mf.i === idx ? "var(--on-yellow)" : "var(--ink)";
                   } else if (isRightSrc && mf) {
-                    cellFill =
-                      mf.j === idx
-                        ? "rgba(251, 146, 60, 0.35)"
-                        : "rgba(192, 132, 252, 0.16)";
-                    textFill = mf.j === idx ? "#fdba74" : "#e9d5ff";
+                    cellFill = mf.j === idx ? "var(--yellow)" : "var(--violet-soft)";
+                    textFill = mf.j === idx ? "var(--on-yellow)" : "var(--ink)";
                   } else if (isTarget && mf) {
                     if (idx === mf.placedIdx) {
-                      cellFill = "rgba(34, 197, 94, 0.38)";
-                      textFill = "#ffffff";
+                      cellFill = "var(--green)";
+                      textFill = "#FFFFFF";
                     } else if (val !== null) {
-                      cellFill = "rgba(34, 197, 94, 0.16)";
-                      textFill = "#86efac";
+                      cellFill = "var(--mint)";
+                      textFill = "var(--ink)";
                     } else {
-                      cellFill = "#0f1722";
+                      cellFill = "var(--bg)";
                     }
                   } else if (ns.status === "sorted") {
-                    cellFill = "rgba(34, 197, 94, 0.12)";
-                    textFill = "#86efac";
+                    cellFill = "var(--mint)";
+                    textFill = "var(--ink)";
                   }
 
                   const activeCell =
@@ -282,7 +277,7 @@ export const MergeSortStage: React.FC<MergeSortStageProps> = ({
                         height={nd.h}
                         fill={cellFill}
                         stroke={outerStroke}
-                        strokeWidth={activeCell ? 2.4 : 1.3}
+                        strokeWidth={activeCell ? 2.6 : 1.5}
                       />
                       {val !== null && (
                         <text
@@ -309,19 +304,22 @@ export const MergeSortStage: React.FC<MergeSortStageProps> = ({
 
       {/* Operation Summary Strip */}
       <div
-        className="shrink-0 min-h-[36px] lg:min-h-[46px] px-2 lg:px-3 py-1 lg:py-1.5 border-t flex items-center gap-2 lg:gap-2.5"
+        className="shrink-0 min-h-[38px] lg:min-h-[48px] px-2 lg:px-3 py-1 lg:py-1.5 border-t-2 flex items-center gap-2 lg:gap-2.5"
         style={{
-          background: "rgba(11, 16, 22, 0.96)",
-          borderColor: "var(--border)",
+          background: "var(--bg)",
+          borderColor: "var(--edge)",
         }}
       >
         <span
-          className="text-[10px] lg:text-[11px] font-bold tracking-wide px-1.5 lg:px-2 py-0.5 rounded border whitespace-nowrap"
+          className="font-mono-tabular text-[10px] lg:text-[11px] font-bold tracking-wide px-2 py-0.5 rounded-full border-2 whitespace-nowrap"
           style={badgeStyle}
         >
           {st.badgeText}
         </span>
-        <span className="font-mono-tabular text-[11px] lg:text-xs text-slate-100 truncate">
+        <span
+          className="font-mono-tabular text-[11px] lg:text-xs font-medium truncate"
+          style={{ color: "var(--ink)" }}
+        >
           {st.summary}
         </span>
       </div>

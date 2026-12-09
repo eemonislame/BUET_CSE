@@ -4,9 +4,11 @@ import {
   ChevronRight,
   FastForward,
   Menu,
+  Moon,
   Pause,
   Play,
   RotateCcw,
+  Sun,
 } from "lucide-react";
 import {
   BFS_CODE_LINES,
@@ -89,6 +91,24 @@ export default function App() {
   const [activeId, setActiveId] = useState<VisualizerId>("bfs");
   const [isPlaying, setIsPlaying] = useState(false);
   const [playDelayMs, setPlayDelayMs] = useState(700);
+  const [theme, setTheme] = useState<"light" | "dark">(() => {
+    try {
+      const saved = localStorage.getItem("hlb-theme");
+      if (saved === "dark" || saved === "light") return saved;
+    } catch {
+      // ignore storage access errors
+    }
+    return "light";
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem("hlb-theme", theme);
+    } catch {
+      // ignore storage access errors
+    }
+  }, [theme]);
 
   // BFS State
   const [bfsPresetId, setBfsPresetId] = useState<string>("clrs");
@@ -377,7 +397,10 @@ export default function App() {
   );
 
   return (
-    <div className="w-screen h-dvh flex flex-col overflow-hidden bg-[#0b1016] text-slate-100">
+    <div
+      className="w-screen h-dvh flex flex-col overflow-hidden"
+      style={{ background: "var(--bg)", color: "var(--ink)" }}
+    >
       <SidebarDrawer
         open={sidebarOpen}
         activeId={activeId}
@@ -389,59 +412,60 @@ export default function App() {
         onClose={() => setSidebarOpen(false)}
       />
 
-      {/* SLIM TOP BAR */}
+      {/* SLIM TOP BAR (HARNESS LEADERBOARD WARM PAPER + INK) */}
       <header
-        className="h-[40px] lg:h-[44px] shrink-0 border-b px-2 lg:px-3 flex items-center justify-between gap-2 lg:gap-3"
+        className="h-[44px] lg:h-[48px] shrink-0 border-b-2 px-2 lg:px-3.5 flex items-center justify-between gap-2 lg:gap-3"
         style={{
-          background: "var(--bg-card)",
-          borderColor: "var(--border)",
+          background: "var(--topbar)",
+          borderColor: "var(--edge)",
+          backdropFilter: "blur(8px)",
         }}
       >
-        <div className="flex items-center gap-1.5 lg:gap-2.5 min-w-0">
+        <div className="flex items-center gap-2 lg:gap-3 min-w-0">
           <button
             onClick={() => setSidebarOpen(true)}
-            className="text-[11px] lg:text-xs font-bold px-2 py-1 lg:px-2.5 lg:py-1.5 rounded-md border inline-flex items-center gap-1 lg:gap-1.5 whitespace-nowrap cursor-pointer transition-colors hover:border-[#38bdf8]"
-            style={{
-              background: "var(--bg-elevated)",
-              borderColor: "var(--border-strong)",
-              color: "var(--text-primary)",
-            }}
+            className="hlb-chip text-[11px] lg:text-xs font-semibold px-2.5 py-1 lg:px-3 lg:py-1 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
             title="Open Algorithms menu (Esc)"
           >
             <Menu className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Algorithms</span>
           </button>
-          <h1 className="text-[13px] lg:text-[15px] font-bold text-slate-100 truncate">
+          <h1
+            className="text-[14px] lg:text-[17px] font-bold truncate"
+            style={{ color: "var(--ink)" }}
+          >
+            <span
+              className="px-1.5 py-0.5 rounded-md mr-1.5 hidden sm:inline-block font-display text-[15px] lg:text-[18px] font-normal tracking-wide border"
+              style={{
+                background: "var(--yellow)",
+                color: "var(--on-yellow)",
+                borderColor: "var(--on-yellow)",
+              }}
+            >
+              {activeMeta.tag}
+            </span>
             {activeMeta.title}
           </h1>
         </div>
 
-        <div className="flex items-center gap-2 lg:gap-3 min-w-0 max-w-[46vw] lg:max-w-none overflow-x-auto">
+        <div className="flex items-center gap-1.5 lg:gap-2.5 min-w-0">
           {viewState.hintHtml && (
             <span
-              className="text-xs text-slate-400 whitespace-nowrap hidden xl:inline [&_strong]:text-[#facc15] [&_strong]:font-mono-tabular"
+              className="text-xs whitespace-nowrap hidden xl:inline font-mono-tabular [&_strong]:px-1 [&_strong]:rounded [&_strong]:bg-[var(--paper)] [&_strong]:text-[var(--ink)] [&_strong]:border [&_strong]:border-[var(--edge)]"
+              style={{ color: "var(--soft)" }}
               dangerouslySetInnerHTML={{ __html: viewState.hintHtml }}
             />
           )}
 
           {activeMeta.presets.length > 0 && (
-            <div className="flex items-center gap-1 lg:gap-1.5 shrink-0">
+            <div className="flex items-center gap-1 lg:gap-1.5 max-w-[44vw] lg:max-w-none overflow-x-auto py-0.5 pr-0.5">
               {activeMeta.presets.map((p) => {
                 const active = p.id === viewState.presetId;
                 return (
                   <button
                     key={p.id}
                     onClick={() => selectPreset(p.id)}
-                    className="text-[10.5px] lg:text-xs font-semibold px-2 py-0.5 lg:px-2.5 lg:py-1 rounded-md border whitespace-nowrap cursor-pointer transition-colors"
-                    style={{
-                      background: active
-                        ? "var(--sky-soft)"
-                        : "var(--bg-elevated)",
-                      borderColor: active
-                        ? "var(--sky)"
-                        : "var(--border-strong)",
-                      color: active ? "#f1f5f9" : "var(--text-secondary)",
-                    }}
+                    className={`${active ? "hlb-chip-active" : "hlb-chip"} text-[10.5px] lg:text-xs px-2.5 py-0.5 lg:px-3 lg:py-1 whitespace-nowrap cursor-pointer`}
                   >
                     {p.label}
                   </button>
@@ -449,17 +473,28 @@ export default function App() {
               })}
             </div>
           )}
+
+          {/* Theme Switch (Light Warm Paper / Dark Warm Slate) */}
+          <button
+            onClick={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
+            className="hlb-chip w-7 h-7 lg:w-8 lg:h-8 shrink-0 flex items-center justify-center cursor-pointer"
+            title={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+            aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+          >
+            {theme === "light" ? (
+              <Moon className="w-3.5 h-3.5" />
+            ) : (
+              <Sun className="w-3.5 h-3.5" />
+            )}
+          </button>
         </div>
       </header>
 
       {/* WORKSPACE: SIDE-BY-SIDE ON HORIZONTAL (LANDSCAPE) SCREENS, STACKED ON VERTICAL (PORTRAIT) SCREENS */}
-      <main className="flex-1 min-h-0 flex flex-col landscape:grid landscape:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-1.5 lg:gap-2.5 p-1.5 lg:p-2.5">
+      <main className="flex-1 min-h-0 flex flex-col landscape:grid landscape:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-2 lg:gap-3 p-2 lg:p-3">
         {/* LEFT / TOP COLUMN: INTERACTIVE STAGE + PLAYBACK CONTROLS */}
-        <div className="flex flex-col gap-1.5 lg:gap-2 min-h-0 min-w-0 flex-[1.25] landscape:flex-none">
-          <section
-            className="flex-1 min-h-0 relative stage-grid-bg border rounded-[10px] flex flex-col overflow-hidden select-none"
-            style={{ borderColor: "var(--border)" }}
-          >
+        <div className="flex flex-col gap-2 lg:gap-2.5 min-h-0 min-w-0 flex-[1.25] landscape:flex-none">
+          <section className="hlb-card flex-1 min-h-0 relative stage-grid-bg flex flex-col overflow-hidden select-none">
             {activeId === "bfs" && (
               <BfsStage
                 nodes={bfsNodes}
@@ -482,13 +517,7 @@ export default function App() {
           </section>
 
           {/* PLAYBACK CONTROLS BAR */}
-          <section
-            className="shrink-0 flex items-center justify-between gap-1 lg:gap-2 px-1.5 py-1 sm:px-2 sm:py-1.5 lg:px-2.5 lg:py-2 rounded-[10px] border flex-nowrap"
-            style={{
-              background: "var(--bg-card)",
-              borderColor: "var(--border)",
-            }}
-          >
+          <section className="hlb-card-sm shrink-0 flex items-center justify-between gap-1 lg:gap-2 px-2 py-1.5 sm:px-2.5 lg:px-3 lg:py-2 flex-nowrap">
             <div className="flex items-center gap-1 lg:gap-1.5 shrink-0">
               <button
                 onClick={() => {
@@ -496,12 +525,7 @@ export default function App() {
                   stepBack();
                 }}
                 disabled={!viewState.canBack}
-                className="text-[11px] lg:text-xs font-bold border px-1.5 py-1 sm:px-2 lg:px-2.5 lg:py-1.5 rounded-md inline-flex items-center gap-1 whitespace-nowrap cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed hover:border-[#38bdf8] transition-colors"
-                style={{
-                  background: "var(--bg-elevated)",
-                  borderColor: "var(--border-strong)",
-                  color: "var(--text-primary)",
-                }}
+                className="hlb-chip text-[11px] lg:text-xs font-semibold px-2 py-1 lg:px-2.5 lg:py-1 inline-flex items-center gap-1 whitespace-nowrap cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed disabled:shadow-none"
                 title="Previous Step (Left Arrow)"
                 aria-label="Previous Step"
               >
@@ -511,12 +535,7 @@ export default function App() {
 
               <button
                 onClick={togglePlayback}
-                className="text-[11px] lg:text-xs font-bold border px-2 py-1 sm:px-2.5 lg:px-3 lg:py-1.5 rounded-md inline-flex items-center gap-1 lg:gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
-                style={{
-                  background: "var(--sky)",
-                  borderColor: "var(--sky)",
-                  color: "#0b1016",
-                }}
+                className="hlb-chip-active text-[11px] lg:text-xs font-bold px-2.5 py-1 lg:px-3.5 lg:py-1 inline-flex items-center gap-1 lg:gap-1.5 whitespace-nowrap cursor-pointer"
                 title="Play / Pause (Space)"
               >
                 {isPlaying ? (
@@ -538,12 +557,7 @@ export default function App() {
                   stepForward();
                 }}
                 disabled={!viewState.canNext}
-                className="text-[11px] lg:text-xs font-bold border px-1.5 py-1 sm:px-2 lg:px-2.5 lg:py-1.5 rounded-md inline-flex items-center gap-1 whitespace-nowrap cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed hover:border-[#38bdf8] transition-colors"
-                style={{
-                  background: "var(--bg-elevated)",
-                  borderColor: "var(--border-strong)",
-                  color: "var(--text-primary)",
-                }}
+                className="hlb-chip text-[11px] lg:text-xs font-semibold px-2 py-1 lg:px-2.5 lg:py-1 inline-flex items-center gap-1 whitespace-nowrap cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed disabled:shadow-none"
                 title="Next Step (Right Arrow)"
                 aria-label="Next Step"
               >
@@ -558,12 +572,7 @@ export default function App() {
                     skipInit();
                   }}
                   disabled={!viewState.canSkipInit}
-                  className="text-[10.5px] lg:text-xs font-bold border px-1.5 py-1 sm:px-2 lg:px-2.5 lg:py-1.5 rounded-md inline-flex items-center gap-1 whitespace-nowrap cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed hover:border-[#38bdf8] transition-colors"
-                  style={{
-                    background: "var(--bg-elevated)",
-                    borderColor: "var(--border-strong)",
-                    color: "var(--text-primary)",
-                  }}
+                  className="hlb-chip text-[10.5px] lg:text-xs font-semibold px-2 py-1 lg:px-2.5 lg:py-1 inline-flex items-center gap-1 whitespace-nowrap cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed disabled:shadow-none"
                   title="Jump directly to main while loop"
                 >
                   <FastForward className="w-3 h-3 lg:w-3.5 lg:h-3.5" />
@@ -577,12 +586,7 @@ export default function App() {
                   stopPlayback();
                   resetVisualizer();
                 }}
-                className="text-[11px] lg:text-xs font-bold border px-1.5 py-1 sm:px-2 lg:px-2.5 lg:py-1.5 rounded-md inline-flex items-center gap-1 whitespace-nowrap cursor-pointer hover:border-[#38bdf8] transition-colors"
-                style={{
-                  background: "var(--bg-elevated)",
-                  borderColor: "var(--border-strong)",
-                  color: "var(--text-primary)",
-                }}
+                className="hlb-chip text-[11px] lg:text-xs font-semibold px-2 py-1 lg:px-2.5 lg:py-1 inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
                 title="Reset (R)"
                 aria-label="Reset"
               >
@@ -591,7 +595,10 @@ export default function App() {
               </button>
             </div>
 
-            <div className="flex items-center gap-1.5 sm:gap-2 lg:gap-3 text-[10.5px] lg:text-xs text-slate-400 min-w-0">
+            <div
+              className="flex items-center gap-1.5 sm:gap-2 lg:gap-3 text-[10.5px] lg:text-xs font-mono-tabular min-w-0"
+              style={{ color: "var(--soft)" }}
+            >
               <label className="flex items-center gap-1 lg:gap-2 cursor-pointer">
                 <span className="hidden sm:inline">Speed</span>
                 <input
@@ -601,15 +608,19 @@ export default function App() {
                   step={50}
                   value={playDelayMs}
                   onChange={(e) => setPlayDelayMs(Number(e.target.value))}
-                  className="w-[38px] sm:w-[60px] lg:w-[72px] accent-[#38bdf8] cursor-pointer"
+                  className="w-[38px] sm:w-[60px] lg:w-[72px] cursor-pointer"
+                  style={{ accentColor: "var(--blue)" }}
                   aria-label="Playback delay in milliseconds"
                 />
-                <span className="hidden sm:inline font-mono-tabular text-[11px] text-slate-300 w-11">
+                <span className="hidden sm:inline text-[11px] w-11">
                   {playDelayMs}ms
                 </span>
               </label>
 
-              <span className="font-mono-tabular font-bold text-slate-100 sm:min-w-[82px] lg:min-w-[88px] text-right whitespace-nowrap">
+              <span
+                className="font-bold sm:min-w-[82px] lg:min-w-[88px] text-right whitespace-nowrap"
+                style={{ color: "var(--ink)" }}
+              >
                 <span className="sm:hidden">
                   {viewState.displayStep.replace("Step ", "")}
                 </span>
@@ -620,7 +631,7 @@ export default function App() {
         </div>
 
         {/* RIGHT / BOTTOM COLUMN: PSEUDOCODE + STEP EXPLANATION */}
-        <div className="flex flex-col gap-1.5 lg:gap-2 min-h-0 min-w-0 flex-1 landscape:flex-none">
+        <div className="flex flex-col gap-2 lg:gap-2.5 min-h-0 min-w-0 flex-1 landscape:flex-none">
           <PseudocodePanel
             title={activeMeta.codeTitle}
             subtitle={activeMeta.codeSub}
@@ -632,16 +643,16 @@ export default function App() {
 
           <section
             aria-live="polite"
-            className="shrink-0 min-h-[54px] max-h-[76px] lg:min-h-[82px] lg:max-h-[116px] overflow-y-auto rounded-[10px] border px-2.5 py-1.5 lg:px-3 lg:py-2.5 text-[11.5px] lg:text-[13px] leading-snug lg:leading-relaxed text-slate-100 flex flex-col justify-center gap-0.5 lg:gap-1"
+            className="hlb-card-sm shrink-0 min-h-[54px] max-h-[78px] lg:min-h-[84px] lg:max-h-[118px] overflow-y-auto px-2.5 py-1.5 lg:px-3.5 lg:py-2.5 text-[12px] lg:text-[13.5px] leading-snug lg:leading-relaxed flex flex-col justify-center gap-0.5 lg:gap-1"
             style={{
-              background: "var(--bg-card)",
-              borderColor: "rgba(250, 204, 21, 0.35)",
+              background: "var(--paper)",
+              color: "var(--ink)",
             }}
           >
             {viewState.phase && (
               <div
-                className="font-mono-tabular text-[10px] lg:text-[11px] font-bold tracking-wide"
-                style={{ color: "var(--yellow)" }}
+                className="font-mono-tabular text-[10px] lg:text-[11px] font-bold uppercase tracking-wider"
+                style={{ color: "var(--soft)" }}
               >
                 {viewState.phase}
               </div>

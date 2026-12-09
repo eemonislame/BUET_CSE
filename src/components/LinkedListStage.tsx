@@ -19,37 +19,38 @@ export const LinkedListStage: React.FC<LinkedListStageProps> = ({ stepIdx }) => 
       <div className="relative flex-1 min-h-0 w-full flex flex-col lg:flex-row lg:items-center lg:justify-center">
         {/* Legend: slim strip on mobile, floating pill on desktop */}
         <div
-          className="shrink-0 w-full lg:w-auto lg:absolute lg:top-2.5 lg:left-2.5 lg:max-w-[calc(100%-20px)] z-10 border-b lg:border lg:rounded-lg px-2 py-1 lg:px-2.5 lg:py-1.5 flex flex-wrap items-center gap-x-2 lg:gap-x-3 gap-y-0.5 lg:gap-y-1 text-[9.5px] lg:text-[11px] font-semibold pointer-events-none"
+          className="shrink-0 w-full lg:w-auto lg:absolute lg:top-2.5 lg:left-2.5 lg:max-w-[calc(100%-20px)] z-10 border-b-2 lg:border-2 lg:rounded-full px-2 py-1 lg:px-3 lg:py-1 flex flex-wrap items-center gap-x-2 lg:gap-x-3 gap-y-0.5 lg:gap-y-1 text-[9.5px] lg:text-[11px] font-mono-tabular font-semibold pointer-events-none"
           style={{
-            background: "rgba(11, 16, 22, 0.92)",
-            borderColor: "var(--border-strong)",
-            color: "var(--text-secondary)",
+            background: "var(--surface)",
+            borderColor: "var(--edge)",
+            color: "var(--soft)",
+            boxShadow: "2px 2px 0 var(--shadow)",
           }}
         >
           <span className="inline-flex items-center gap-1 lg:gap-1.5 whitespace-nowrap">
             <span
-              className="w-2 h-2 lg:w-2.5 lg:h-2.5 rounded-sm"
-              style={{ background: "rgba(251,146,60,0.2)", border: "1.5px solid #fb923c" }}
+              className="w-2.5 h-2.5 rounded-sm border-2"
+              style={{ background: "var(--orange-soft)", borderColor: "var(--orange)" }}
             />
             active head
           </span>
           <span className="inline-flex items-center gap-1 lg:gap-1.5 whitespace-nowrap">
             <span
-              className="w-2 h-2 lg:w-2.5 lg:h-2.5 rounded-sm"
-              style={{ background: "rgba(34,197,94,0.2)", border: "1.5px solid #22c55e" }}
+              className="w-2.5 h-2.5 rounded-sm border-2"
+              style={{ background: "var(--green-soft)", borderColor: "var(--green)" }}
             />
             reversed node
           </span>
           <span className="inline-flex items-center gap-1 lg:gap-1.5 whitespace-nowrap">
-            <span className="w-3 lg:w-4 border-t-2 border-[#94a3b8]" />
+            <span className="w-3 lg:w-4 border-t-2" style={{ borderColor: "var(--soft)" }} />
             original next
           </span>
           <span className="inline-flex items-center gap-1 lg:gap-1.5 whitespace-nowrap">
-            <span className="w-3 lg:w-4 border-t-2 border-[#22c55e]" />
+            <span className="w-3 lg:w-4 border-t-2" style={{ borderColor: "var(--green)" }} />
             reversed ptr
           </span>
           <span className="inline-flex items-center gap-1 lg:gap-1.5 whitespace-nowrap">
-            <span className="w-3 lg:w-4 border-t-2 border-dashed border-[#f43f5e]" />
+            <span className="w-3 lg:w-4 border-t-2 border-dashed" style={{ borderColor: "var(--red)" }} />
             cut link
           </span>
         </div>
@@ -74,8 +75,8 @@ export const LinkedListStage: React.FC<LinkedListStageProps> = ({ stepIdx }) => 
               <path
                 d="M2 1L8 5L2 9"
                 fill="none"
-                stroke="#94a3b8"
-                strokeWidth={1.6}
+                stroke="var(--soft)"
+                strokeWidth={1.8}
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
@@ -92,8 +93,8 @@ export const LinkedListStage: React.FC<LinkedListStageProps> = ({ stepIdx }) => 
               <path
                 d="M2 1L8 5L2 9"
                 fill="none"
-                stroke="#22c55e"
-                strokeWidth={1.6}
+                stroke="var(--green)"
+                strokeWidth={1.8}
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
@@ -110,8 +111,8 @@ export const LinkedListStage: React.FC<LinkedListStageProps> = ({ stepIdx }) => 
               <path
                 d="M2 1L8 5L2 9"
                 fill="none"
-                stroke="#fb923c"
-                strokeWidth={1.6}
+                stroke="var(--orange)"
+                strokeWidth={1.8}
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
@@ -124,13 +125,16 @@ export const LinkedListStage: React.FC<LinkedListStageProps> = ({ stepIdx }) => 
             const isHead = i === st.h && stepIdx < LAST;
             const done = st.d.includes(i);
             const fill = isHead
-              ? "rgba(251, 146, 60, 0.16)"
+              ? "var(--orange-soft)"
               : done
-                ? "rgba(34, 197, 94, 0.16)"
-                : "#17212f";
-            const stroke = isHead ? "#fb923c" : done ? "#22c55e" : "#364a66";
-            const sw = isHead ? 2.2 : done ? 2 : 1.8;
-            const textFill = isHead ? "#fdba74" : done ? "#86efac" : "#f1f5f9";
+                ? "var(--green-soft)"
+                : "var(--surface)";
+            const stroke = isHead
+              ? "var(--orange)"
+              : done
+                ? "var(--green)"
+                : "var(--edge)";
+            const sw = isHead || done ? 2.5 : 2;
 
             return (
               <g key={`node-${i}`}>
@@ -152,7 +156,7 @@ export const LinkedListStage: React.FC<LinkedListStageProps> = ({ stepIdx }) => 
                   className="font-mono-tabular"
                   fontSize={15}
                   fontWeight={700}
-                  fill={textFill}
+                  fill="var(--ink)"
                 >
                   {val}
                 </text>
@@ -174,8 +178,8 @@ export const LinkedListStage: React.FC<LinkedListStageProps> = ({ stepIdx }) => 
                   y1={T + 14}
                   x2={LL_X[nx] - 3}
                   y2={T + 14}
-                  stroke="#94a3b8"
-                  strokeWidth={2}
+                  stroke="var(--soft)"
+                  strokeWidth={2.2}
                   markerEnd="url(#ll-arrow-gray)"
                 />
               );
@@ -189,8 +193,8 @@ export const LinkedListStage: React.FC<LinkedListStageProps> = ({ stepIdx }) => 
                   <path
                     d={`M${sx} ${y0} C${sx} ${y0 + 44} ${ex} ${y0 + 44} ${ex} ${y0 + 2}`}
                     fill="none"
-                    stroke="#22c55e"
-                    strokeWidth={changed ? 3 : 2}
+                    stroke="var(--green)"
+                    strokeWidth={changed ? 3.2 : 2.2}
                     markerEnd="url(#ll-arrow-green)"
                   />
                   {changed && !isCut && (
@@ -200,7 +204,8 @@ export const LinkedListStage: React.FC<LinkedListStageProps> = ({ stepIdx }) => 
                       textAnchor="middle"
                       className="font-mono-tabular"
                       fontSize={12}
-                      fill="#22c55e"
+                      fontWeight={600}
+                      fill="var(--green)"
                     >
                       head-&gt;next-&gt;next = head
                     </text>
@@ -216,8 +221,8 @@ export const LinkedListStage: React.FC<LinkedListStageProps> = ({ stepIdx }) => 
                     y1={T + H + 2}
                     x2={x + W / 2}
                     y2={T + H + 24}
-                    stroke={changed ? "#fb923c" : "#94a3b8"}
-                    strokeWidth={changed ? 2.8 : 2}
+                    stroke={changed ? "var(--orange)" : "var(--soft)"}
+                    strokeWidth={changed ? 3 : 2.2}
                     markerEnd={`url(#${changed ? "ll-arrow-amber" : "ll-arrow-gray"})`}
                   />
                   <text
@@ -226,7 +231,7 @@ export const LinkedListStage: React.FC<LinkedListStageProps> = ({ stepIdx }) => 
                     textAnchor="middle"
                     className="font-mono-tabular"
                     fontSize={12}
-                    fill="#94a3b8"
+                    fill="var(--soft)"
                   >
                     null
                   </text>
@@ -248,14 +253,14 @@ export const LinkedListStage: React.FC<LinkedListStageProps> = ({ stepIdx }) => 
                   y1={my}
                   x2={LL_X[a + 1] - 3}
                   y2={my}
-                  stroke="#f43f5e"
-                  strokeWidth={2}
+                  stroke="var(--red)"
+                  strokeWidth={2.2}
                   strokeDasharray="4 3"
                 />
                 <path
                   d={`M${mx - 6} ${my - 6}L${mx + 6} ${my + 6}M${mx + 6} ${my - 6}L${mx - 6} ${my + 6}`}
-                  stroke="#f43f5e"
-                  strokeWidth={2.4}
+                  stroke="var(--red)"
+                  strokeWidth={2.6}
                   strokeLinecap="round"
                   fill="none"
                 />
@@ -265,7 +270,8 @@ export const LinkedListStage: React.FC<LinkedListStageProps> = ({ stepIdx }) => 
                   textAnchor="middle"
                   className="font-mono-tabular"
                   fontSize={12}
-                  fill="#f43f5e"
+                  fontWeight={600}
+                  fill="var(--red)"
                 >
                   head-&gt;next = nullptr
                 </text>
@@ -286,7 +292,7 @@ export const LinkedListStage: React.FC<LinkedListStageProps> = ({ stepIdx }) => 
                     className="font-mono-tabular"
                     fontSize={15}
                     fontWeight={700}
-                    fill="#fb923c"
+                    fill="var(--orange)"
                   >
                     head
                   </text>
@@ -298,7 +304,7 @@ export const LinkedListStage: React.FC<LinkedListStageProps> = ({ stepIdx }) => 
                     className="font-mono-tabular"
                     fontSize={15}
                     fontWeight={700}
-                    fill="#22c55e"
+                    fill="var(--green)"
                   >
                     newHead
                   </text>
@@ -310,7 +316,7 @@ export const LinkedListStage: React.FC<LinkedListStageProps> = ({ stepIdx }) => 
                     textAnchor="middle"
                     className="font-mono-tabular"
                     fontSize={12}
-                    fill="#94a3b8"
+                    fill="var(--soft)"
                   >
                     head-&gt;next
                   </text>
@@ -323,13 +329,16 @@ export const LinkedListStage: React.FC<LinkedListStageProps> = ({ stepIdx }) => 
 
       {/* Pinned Call Stack Strip */}
       <div
-        className="shrink-0 min-h-[36px] lg:min-h-[46px] px-2 lg:px-3 py-1 lg:py-1.5 border-t flex items-center gap-2 lg:gap-2.5"
+        className="shrink-0 min-h-[38px] lg:min-h-[48px] px-2 lg:px-3 py-1 lg:py-1.5 border-t-2 flex items-center gap-2 lg:gap-2.5"
         style={{
-          background: "rgba(11, 16, 22, 0.96)",
-          borderColor: "var(--border)",
+          background: "var(--bg)",
+          borderColor: "var(--edge)",
         }}
       >
-        <span className="text-[10px] lg:text-[11px] font-bold tracking-wide text-slate-400 whitespace-nowrap">
+        <span
+          className="font-mono-tabular text-[10px] lg:text-[11px] font-bold uppercase tracking-wide whitespace-nowrap"
+          style={{ color: "var(--soft)" }}
+        >
           Call Stack
         </span>
         <div className="flex-1 flex items-center gap-1 lg:gap-1.5 overflow-x-auto">
@@ -342,30 +351,30 @@ export const LinkedListStage: React.FC<LinkedListStageProps> = ({ stepIdx }) => 
             const styles =
               status === "running"
                 ? {
-                    background: "var(--amber-soft)",
-                    color: "#fdba74",
-                    borderColor: "var(--amber)",
+                    background: "var(--orange-soft)",
+                    color: "var(--ink)",
+                    borderColor: "var(--orange)",
                   }
                 : status === "returned"
                   ? {
                       background: "var(--green-soft)",
-                      color: "#86efac",
+                      color: "var(--ink)",
                       borderColor: "var(--green)",
                     }
                   : {
-                      background: "var(--bg-elevated)",
-                      color: "var(--text-secondary)",
-                      borderColor: "var(--border-strong)",
+                      background: "var(--surface)",
+                      color: "var(--soft)",
+                      borderColor: "var(--edge)",
                     };
 
             return (
               <div
                 key={i}
-                className="font-mono-tabular text-[10.5px] lg:text-xs px-1.5 lg:px-2 py-0.5 rounded-md border flex items-center gap-1 lg:gap-1.5 whitespace-nowrap"
+                className="font-mono-tabular text-[10.5px] lg:text-xs px-2 py-0.5 rounded-full border-2 flex items-center gap-1 lg:gap-1.5 whitespace-nowrap font-semibold"
                 style={styles}
               >
                 <span>reverse({LL_VALS[i]})</span>
-                <span className="font-sans text-[9px] lg:text-[10px] font-bold opacity-90">
+                <span className="font-sans text-[9px] lg:text-[10px] font-bold opacity-80">
                   {status}
                 </span>
               </div>

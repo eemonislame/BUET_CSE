@@ -32,31 +32,24 @@ export const PseudocodePanel: React.FC<PseudocodePanelProps> = ({
   let assignedRef = false;
 
   return (
-    <section
-      className="flex-1 min-h-0 flex flex-col rounded-[10px] border p-2 lg:p-3 gap-1 lg:gap-2 overflow-hidden"
-      style={{
-        background: "var(--bg-card)",
-        borderColor: "var(--border)",
-      }}
-    >
+    <section className="hlb-card flex-1 min-h-0 flex flex-col p-2 lg:p-3 gap-1 lg:gap-2 overflow-hidden">
       {/* Header */}
       <div
-        className="shrink-0 flex items-center justify-between pb-1 lg:pb-1.5 border-b text-[10.5px] lg:text-xs font-bold tracking-wide text-slate-400"
-        style={{ borderColor: "var(--border)" }}
+        className="shrink-0 flex items-center justify-between pb-1 lg:pb-1.5 border-b-2 text-[10.5px] lg:text-xs font-semibold tracking-wide font-mono-tabular uppercase"
+        style={{ borderColor: "var(--line)", color: "var(--soft)" }}
       >
         <span>{title}</span>
-        <span className="font-mono-tabular text-[10px] lg:text-[11px] font-semibold text-slate-400">
-          {subtitle}
-        </span>
+        <span className="text-[10px] lg:text-[11px]">{subtitle}</span>
       </div>
 
       {/* Optional context banner */}
       {contextBannerHtml && (
         <div
-          className="shrink-0 rounded-md border px-2 py-1 lg:px-2.5 lg:py-1.5 text-[10.5px] lg:text-xs text-slate-300 leading-snug explanation-rich"
+          className="shrink-0 rounded-lg border-2 px-2 py-1 lg:px-2.5 lg:py-1.5 text-[10.5px] lg:text-xs leading-snug explanation-rich"
           style={{
-            background: "var(--bg-elevated)",
-            borderColor: "var(--border-strong)",
+            background: "var(--paper)",
+            borderColor: "var(--edge)",
+            color: "var(--ink)",
           }}
           dangerouslySetInnerHTML={{ __html: contextBannerHtml }}
         />
@@ -72,19 +65,19 @@ export const PseudocodePanel: React.FC<PseudocodePanelProps> = ({
             <div
               key={idx}
               ref={attachRef ? firstActiveRef : undefined}
-              className={`grid grid-cols-[12px_18px_1fr] lg:grid-cols-[16px_22px_1fr] items-center px-1 lg:px-2 py-[1px] lg:py-[2px] rounded whitespace-pre leading-[1.22] lg:leading-[1.34] transition-colors duration-100 ${
+              className={`grid grid-cols-[12px_18px_1fr] lg:grid-cols-[16px_22px_1fr] items-center px-1 lg:px-2 py-[1px] lg:py-[2px] rounded-md whitespace-pre leading-[1.22] lg:leading-[1.34] transition-colors duration-100 ${
                 isActive ? "code-line-active font-bold" : ""
               }`}
               style={{
                 backgroundColor: isActive ? "var(--yellow)" : "transparent",
-                color: isActive ? "var(--yellow-ink)" : "var(--text-primary)",
+                color: isActive ? "var(--on-yellow)" : "var(--ink)",
               }}
             >
               <span
                 className="text-[8.5px] lg:text-[10px] text-center"
                 style={{
                   visibility: isActive ? "visible" : "hidden",
-                  color: "var(--yellow-ink)",
+                  color: "var(--on-yellow)",
                 }}
               >
                 &#9654;
@@ -92,7 +85,7 @@ export const PseudocodePanel: React.FC<PseudocodePanelProps> = ({
               <span
                 className="text-right pr-1.5 lg:pr-2 select-none text-[9.5px] lg:text-[11px]"
                 style={{
-                  color: isActive ? "var(--yellow-ink)" : "var(--text-muted)",
+                  color: isActive ? "var(--on-yellow-soft)" : "var(--muted)",
                   fontWeight: isActive ? 700 : 400,
                 }}
               >
@@ -107,10 +100,11 @@ export const PseudocodePanel: React.FC<PseudocodePanelProps> = ({
       {/* Optional reference box (e.g. TRANSPLANT definition for BST) */}
       {refBoxHtml && (
         <div
-          className="shrink-0 rounded-md border px-2 py-1 lg:px-2.5 lg:py-2 font-mono-tabular text-[10px] lg:text-[11px] leading-snug text-slate-300"
+          className="shrink-0 rounded-lg border-2 px-2 py-1 lg:px-2.5 lg:py-2 font-mono-tabular text-[10px] lg:text-[11px] leading-snug"
           style={{
-            background: "var(--bg-elevated)",
-            borderColor: "var(--border-strong)",
+            background: "var(--bg)",
+            borderColor: "var(--edge)",
+            color: "var(--soft)",
           }}
           dangerouslySetInnerHTML={{ __html: refBoxHtml }}
         />
