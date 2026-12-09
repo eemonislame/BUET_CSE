@@ -25,6 +25,22 @@
           document.documentElement.dataset.theme = 'light';
         }
       })();
+      window.addEventListener('error', function (e) {
+        var t = e && e.target;
+        if (t && t.tagName === 'SCRIPT' && t.getAttribute('src') === '/src/main.tsx') {
+          var showHint = function () {
+            var root = document.getElementById('root');
+            if (root && !root.hasChildNodes()) {
+              root.innerHTML = '<div style="max-width:560px;margin:48px auto;padding:24px;font-family:system-ui,sans-serif;background:#FBF8F1;color:#232323;border:2px solid #232323;border-radius:14px;box-shadow:4px 4px 0 #232323;"><h2 style="margin:0 0 10px;font-size:20px;">GitHub Pages needs the built app</h2><p style="margin:0 0 12px;line-height:1.5;">GitHub Pages is currently serving the raw repository files instead of the built Vite output.</p><ol style="margin:0;padding-left:20px;line-height:1.6;"><li>Open your repository <strong>Settings → Pages</strong> on GitHub.</li><li>Under <strong>Build and deployment → Source</strong>, select <strong>GitHub Actions</strong>.</li><li>Open the <strong>Actions</strong> tab and run <strong>Deploy to GitHub Pages</strong>.</li></ol></div>';
+            }
+          };
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', showHint);
+          } else {
+            showHint();
+          }
+        }
+      }, true);
     </script>
   </head>
   <body>
