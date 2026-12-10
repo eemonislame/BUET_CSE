@@ -78,6 +78,13 @@ import {
   buildHeapsortTrace,
 } from "./algorithms/heapsort";
 import {
+  INSERTION_CODE_LINES,
+  INSERTION_PRESETS,
+  INSERTION_PRESET_LIST,
+  INSERTION_REF_BOX_HTML,
+  buildInsertionSortTrace,
+} from "./algorithms/insertionSort";
+import {
   MS_CODE_LINES,
   MS_PRESETS,
   MS_PRESET_LIST,
@@ -93,6 +100,7 @@ import { HeapOpsStage } from "./components/HeapOpsStage";
 import { HeapStage } from "./components/HeapStage";
 import { HeapsortStage } from "./components/HeapsortStage";
 import { HomePage } from "./components/HomePage";
+import { InsertionSortStage } from "./components/InsertionSortStage";
 import { LinkedListStage } from "./components/LinkedListStage";
 import { MergeSortStage } from "./components/MergeSortStage";
 import { PriorityQueueStage } from "./components/PriorityQueueStage";
@@ -275,6 +283,21 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
     codeLines: MS_CODE_LINES,
     presets: MS_PRESET_LIST,
     hasSkipInit: false,
+  },
+  {
+    id: "insertion-sort",
+    title: "Insertion Sort (CLRS)",
+    subtitle: "Sorting · CLRS 8 lines · Key Shift",
+    description:
+      "Lifts each key = A[i], shifts larger sorted items rightward while j > 0 and A[j] > key, and drops key into its sorted spot.",
+    complexity: "Θ(n²)",
+    tag: "Sorting",
+    codeTitle: "CLRS INSERTION-SORT(A, n)",
+    codeSub: "8 Lines",
+    codeLines: INSERTION_CODE_LINES,
+    presets: INSERTION_PRESET_LIST,
+    hasSkipInit: false,
+    refBoxHtml: INSERTION_REF_BOX_HTML,
   },
 ];
 
@@ -488,6 +511,18 @@ export default function App() {
     [msPresetId]
   );
 
+  // Insertion Sort State
+  const [insertionPresetId, setInsertionPresetId] = useState<string>("clrs6");
+  const [insertionStepIdx, setInsertionStepIdx] = useState(0);
+  const currentInsertionPreset = useMemo(
+    () => INSERTION_PRESETS[insertionPresetId] || INSERTION_PRESETS.clrs6,
+    [insertionPresetId]
+  );
+  const insertionTrace = useMemo(
+    () => buildInsertionSortTrace(currentInsertionPreset.arr),
+    [currentInsertionPreset]
+  );
+
   const activeMeta = useMemo(
     () => ALGORITHM_LIST.find((a) => a.id === activeId) || ALGORITHM_LIST[0],
     [activeId]
@@ -682,6 +717,22 @@ export default function App() {
         minPlayDelay: 600,
       };
     }
+    if (activeId === "insertion-sort") {
+      const step = insertionTrace[insertionStepIdx] || insertionTrace[0];
+      return {
+        presetId: insertionPresetId,
+        hintHtml: `Sorted prefix <strong>A[1..${step.sortedEnd}]</strong> · In-place shifting`,
+        contextBannerHtml: currentInsertionPreset.note,
+        displayStep: `Step ${insertionStepIdx} / ${insertionTrace.length - 1}`,
+        activeLines: step.line > 0 && step.line <= 8 ? [step.line] : [],
+        phase: step.phase,
+        explanation: step.exp,
+        canBack: insertionStepIdx > 0,
+        canNext: insertionStepIdx < insertionTrace.length - 1,
+        canSkipInit: false,
+        minPlayDelay: 500,
+      };
+    }
     // merge-sort
     const st = msModel.trace[msStepIdx];
     return {
@@ -745,6 +796,10 @@ export default function App() {
     bstStepIdx,
     bstCaseId,
     llStepIdx,
+    insertionTrace,
+    insertionStepIdx,
+    insertionPresetId,
+    currentInsertionPreset,
     msModel,
     msStepIdx,
     msPresetId,
@@ -828,6 +883,13 @@ export default function App() {
       }
       return false;
     }
+    if (activeId === "insertion-sort") {
+      if (insertionStepIdx < insertionTrace.length - 1) {
+        setInsertionStepIdx((s) => s + 1);
+        return true;
+      }
+      return false;
+    }
     if (msStepIdx < msModel.trace.length - 1) {
       setMsStepIdx((s) => s + 1);
       return true;
@@ -856,6 +918,8 @@ export default function App() {
     bstStepIdx,
     currentBstCase.steps.length,
     llStepIdx,
+    insertionStepIdx,
+    insertionTrace.length,
     msStepIdx,
     msModel.trace.length,
   ]);
@@ -883,6 +947,8 @@ export default function App() {
       setBstStepIdx((s) => Math.max(0, s - 1));
     } else if (activeId === "reverse-ll") {
       setLlStepIdx((s) => Math.max(0, s - 1));
+    } else if (activeId === "insertion-sort") {
+      setInsertionStepIdx((s) => Math.max(0, s - 1));
     } else {
       setMsStepIdx((s) => Math.max(0, s - 1));
     }
@@ -900,6 +966,7 @@ export default function App() {
     else if (activeId === "heapsort") setHeapsortStepIdx(0);
     else if (activeId === "bst") setBstStepIdx(0);
     else if (activeId === "reverse-ll") setLlStepIdx(0);
+    else if (activeId === "insertion-sort") setInsertionStepIdx(0);
     else setMsStepIdx(0);
   }, [activeId]);
 
@@ -960,6 +1027,9 @@ export default function App() {
       } else if (activeId === "bst") {
         setBstCaseId(presetId);
         setBstStepIdx(0);
+      } else if (activeId === "insertion-sort") {
+        setInsertionPresetId(presetId);
+        setInsertionStepIdx(0);
       } else if (activeId === "merge-sort") {
         setMsPresetId(presetId);
         setMsStepIdx(0);
@@ -1316,6 +1386,11 @@ export default function App() {
             )}
             {activeId === "merge-sort" && (
               <MergeSortStage model={msModel} stepIdx={msStepIdx} />
+            )}
+            {activeId === "insertion-sort" && (
+              <InsertionSortStage
+                step={insertionTrace[insertionStepIdx] || insertionTrace[0]}
+              />
             )}
           </section>
 

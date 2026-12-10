@@ -10,7 +10,8 @@ export type VisualizerId =
   | "heapsort"
   | "bst"
   | "reverse-ll"
-  | "merge-sort";
+  | "merge-sort"
+  | "insertion-sort";
 
 export interface CodeLine {
   num: number | "";

@@ -970,6 +970,121 @@ export const AlgorithmPreview: React.FC<AlgorithmPreviewProps> = ({ id }) => {
     );
   }
 
+  if (id === "insertion-sort") {
+    const vals = [2, 4, 5, 6, 1, 3];
+    const barHeights = [26, 46, 56, 68, 16, 36];
+    return (
+      <svg
+        viewBox="0 0 280 165"
+        className="w-full h-full pointer-events-none select-none"
+        aria-hidden="true"
+      >
+        <defs>
+          <marker
+            id="prev-is-shift"
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="5"
+            markerHeight="5"
+            orient="auto"
+          >
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--blue)" />
+          </marker>
+        </defs>
+        {/* Floating key = 4 badge above gap at index 2 */}
+        <g transform="translate(97, 22)">
+          <rect x="-24" y="-11" width="48" height="22" rx="6" fill="var(--orange-soft)" stroke="var(--orange)" strokeWidth="2" />
+          <text textAnchor="middle" dominantBaseline="central" className="font-mono-tabular" fontSize="9.5" fontWeight="700" fill="var(--ink)">
+            key: 4
+          </text>
+          <line x1="0" y1="12" x2="0" y2="21" stroke="var(--orange)" strokeWidth="1.6" strokeDasharray="3 2" />
+        </g>
+        {/* Blue shift arrow from A[2] -> A[3] */}
+        <path
+          d="M 102 68 Q 116 54 130 68"
+          fill="none"
+          stroke="var(--blue)"
+          strokeWidth="2.2"
+          markerEnd="url(#prev-is-shift)"
+        />
+        {/* Bars + Array cells */}
+        {vals.map((v, k) => {
+          const x = 35 + k * 34;
+          const cx = x + 17;
+          const isGap = k === 1;
+          const isShiftDst = k === 2;
+          const isSorted = k <= 2;
+          const h = isGap ? 18 : barHeights[k];
+          const fill = isGap
+            ? "var(--bg)"
+            : isShiftDst
+              ? "var(--blue-soft)"
+              : isSorted
+                ? "var(--mint)"
+                : "var(--surface)";
+          const stroke = isGap
+            ? "var(--orange)"
+            : isShiftDst
+              ? "var(--blue)"
+              : isSorted
+                ? "var(--green)"
+                : "var(--edge)";
+          return (
+            <g key={`prev-is-${k}`}>
+              <rect
+                x={x + 4}
+                y={114 - h}
+                width="26"
+                height={h}
+                rx="4"
+                fill={fill}
+                stroke={stroke}
+                strokeWidth="1.8"
+                strokeDasharray={isGap ? "4 2" : undefined}
+              />
+              <rect
+                x={x}
+                y={122}
+                width="34"
+                height="22"
+                fill={fill}
+                stroke={stroke}
+                strokeWidth="1.7"
+                strokeDasharray={isGap ? "3 2" : undefined}
+              />
+              <text
+                x={cx}
+                y={133}
+                textAnchor="middle"
+                dominantBaseline="central"
+                className="font-mono-tabular"
+                fontSize="10.5"
+                fontWeight="700"
+                fill={isGap ? "var(--orange)" : "var(--ink)"}
+              >
+                {isGap ? "?" : v}
+              </text>
+              <text
+                x={cx}
+                y={154}
+                textAnchor="middle"
+                className="font-mono-tabular"
+                fontSize="8"
+                fontWeight="700"
+                fill="var(--soft)"
+              >
+                {k + 1}
+              </text>
+            </g>
+          );
+        })}
+        {/* Sorted subarray green dashed boundary */}
+        <line x1="137" y1="42" x2="137" y2="148" stroke="var(--green)" strokeWidth="2.2" strokeDasharray="4 2" />
+      </svg>
+    );
+  }
+
   // merge-sort
   return (
     <svg
