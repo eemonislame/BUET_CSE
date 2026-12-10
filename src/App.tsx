@@ -85,6 +85,13 @@ import {
   buildInsertionSortTrace,
 } from "./algorithms/insertionSort";
 import {
+  QUICK_SORT_CODE_LINES,
+  QUICK_SORT_PRESETS,
+  QUICK_SORT_PRESET_LIST,
+  QUICK_SORT_REF_BOX_HTML,
+  buildQuickSortTrace,
+} from "./algorithms/quickSort";
+import {
   MS_CODE_LINES,
   MS_PRESETS,
   MS_PRESET_LIST,
@@ -105,6 +112,7 @@ import { LinkedListStage } from "./components/LinkedListStage";
 import { MergeSortStage } from "./components/MergeSortStage";
 import { PriorityQueueStage } from "./components/PriorityQueueStage";
 import { PseudocodePanel } from "./components/PseudocodePanel";
+import { QuickSortStage } from "./components/QuickSortStage";
 import { SidebarDrawer } from "./components/SidebarDrawer";
 
 const ALGORITHM_LIST: AlgorithmMeta[] = [
@@ -298,6 +306,21 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
     presets: INSERTION_PRESET_LIST,
     hasSkipInit: false,
     refBoxHtml: INSERTION_REF_BOX_HTML,
+  },
+  {
+    id: "quick-sort",
+    title: "Quick Sort (CLRS)",
+    subtitle: "Sorting · Lomuto Partition · 12 lines",
+    description:
+      "Picks pivot x = A[r], partitions elements into ≤ x and > x regions, locks pivot q in place, and recurses on both halves.",
+    complexity: "Θ(n log n)",
+    tag: "Sorting",
+    codeTitle: "QUICKSORT & PARTITION",
+    codeSub: "12 Lines · In-Place",
+    codeLines: QUICK_SORT_CODE_LINES,
+    presets: QUICK_SORT_PRESET_LIST,
+    hasSkipInit: false,
+    refBoxHtml: QUICK_SORT_REF_BOX_HTML,
   },
 ];
 
@@ -523,6 +546,18 @@ export default function App() {
     [currentInsertionPreset]
   );
 
+  // Quick Sort State
+  const [quickSortPresetId, setQuickSortPresetId] = useState<string>("clrs8");
+  const [quickSortStepIdx, setQuickSortStepIdx] = useState(0);
+  const currentQuickSortPreset = useMemo(
+    () => QUICK_SORT_PRESETS[quickSortPresetId] || QUICK_SORT_PRESETS.clrs8,
+    [quickSortPresetId]
+  );
+  const quickSortTrace = useMemo(
+    () => buildQuickSortTrace(currentQuickSortPreset.arr),
+    [currentQuickSortPreset]
+  );
+
   const activeMeta = useMemo(
     () => ALGORITHM_LIST.find((a) => a.id === activeId) || ALGORITHM_LIST[0],
     [activeId]
@@ -722,7 +757,7 @@ export default function App() {
       return {
         presetId: insertionPresetId,
         hintHtml: `Sorted prefix <strong>A[1..${step.sortedEnd}]</strong> · In-place shifting`,
-        contextBannerHtml: currentInsertionPreset.note,
+        contextBannerHtml: null,
         displayStep: `Step ${insertionStepIdx} / ${insertionTrace.length - 1}`,
         activeLines: step.line > 0 && step.line <= 8 ? [step.line] : [],
         phase: step.phase,
@@ -731,6 +766,22 @@ export default function App() {
         canNext: insertionStepIdx < insertionTrace.length - 1,
         canSkipInit: false,
         minPlayDelay: 500,
+      };
+    }
+    if (activeId === "quick-sort") {
+      const step = quickSortTrace[quickSortStepIdx] || quickSortTrace[0];
+      return {
+        presetId: quickSortPresetId,
+        hintHtml: `Locked sorted elements: <strong>${step.sortedIndices.length} / ${step.arr.length}</strong>`,
+        contextBannerHtml: null,
+        displayStep: `Step ${quickSortStepIdx} / ${quickSortTrace.length - 1}`,
+        activeLines: step.lines,
+        phase: step.phase,
+        explanation: step.exp,
+        canBack: quickSortStepIdx > 0,
+        canNext: quickSortStepIdx < quickSortTrace.length - 1,
+        canSkipInit: false,
+        minPlayDelay: 480,
       };
     }
     // merge-sort
@@ -800,6 +851,10 @@ export default function App() {
     insertionStepIdx,
     insertionPresetId,
     currentInsertionPreset,
+    quickSortTrace,
+    quickSortStepIdx,
+    quickSortPresetId,
+    currentQuickSortPreset,
     msModel,
     msStepIdx,
     msPresetId,
@@ -890,6 +945,13 @@ export default function App() {
       }
       return false;
     }
+    if (activeId === "quick-sort") {
+      if (quickSortStepIdx < quickSortTrace.length - 1) {
+        setQuickSortStepIdx((s) => s + 1);
+        return true;
+      }
+      return false;
+    }
     if (msStepIdx < msModel.trace.length - 1) {
       setMsStepIdx((s) => s + 1);
       return true;
@@ -920,6 +982,8 @@ export default function App() {
     llStepIdx,
     insertionStepIdx,
     insertionTrace.length,
+    quickSortStepIdx,
+    quickSortTrace.length,
     msStepIdx,
     msModel.trace.length,
   ]);
@@ -949,6 +1013,8 @@ export default function App() {
       setLlStepIdx((s) => Math.max(0, s - 1));
     } else if (activeId === "insertion-sort") {
       setInsertionStepIdx((s) => Math.max(0, s - 1));
+    } else if (activeId === "quick-sort") {
+      setQuickSortStepIdx((s) => Math.max(0, s - 1));
     } else {
       setMsStepIdx((s) => Math.max(0, s - 1));
     }
@@ -967,6 +1033,7 @@ export default function App() {
     else if (activeId === "bst") setBstStepIdx(0);
     else if (activeId === "reverse-ll") setLlStepIdx(0);
     else if (activeId === "insertion-sort") setInsertionStepIdx(0);
+    else if (activeId === "quick-sort") setQuickSortStepIdx(0);
     else setMsStepIdx(0);
   }, [activeId]);
 
@@ -1030,6 +1097,9 @@ export default function App() {
       } else if (activeId === "insertion-sort") {
         setInsertionPresetId(presetId);
         setInsertionStepIdx(0);
+      } else if (activeId === "quick-sort") {
+        setQuickSortPresetId(presetId);
+        setQuickSortStepIdx(0);
       } else if (activeId === "merge-sort") {
         setMsPresetId(presetId);
         setMsStepIdx(0);
@@ -1390,6 +1460,11 @@ export default function App() {
             {activeId === "insertion-sort" && (
               <InsertionSortStage
                 step={insertionTrace[insertionStepIdx] || insertionTrace[0]}
+              />
+            )}
+            {activeId === "quick-sort" && (
+              <QuickSortStage
+                step={quickSortTrace[quickSortStepIdx] || quickSortTrace[0]}
               />
             )}
           </section>

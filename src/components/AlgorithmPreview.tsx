@@ -1085,6 +1085,114 @@ export const AlgorithmPreview: React.FC<AlgorithmPreviewProps> = ({ id }) => {
     );
   }
 
+  if (id === "quick-sort") {
+    const vals = [2, 1, 3, 8, 7, 4];
+    const barHeights = [26, 18, 36, 68, 58, 44];
+    return (
+      <svg
+        viewBox="0 0 280 165"
+        className="w-full h-full pointer-events-none select-none"
+        aria-hidden="true"
+      >
+        <defs>
+          <marker
+            id="prev-qs-sw"
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="5"
+            markerHeight="5"
+            orient="auto-start-reverse"
+          >
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--red)" />
+          </marker>
+        </defs>
+        {/* Floating Pivot Badge above A[6] = 4 */}
+        <g transform="translate(222, 20)">
+          <rect x="-32" y="-10" width="64" height="20" rx="6" fill="var(--orange-soft)" stroke="var(--orange)" strokeWidth="1.8" />
+          <text textAnchor="middle" dominantBaseline="central" className="font-mono-tabular" fontSize="9" fontWeight="700" fill="var(--ink)">
+            pivot x=4
+          </text>
+        </g>
+        {/* Blue Lomuto boundary between A[3] (<=x) and A[4] (>x) */}
+        <line x1="137" y1="34" x2="137" y2="148" stroke="var(--blue)" strokeWidth="2.2" strokeDasharray="4 2" />
+        {/* Red swap arc between A[4] and A[6] */}
+        <path
+          d="M 154 42 Q 188 26 222 42"
+          fill="none"
+          stroke="var(--red)"
+          strokeWidth="2"
+          markerStart="url(#prev-qs-sw)"
+          markerEnd="url(#prev-qs-sw)"
+        />
+        {/* Bars + Array cells */}
+        {vals.map((v, k) => {
+          const x = 35 + k * 34;
+          const cx = x + 17;
+          const isLeq = k <= 2;
+          const isPivot = k === 5;
+          const h = barHeights[k];
+          const fill = isPivot
+            ? "var(--orange-soft)"
+            : isLeq
+              ? "var(--blue-soft)"
+              : "var(--violet-soft)";
+          const stroke = isPivot
+            ? "var(--orange)"
+            : isLeq
+              ? "var(--blue)"
+              : "var(--violet)";
+          return (
+            <g key={`prev-qs-${k}`}>
+              <rect
+                x={x + 4}
+                y={114 - h}
+                width="26"
+                height={h}
+                rx="4"
+                fill={fill}
+                stroke={stroke}
+                strokeWidth="1.8"
+              />
+              <rect
+                x={x}
+                y={122}
+                width="34"
+                height="22"
+                fill={fill}
+                stroke={stroke}
+                strokeWidth="1.7"
+              />
+              <text
+                x={cx}
+                y={133}
+                textAnchor="middle"
+                dominantBaseline="central"
+                className="font-mono-tabular"
+                fontSize="10.5"
+                fontWeight="700"
+                fill="var(--ink)"
+              >
+                {v}
+              </text>
+              <text
+                x={cx}
+                y={154}
+                textAnchor="middle"
+                className="font-mono-tabular"
+                fontSize="8"
+                fontWeight="700"
+                fill={isPivot ? "var(--orange)" : isLeq ? "var(--blue)" : "var(--violet)"}
+              >
+                {k + 1}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    );
+  }
+
   // merge-sort
   return (
     <svg

@@ -25,6 +25,7 @@ const CARD_ACCENTS: Record<
   "reverse-ll": { bg: "#FFD21E", tilt: "sm:rotate-[0.75deg]" },
   "merge-sort": { bg: "#7CA8FF", tilt: "sm:-rotate-[0.75deg]" },
   "insertion-sort": { bg: "#FBBF24", tilt: "sm:rotate-[0.65deg]" },
+  "quick-sort": { bg: "#34D399", tilt: "sm:-rotate-[0.65deg]" },
 };
 
 export const HomePage: React.FC<HomePageProps> = ({ items, onSelect }) => {

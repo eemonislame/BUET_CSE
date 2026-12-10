@@ -11,7 +11,8 @@ export type VisualizerId =
   | "bst"
   | "reverse-ll"
   | "merge-sort"
-  | "insertion-sort";
+  | "insertion-sort"
+  | "quick-sort";
 
 export interface CodeLine {
   num: number | "";

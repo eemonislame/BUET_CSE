@@ -22,7 +22,7 @@ export interface InsertionSortStep {
   dropIdx: number | null; // index j+1 when key drops into place
 }
 
-export const INSERTION_REF_BOX_HTML = `<strong>Invariant:</strong> At each iteration <code>i</code>, subarray <code>A[1..i&minus;1]</code> stays sorted while <code>key = A[i]</code> slides left into place. &nbsp;&middot;&nbsp; <strong>Best:</strong> <code>&Theta;(n)</code> &middot; <strong>Worst:</strong> <code>&Theta;(n&sup2;)</code>`;
+export const INSERTION_REF_BOX_HTML = `<strong>Time Complexity:</strong> Best: <code>&Theta;(n)</code> &middot; Average: <code>&Theta;(n&sup2;)</code> &middot; Worst: <code>&Theta;(n&sup2;)</code>`;
 
 export const INSERTION_PRESETS: Record<string, InsertionSortPreset> = {
   clrs6: {
