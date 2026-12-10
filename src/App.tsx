@@ -42,6 +42,42 @@ import {
   buildHeapifyTrace,
 } from "./algorithms/heapify";
 import {
+  BUILD_HEAP_PRESETS,
+  BUILD_HEAP_PRESET_LIST,
+  BUILD_HEAP_REF_BOX_HTML,
+  BuildHeapMode,
+  buildBuildHeapTrace,
+  getBuildHeapCodeLines,
+} from "./algorithms/buildHeap";
+import {
+  HEAP_OPS_PRESETS,
+  HEAP_OPS_PRESET_LIST,
+  HEAP_OPS_REF_BOX_HTML,
+  HeapOpsAction,
+  HeapOpsMode,
+  buildHeapOpsTrace,
+  getHeapOpsCodeLines,
+} from "./algorithms/heapOps";
+import {
+  EXTRACT_MAX_CODE_LINES,
+  EXTRACT_MAX_PRESETS,
+  EXTRACT_MAX_PRESET_LIST,
+  EXTRACT_MAX_REF_BOX_HTML,
+  INCREASE_KEY_CODE_LINES,
+  INCREASE_KEY_PRESETS,
+  INCREASE_KEY_PRESET_LIST,
+  INCREASE_KEY_REF_BOX_HTML,
+  buildExtractMaxTrace,
+  buildIncreaseKeyTrace,
+} from "./algorithms/priorityQueue";
+import {
+  HEAPSORT_CODE_LINES,
+  HEAPSORT_PRESETS,
+  HEAPSORT_PRESET_LIST,
+  HEAPSORT_REF_BOX_HTML,
+  buildHeapsortTrace,
+} from "./algorithms/heapsort";
+import {
   MS_CODE_LINES,
   MS_PRESETS,
   MS_PRESET_LIST,
@@ -51,11 +87,15 @@ import { LL_CODE_LINES, LL_STEPS } from "./algorithms/reverseLinkedList";
 import { AlgorithmMeta, VisualizerId } from "./algorithms/types";
 import { BfsStage } from "./components/BfsStage";
 import { BstStage } from "./components/BstStage";
+import { BuildHeapStage } from "./components/BuildHeapStage";
 import { DfsStage } from "./components/DfsStage";
+import { HeapOpsStage } from "./components/HeapOpsStage";
 import { HeapStage } from "./components/HeapStage";
+import { HeapsortStage } from "./components/HeapsortStage";
 import { HomePage } from "./components/HomePage";
 import { LinkedListStage } from "./components/LinkedListStage";
 import { MergeSortStage } from "./components/MergeSortStage";
+import { PriorityQueueStage } from "./components/PriorityQueueStage";
 import { PseudocodePanel } from "./components/PseudocodePanel";
 import { SidebarDrawer } from "./components/SidebarDrawer";
 
@@ -117,6 +157,81 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
     presets: MAX_HEAP_PRESET_LIST,
     hasSkipInit: false,
     refBoxHtml: HEAP_REF_BOX_HTML,
+  },
+  {
+    id: "build-heap",
+    title: "Build Max / Min Heap",
+    subtitle: "Heap · Bottom-Up O(n) · Toggle Mode",
+    description:
+      "Turns any unsorted array into a Max-Heap or Min-Heap bottom-up from ⌊n/2⌋ down to 1, skipping leaf nodes that are already valid.",
+    complexity: "O(n)",
+    tag: "Heap",
+    codeTitle: "CLRS BUILD-MAX-HEAP(A)",
+    codeSub: "3 Lines · Toggle Max/Min",
+    codeLines: getBuildHeapCodeLines("max"),
+    presets: BUILD_HEAP_PRESET_LIST,
+    hasSkipInit: false,
+    refBoxHtml: BUILD_HEAP_REF_BOX_HTML,
+  },
+  {
+    id: "heap-ops",
+    title: "Heap Add & Remove Node",
+    subtitle: "Heap · Insert & Extract · Max / Min",
+    description:
+      "Add a new node and bubble it up via PARENT(i), or remove the root by moving the last leaf to A[1] and sifting down.",
+    complexity: "O(log n)",
+    tag: "Heap",
+    codeTitle: "HEAP-INSERT(A, key)",
+    codeSub: "5–6 Lines · Interactive",
+    codeLines: getHeapOpsCodeLines("max", "insert"),
+    presets: HEAP_OPS_PRESET_LIST,
+    hasSkipInit: false,
+    refBoxHtml: HEAP_OPS_REF_BOX_HTML,
+  },
+  {
+    id: "extract-max",
+    title: "PQ: Heap-Extract-Max",
+    subtitle: "Priority Queue · CLRS 7 lines · Underflow Guard",
+    description:
+      "Removes and returns the maximum element A[1] from a Max-Heap, moves A[heap-size] to root, and calls MAX-HEAPIFY(A, 1).",
+    complexity: "O(log n)",
+    tag: "Priority Queue",
+    codeTitle: "CLRS HEAP-EXTRACT-MAX(A)",
+    codeSub: "7 Lines",
+    codeLines: EXTRACT_MAX_CODE_LINES,
+    presets: EXTRACT_MAX_PRESET_LIST,
+    hasSkipInit: false,
+    refBoxHtml: EXTRACT_MAX_REF_BOX_HTML,
+  },
+  {
+    id: "increase-key",
+    title: "PQ: Heap-Increase-Key",
+    subtitle: "Priority Queue · CLRS 6 lines · Bubble Up",
+    description:
+      "Raises the priority of node A[i] to key (checking key ≥ A[i]) and bubbles it upward via PARENT(i) swaps until the Max-Heap holds.",
+    complexity: "O(log n)",
+    tag: "Priority Queue",
+    codeTitle: "CLRS HEAP-INCREASE-KEY(A, i, key)",
+    codeSub: "6 Lines",
+    codeLines: INCREASE_KEY_CODE_LINES,
+    presets: INCREASE_KEY_PRESET_LIST,
+    hasSkipInit: false,
+    refBoxHtml: INCREASE_KEY_REF_BOX_HTML,
+  },
+  {
+    id: "heapsort",
+    title: "Heapsort (Tree & Array)",
+    subtitle: "Sorting · BuildHeap + Extract Max",
+    description:
+      "Builds a Max-Heap bottom-up, then repeatedly swaps the max root A[1] with the heap tail, shrinks heap_size, and runs Heapify(A, 1).",
+    complexity: "O(n log n)",
+    tag: "Sorting",
+    codeTitle: "Heapsort(A) Pseudocode",
+    codeSub: "5 Steps · In-Place",
+    codeLines: HEAPSORT_CODE_LINES,
+    presets: HEAPSORT_PRESET_LIST,
+    hasSkipInit: false,
+    refBoxHtml: HEAPSORT_REF_BOX_HTML,
   },
   {
     id: "bst",
@@ -261,6 +376,99 @@ export default function App() {
     [currentMaxHeapPreset]
   );
 
+  // Build Max / Min Heap State
+  const [buildHeapMode, setBuildHeapMode] = useState<BuildHeapMode>("max");
+  const [buildHeapPresetId, setBuildHeapPresetId] = useState<string>("clrs10");
+  const [buildHeapStepIdx, setBuildHeapStepIdx] = useState(0);
+  const currentBuildHeapPreset = useMemo(
+    () => BUILD_HEAP_PRESETS[buildHeapPresetId] || BUILD_HEAP_PRESETS.clrs10,
+    [buildHeapPresetId]
+  );
+  const buildHeapCodeLines = useMemo(
+    () => getBuildHeapCodeLines(buildHeapMode),
+    [buildHeapMode]
+  );
+  const buildHeapTrace = useMemo(
+    () => buildBuildHeapTrace(buildHeapMode, currentBuildHeapPreset.arr),
+    [buildHeapMode, currentBuildHeapPreset]
+  );
+
+  // Heap Add / Remove Node State
+  const [heapOpsMode, setHeapOpsMode] = useState<HeapOpsMode>("max");
+  const [heapOpsAction, setHeapOpsAction] = useState<HeapOpsAction>("insert");
+  const [heapOpsPresetId, setHeapOpsPresetId] = useState<string>("classic9");
+  const [heapOpsInsertKey, setHeapOpsInsertKey] = useState<number>(
+    HEAP_OPS_PRESETS.classic9.insertValMax
+  );
+  const [heapOpsStepIdx, setHeapOpsStepIdx] = useState(0);
+  const currentHeapOpsPreset = useMemo(
+    () => HEAP_OPS_PRESETS[heapOpsPresetId] || HEAP_OPS_PRESETS.classic9,
+    [heapOpsPresetId]
+  );
+  const heapOpsCodeLines = useMemo(
+    () => getHeapOpsCodeLines(heapOpsMode, heapOpsAction),
+    [heapOpsMode, heapOpsAction]
+  );
+  const heapOpsTrace = useMemo(() => {
+    const arr =
+      heapOpsMode === "max"
+        ? currentHeapOpsPreset.maxHeap
+        : currentHeapOpsPreset.minHeap;
+    return buildHeapOpsTrace(
+      heapOpsMode,
+      heapOpsAction,
+      arr,
+      heapOpsInsertKey
+    );
+  }, [heapOpsMode, heapOpsAction, currentHeapOpsPreset, heapOpsInsertKey]);
+
+  // Priority Queue: Heap-Extract-Max State
+  const [extractMaxPresetId, setExtractMaxPresetId] = useState<string>("slide10");
+  const [extractMaxStepIdx, setExtractMaxStepIdx] = useState(0);
+  const currentExtractMaxPreset = useMemo(
+    () => EXTRACT_MAX_PRESETS[extractMaxPresetId] || EXTRACT_MAX_PRESETS.slide10,
+    [extractMaxPresetId]
+  );
+  const extractMaxTrace = useMemo(
+    () => buildExtractMaxTrace(currentExtractMaxPreset.arr),
+    [currentExtractMaxPreset]
+  );
+
+  // Priority Queue: Heap-Increase-Key State
+  const [increaseKeyPresetId, setIncreaseKeyPresetId] = useState<string>("slide9");
+  const [increaseKeyI, setIncreaseKeyI] = useState<number>(
+    INCREASE_KEY_PRESETS.slide9.defaultI
+  );
+  const [increaseKeyVal, setIncreaseKeyVal] = useState<number>(
+    INCREASE_KEY_PRESETS.slide9.defaultKey
+  );
+  const [increaseKeyStepIdx, setIncreaseKeyStepIdx] = useState(0);
+  const currentIncreaseKeyPreset = useMemo(
+    () => INCREASE_KEY_PRESETS[increaseKeyPresetId] || INCREASE_KEY_PRESETS.slide9,
+    [increaseKeyPresetId]
+  );
+  const increaseKeyTrace = useMemo(
+    () =>
+      buildIncreaseKeyTrace(
+        currentIncreaseKeyPreset.arr,
+        increaseKeyI,
+        increaseKeyVal
+      ),
+    [currentIncreaseKeyPreset, increaseKeyI, increaseKeyVal]
+  );
+
+  // Heapsort State
+  const [heapsortPresetId, setHeapsortPresetId] = useState<string>("slide10");
+  const [heapsortStepIdx, setHeapsortStepIdx] = useState(0);
+  const currentHeapsortPreset = useMemo(
+    () => HEAPSORT_PRESETS[heapsortPresetId] || HEAPSORT_PRESETS.slide10,
+    [heapsortPresetId]
+  );
+  const heapsortTrace = useMemo(
+    () => buildHeapsortTrace(currentHeapsortPreset.arr),
+    [currentHeapsortPreset]
+  );
+
   // BST State
   const [bstCaseId, setBstCaseId] = useState<string>("leaf");
   const [bstStepIdx, setBstStepIdx] = useState(0);
@@ -355,6 +563,90 @@ export default function App() {
         minPlayDelay: 450,
       };
     }
+    if (activeId === "build-heap") {
+      const step = buildHeapTrace[buildHeapStepIdx] || buildHeapTrace[0];
+      return {
+        presetId: buildHeapPresetId,
+        hintHtml: `Bottom-up <strong>&lfloor;n/2&rfloor; &rarr; 1</strong> · Toggle <strong>Max / Min</strong>`,
+        contextBannerHtml: currentBuildHeapPreset.note,
+        displayStep: `Step ${buildHeapStepIdx} / ${buildHeapTrace.length - 1}`,
+        activeLines: step.line > 0 && step.line <= 3 ? [step.line] : [],
+        phase: step.phase,
+        explanation: step.exp,
+        canBack: buildHeapStepIdx > 0,
+        canNext: buildHeapStepIdx < buildHeapTrace.length - 1,
+        canSkipInit: false,
+        minPlayDelay: 550,
+      };
+    }
+    if (activeId === "heap-ops") {
+      const step = heapOpsTrace[heapOpsStepIdx] || heapOpsTrace[0];
+      const maxLine = heapOpsAction === "insert" ? 6 : 5;
+      return {
+        presetId: heapOpsPresetId,
+        hintHtml:
+          heapOpsAction === "insert"
+            ? `Insert key <strong>${heapOpsInsertKey}</strong> &middot; Bubble up via <strong>PARENT(i)</strong>`
+            : `Remove root &middot; Sift down in <strong>${heapOpsMode === "max" ? "Max-Heap" : "Min-Heap"}</strong>`,
+        contextBannerHtml: currentHeapOpsPreset.note,
+        displayStep: `Step ${heapOpsStepIdx} / ${heapOpsTrace.length - 1}`,
+        activeLines: step.line > 0 && step.line <= maxLine ? [step.line] : [],
+        phase: step.phase,
+        explanation: step.exp,
+        canBack: heapOpsStepIdx > 0,
+        canNext: heapOpsStepIdx < heapOpsTrace.length - 1,
+        canSkipInit: false,
+        minPlayDelay: 550,
+      };
+    }
+    if (activeId === "extract-max") {
+      const step = extractMaxTrace[extractMaxStepIdx] || extractMaxTrace[0];
+      return {
+        presetId: extractMaxPresetId,
+        hintHtml: `Pop root <strong>A[1]</strong> &middot; Move <strong>A[heap-size]</strong> &middot; <strong>MAX-HEAPIFY</strong>`,
+        contextBannerHtml: currentExtractMaxPreset.note,
+        displayStep: `Step ${extractMaxStepIdx} / ${extractMaxTrace.length - 1}`,
+        activeLines: step.line > 0 && step.line <= 7 ? [step.line] : [],
+        phase: step.phase,
+        explanation: step.exp,
+        canBack: extractMaxStepIdx > 0,
+        canNext: extractMaxStepIdx < extractMaxTrace.length - 1,
+        canSkipInit: false,
+        minPlayDelay: 550,
+      };
+    }
+    if (activeId === "increase-key") {
+      const step = increaseKeyTrace[increaseKeyStepIdx] || increaseKeyTrace[0];
+      return {
+        presetId: increaseKeyPresetId,
+        hintHtml: `Click node/cell to set <strong>i=${increaseKeyI}</strong> &middot; <strong>key=${increaseKeyVal}</strong>`,
+        contextBannerHtml: currentIncreaseKeyPreset.note,
+        displayStep: `Step ${increaseKeyStepIdx} / ${increaseKeyTrace.length - 1}`,
+        activeLines: step.line > 0 && step.line <= 6 ? [step.line] : [],
+        phase: step.phase,
+        explanation: step.exp,
+        canBack: increaseKeyStepIdx > 0,
+        canNext: increaseKeyStepIdx < increaseKeyTrace.length - 1,
+        canSkipInit: false,
+        minPlayDelay: 550,
+      };
+    }
+    if (activeId === "heapsort") {
+      const step = heapsortTrace[heapsortStepIdx] || heapsortTrace[0];
+      return {
+        presetId: heapsortPresetId,
+        hintHtml: `Active heap <strong>A[1..${step.heapSize}]</strong> · Sorted tail <strong>${step.arr.length - step.heapSize}</strong>`,
+        contextBannerHtml: currentHeapsortPreset.note,
+        displayStep: `Step ${heapsortStepIdx} / ${heapsortTrace.length - 1}`,
+        activeLines: step.line > 0 && step.line <= 5 ? [step.line] : [],
+        phase: step.phase,
+        explanation: step.exp,
+        canBack: heapsortStepIdx > 0,
+        canNext: heapsortStepIdx < heapsortTrace.length - 1,
+        canSkipInit: false,
+        minPlayDelay: 500,
+      };
+    }
     if (activeId === "bst") {
       const [line, , , text] = currentBstCase.steps[bstStepIdx];
       return {
@@ -424,6 +716,31 @@ export default function App() {
     maxHeapStepIdx,
     maxHeapPresetId,
     currentMaxHeapPreset,
+    buildHeapTrace,
+    buildHeapStepIdx,
+    buildHeapPresetId,
+    currentBuildHeapPreset,
+    heapOpsTrace,
+    heapOpsStepIdx,
+    heapOpsPresetId,
+    heapOpsAction,
+    heapOpsMode,
+    heapOpsInsertKey,
+    currentHeapOpsPreset,
+    extractMaxTrace,
+    extractMaxStepIdx,
+    extractMaxPresetId,
+    currentExtractMaxPreset,
+    increaseKeyTrace,
+    increaseKeyStepIdx,
+    increaseKeyPresetId,
+    increaseKeyI,
+    increaseKeyVal,
+    currentIncreaseKeyPreset,
+    heapsortTrace,
+    heapsortStepIdx,
+    heapsortPresetId,
+    currentHeapsortPreset,
     currentBstCase,
     bstStepIdx,
     bstCaseId,
@@ -462,6 +779,41 @@ export default function App() {
       }
       return false;
     }
+    if (activeId === "build-heap") {
+      if (buildHeapStepIdx < buildHeapTrace.length - 1) {
+        setBuildHeapStepIdx((s) => s + 1);
+        return true;
+      }
+      return false;
+    }
+    if (activeId === "heap-ops") {
+      if (heapOpsStepIdx < heapOpsTrace.length - 1) {
+        setHeapOpsStepIdx((s) => s + 1);
+        return true;
+      }
+      return false;
+    }
+    if (activeId === "extract-max") {
+      if (extractMaxStepIdx < extractMaxTrace.length - 1) {
+        setExtractMaxStepIdx((s) => s + 1);
+        return true;
+      }
+      return false;
+    }
+    if (activeId === "increase-key") {
+      if (increaseKeyStepIdx < increaseKeyTrace.length - 1) {
+        setIncreaseKeyStepIdx((s) => s + 1);
+        return true;
+      }
+      return false;
+    }
+    if (activeId === "heapsort") {
+      if (heapsortStepIdx < heapsortTrace.length - 1) {
+        setHeapsortStepIdx((s) => s + 1);
+        return true;
+      }
+      return false;
+    }
     if (activeId === "bst") {
       if (bstStepIdx < currentBstCase.steps.length - 1) {
         setBstStepIdx((s) => s + 1);
@@ -491,6 +843,16 @@ export default function App() {
     minHeapTrace.length,
     maxHeapStepIdx,
     maxHeapTrace.length,
+    buildHeapStepIdx,
+    buildHeapTrace.length,
+    heapOpsStepIdx,
+    heapOpsTrace.length,
+    extractMaxStepIdx,
+    extractMaxTrace.length,
+    increaseKeyStepIdx,
+    increaseKeyTrace.length,
+    heapsortStepIdx,
+    heapsortTrace.length,
     bstStepIdx,
     currentBstCase.steps.length,
     llStepIdx,
@@ -507,6 +869,16 @@ export default function App() {
       setMinHeapStepIdx((s) => Math.max(0, s - 1));
     } else if (activeId === "max-heapify") {
       setMaxHeapStepIdx((s) => Math.max(0, s - 1));
+    } else if (activeId === "build-heap") {
+      setBuildHeapStepIdx((s) => Math.max(0, s - 1));
+    } else if (activeId === "heap-ops") {
+      setHeapOpsStepIdx((s) => Math.max(0, s - 1));
+    } else if (activeId === "extract-max") {
+      setExtractMaxStepIdx((s) => Math.max(0, s - 1));
+    } else if (activeId === "increase-key") {
+      setIncreaseKeyStepIdx((s) => Math.max(0, s - 1));
+    } else if (activeId === "heapsort") {
+      setHeapsortStepIdx((s) => Math.max(0, s - 1));
     } else if (activeId === "bst") {
       setBstStepIdx((s) => Math.max(0, s - 1));
     } else if (activeId === "reverse-ll") {
@@ -521,6 +893,11 @@ export default function App() {
     else if (activeId === "dfs") setDfsStepIdx(0);
     else if (activeId === "min-heapify") setMinHeapStepIdx(0);
     else if (activeId === "max-heapify") setMaxHeapStepIdx(0);
+    else if (activeId === "build-heap") setBuildHeapStepIdx(0);
+    else if (activeId === "heap-ops") setHeapOpsStepIdx(0);
+    else if (activeId === "extract-max") setExtractMaxStepIdx(0);
+    else if (activeId === "increase-key") setIncreaseKeyStepIdx(0);
+    else if (activeId === "heapsort") setHeapsortStepIdx(0);
     else if (activeId === "bst") setBstStepIdx(0);
     else if (activeId === "reverse-ll") setLlStepIdx(0);
     else setMsStepIdx(0);
@@ -558,6 +935,28 @@ export default function App() {
       } else if (activeId === "max-heapify") {
         setMaxHeapPresetId(presetId);
         setMaxHeapStepIdx(0);
+      } else if (activeId === "build-heap") {
+        setBuildHeapPresetId(presetId);
+        setBuildHeapStepIdx(0);
+      } else if (activeId === "heap-ops") {
+        const p = HEAP_OPS_PRESETS[presetId];
+        setHeapOpsPresetId(presetId);
+        setHeapOpsInsertKey(
+          heapOpsMode === "max" ? p.insertValMax : p.insertValMin
+        );
+        setHeapOpsStepIdx(0);
+      } else if (activeId === "extract-max") {
+        setExtractMaxPresetId(presetId);
+        setExtractMaxStepIdx(0);
+      } else if (activeId === "increase-key") {
+        const p = INCREASE_KEY_PRESETS[presetId];
+        setIncreaseKeyPresetId(presetId);
+        setIncreaseKeyI(p.defaultI);
+        setIncreaseKeyVal(p.defaultKey);
+        setIncreaseKeyStepIdx(0);
+      } else if (activeId === "heapsort") {
+        setHeapsortPresetId(presetId);
+        setHeapsortStepIdx(0);
       } else if (activeId === "bst") {
         setBstCaseId(presetId);
         setBstStepIdx(0);
@@ -566,7 +965,7 @@ export default function App() {
         setMsStepIdx(0);
       }
     },
-    [activeId, stopPlayback]
+    [activeId, heapOpsMode, stopPlayback]
   );
 
   // Playback interval
@@ -841,6 +1240,74 @@ export default function App() {
                 step={maxHeapTrace[maxHeapStepIdx] || maxHeapTrace[0]}
               />
             )}
+            {activeId === "build-heap" && (
+              <BuildHeapStage
+                mode={buildHeapMode}
+                step={buildHeapTrace[buildHeapStepIdx] || buildHeapTrace[0]}
+                onChangeMode={(nextMode) => {
+                  stopPlayback();
+                  setBuildHeapMode(nextMode);
+                  setBuildHeapStepIdx(0);
+                }}
+              />
+            )}
+            {activeId === "heap-ops" && (
+              <HeapOpsStage
+                mode={heapOpsMode}
+                action={heapOpsAction}
+                insertKey={heapOpsInsertKey}
+                step={heapOpsTrace[heapOpsStepIdx] || heapOpsTrace[0]}
+                onChangeMode={(nextMode) => {
+                  stopPlayback();
+                  setHeapOpsMode(nextMode);
+                  setHeapOpsInsertKey(
+                    nextMode === "max"
+                      ? currentHeapOpsPreset.insertValMax
+                      : currentHeapOpsPreset.insertValMin
+                  );
+                  setHeapOpsStepIdx(0);
+                }}
+                onChangeAction={(nextAction) => {
+                  stopPlayback();
+                  setHeapOpsAction(nextAction);
+                  setHeapOpsStepIdx(0);
+                }}
+                onChangeInsertKey={(val) => {
+                  stopPlayback();
+                  setHeapOpsInsertKey(val);
+                  setHeapOpsStepIdx(0);
+                }}
+              />
+            )}
+            {activeId === "extract-max" && (
+              <PriorityQueueStage
+                kind="extract-max"
+                step={extractMaxTrace[extractMaxStepIdx] || extractMaxTrace[0]}
+              />
+            )}
+            {activeId === "increase-key" && (
+              <PriorityQueueStage
+                kind="increase-key"
+                step={increaseKeyTrace[increaseKeyStepIdx] || increaseKeyTrace[0]}
+                selectedI={increaseKeyI}
+                selectedKey={increaseKeyVal}
+                onChangeI={(nextI) => {
+                  stopPlayback();
+                  setIncreaseKeyI(nextI);
+                  setIncreaseKeyStepIdx(0);
+                }}
+                onChangeKey={(nextKey) => {
+                  stopPlayback();
+                  setIncreaseKeyVal(nextKey);
+                  setIncreaseKeyStepIdx(0);
+                }}
+              />
+            )}
+            {activeId === "heapsort" && (
+              <HeapsortStage
+                step={heapsortTrace[heapsortStepIdx] || heapsortTrace[0]}
+              />
+            )}
             {activeId === "bst" && (
               <BstStage bstCase={currentBstCase} stepIdx={bstStepIdx} />
             )}
@@ -969,9 +1436,33 @@ export default function App() {
         {/* RIGHT / BOTTOM COLUMN: PSEUDOCODE + STEP EXPLANATION */}
         <div className="flex flex-col gap-2 lg:gap-2.5 min-h-0 min-w-0 flex-1 landscape:flex-none">
           <PseudocodePanel
-            title={activeMeta.codeTitle}
-            subtitle={activeMeta.codeSub}
-            codeLines={activeMeta.codeLines}
+            title={
+              activeId === "build-heap"
+                ? buildHeapMode === "max"
+                  ? "CLRS BUILD-MAX-HEAP(A)"
+                  : "CLRS BUILD-MIN-HEAP(A)"
+                : activeId === "heap-ops"
+                  ? heapOpsAction === "insert"
+                    ? `HEAP-INSERT(A, ${heapOpsInsertKey})`
+                    : heapOpsMode === "max"
+                      ? "HEAP-EXTRACT-MAX(A)"
+                      : "HEAP-EXTRACT-MIN(A)"
+                  : activeMeta.codeTitle
+            }
+            subtitle={
+              activeId === "heap-ops"
+                ? heapOpsAction === "insert"
+                  ? "6 Lines · Bubble Up"
+                  : "5 Lines · Sift Down"
+                : activeMeta.codeSub
+            }
+            codeLines={
+              activeId === "build-heap"
+                ? buildHeapCodeLines
+                : activeId === "heap-ops"
+                  ? heapOpsCodeLines
+                  : activeMeta.codeLines
+            }
             activeLines={viewState.activeLines}
             contextBannerHtml={viewState.contextBannerHtml}
             refBoxHtml={activeMeta.refBoxHtml}

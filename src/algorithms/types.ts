@@ -3,6 +3,11 @@ export type VisualizerId =
   | "dfs"
   | "min-heapify"
   | "max-heapify"
+  | "build-heap"
+  | "heap-ops"
+  | "extract-max"
+  | "increase-key"
+  | "heapsort"
   | "bst"
   | "reverse-ll"
   | "merge-sort";
