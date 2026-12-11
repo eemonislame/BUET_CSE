@@ -1193,6 +1193,117 @@ export const AlgorithmPreview: React.FC<AlgorithmPreviewProps> = ({ id }) => {
     );
   }
 
+  if (id === "matrix-chain") {
+    const cells = [
+      ["0", "120", "88", "158"],
+      ["·", "0", "48", "104"],
+      ["·", "·", "0", "84"],
+      ["·", "·", "·", "0"],
+    ];
+    return (
+      <svg
+        viewBox="0 0 280 165"
+        className="w-full h-full pointer-events-none select-none"
+        aria-hidden="true"
+      >
+        {/* Top Matrix Split: (A1 A2) | A3 A4 */}
+        <g transform="translate(28, 12)">
+          <rect x="0" y="0" width="46" height="32" rx="6" fill="var(--blue-soft)" stroke="var(--blue)" strokeWidth="1.8" />
+          <text x="23" y="13" textAnchor="middle" className="font-mono-tabular" fontSize="10" fontWeight="700" fill="var(--ink)">
+            A₁
+          </text>
+          <text x="23" y="25" textAnchor="middle" className="font-mono-tabular" fontSize="8.5" fontWeight="700" fill="var(--blue)">
+            5×4
+          </text>
+
+          <rect x="54" y="0" width="46" height="32" rx="6" fill="var(--blue-soft)" stroke="var(--blue)" strokeWidth="1.8" />
+          <text x="77" y="13" textAnchor="middle" className="font-mono-tabular" fontSize="10" fontWeight="700" fill="var(--ink)">
+            A₂
+          </text>
+          <text x="77" y="25" textAnchor="middle" className="font-mono-tabular" fontSize="8.5" fontWeight="700" fill="var(--blue)">
+            4×6
+          </text>
+
+          {/* Split bar k */}
+          <rect x="107" y="4" width="12" height="24" rx="4" fill="var(--orange)" stroke="var(--edge)" strokeWidth="1.4" />
+          <text x="113" y="16" textAnchor="middle" dominantBaseline="central" className="font-mono-tabular" fontSize="9.5" fontWeight="800" fill="#181818">
+            k
+          </text>
+
+          <rect x="126" y="0" width="46" height="32" rx="6" fill="var(--violet-soft)" stroke="var(--violet)" strokeWidth="1.8" />
+          <text x="149" y="13" textAnchor="middle" className="font-mono-tabular" fontSize="10" fontWeight="700" fill="var(--ink)">
+            A₃
+          </text>
+          <text x="149" y="25" textAnchor="middle" className="font-mono-tabular" fontSize="8.5" fontWeight="700" fill="var(--violet)">
+            6×2
+          </text>
+
+          <rect x="180" y="0" width="46" height="32" rx="6" fill="var(--violet-soft)" stroke="var(--violet)" strokeWidth="1.8" />
+          <text x="203" y="13" textAnchor="middle" className="font-mono-tabular" fontSize="10" fontWeight="700" fill="var(--ink)">
+            A₄
+          </text>
+          <text x="203" y="25" textAnchor="middle" className="font-mono-tabular" fontSize="8.5" fontWeight="700" fill="var(--violet)">
+            2×7
+          </text>
+        </g>
+
+        {/* Bottom 4x4 DP Table m[i,j] */}
+        <g transform="translate(64, 56)">
+          {cells.map((row, r) =>
+            row.map((val, c) => {
+              const isLower = r > c;
+              const isTarget = r === 0 && c === 3;
+              const isLeft = r === 0 && c === 1;
+              const isRight = r === 2 && c === 3;
+              const fill = isLower
+                ? "transparent"
+                : isTarget
+                  ? "var(--mint)"
+                  : isLeft
+                    ? "var(--blue-soft)"
+                    : isRight
+                      ? "var(--violet-soft)"
+                      : "var(--surface)";
+              const stroke = isLower
+                ? "transparent"
+                : isTarget
+                  ? "var(--green)"
+                  : isLeft
+                    ? "var(--blue)"
+                    : isRight
+                      ? "var(--violet)"
+                      : "var(--edge)";
+              return (
+                <g key={`${r}-${c}`} transform={`translate(${c * 38}, ${r * 24})`}>
+                  <rect
+                    width="34"
+                    height="20"
+                    rx="4"
+                    fill={fill}
+                    stroke={stroke}
+                    strokeWidth={isTarget || isLeft || isRight ? "1.8" : "1.2"}
+                  />
+                  <text
+                    x="17"
+                    y="10"
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    className="font-mono-tabular"
+                    fontSize="9.5"
+                    fontWeight="700"
+                    fill={isLower ? "var(--muted)" : "var(--ink)"}
+                  >
+                    {val}
+                  </text>
+                </g>
+              );
+            })
+          )}
+        </g>
+      </svg>
+    );
+  }
+
   // merge-sort
   return (
     <svg

@@ -18,10 +18,8 @@ import {
   BST_CASES,
   BST_CODE_LINES,
   BST_PRESET_LIST,
-  BST_REF_BOX_HTML,
 } from "./algorithms/bst";
 import {
-  HEAP_REF_BOX_HTML,
   MAX_HEAPIFY_CODE_LINES,
   MAX_HEAP_PRESETS,
   MAX_HEAP_PRESET_LIST,
@@ -33,7 +31,6 @@ import {
 import {
   BUILD_HEAP_PRESETS,
   BUILD_HEAP_PRESET_LIST,
-  BUILD_HEAP_REF_BOX_HTML,
   BuildHeapMode,
   buildBuildHeapTrace,
   getBuildHeapCodeLines,
@@ -41,7 +38,6 @@ import {
 import {
   HEAP_OPS_PRESETS,
   HEAP_OPS_PRESET_LIST,
-  HEAP_OPS_REF_BOX_HTML,
   HeapOpsAction,
   HeapOpsMode,
   buildHeapOpsTrace,
@@ -51,11 +47,9 @@ import {
   EXTRACT_MAX_CODE_LINES,
   EXTRACT_MAX_PRESETS,
   EXTRACT_MAX_PRESET_LIST,
-  EXTRACT_MAX_REF_BOX_HTML,
   INCREASE_KEY_CODE_LINES,
   INCREASE_KEY_PRESETS,
   INCREASE_KEY_PRESET_LIST,
-  INCREASE_KEY_REF_BOX_HTML,
   buildExtractMaxTrace,
   buildIncreaseKeyTrace,
 } from "./algorithms/priorityQueue";
@@ -63,23 +57,26 @@ import {
   HEAPSORT_CODE_LINES,
   HEAPSORT_PRESETS,
   HEAPSORT_PRESET_LIST,
-  HEAPSORT_REF_BOX_HTML,
   buildHeapsortTrace,
 } from "./algorithms/heapsort";
 import {
   INSERTION_CODE_LINES,
   INSERTION_PRESETS,
   INSERTION_PRESET_LIST,
-  INSERTION_REF_BOX_HTML,
   buildInsertionSortTrace,
 } from "./algorithms/insertionSort";
 import {
   QUICK_SORT_CODE_LINES,
   QUICK_SORT_PRESETS,
   QUICK_SORT_PRESET_LIST,
-  QUICK_SORT_REF_BOX_HTML,
   buildQuickSortTrace,
 } from "./algorithms/quickSort";
+import {
+  MATRIX_CHAIN_CODE_LINES,
+  MATRIX_CHAIN_PRESETS,
+  MATRIX_CHAIN_PRESET_LIST,
+  buildMatrixChainTrace,
+} from "./algorithms/matrixChain";
 import {
   MS_CODE_LINES,
   MS_PRESETS,
@@ -91,13 +88,15 @@ import { AlgorithmMeta, TopicId, TopicMeta, VisualizerId } from "./algorithms/ty
 import { BfsStage } from "./components/BfsStage";
 import { BstStage } from "./components/BstStage";
 import { BuildHeapStage } from "./components/BuildHeapStage";
+import { CardZoomTransition } from "./components/CardZoomTransition";
 import { DfsStage } from "./components/DfsStage";
 import { HeapOpsStage } from "./components/HeapOpsStage";
 import { HeapStage } from "./components/HeapStage";
 import { HeapsortStage } from "./components/HeapsortStage";
-import { HomePage } from "./components/HomePage";
+import { CARD_ACCENTS, HomePage } from "./components/HomePage";
 import { InsertionSortStage } from "./components/InsertionSortStage";
 import { LinkedListStage } from "./components/LinkedListStage";
+import { MatrixChainStage } from "./components/MatrixChainStage";
 import { MergeSortStage } from "./components/MergeSortStage";
 import { PriorityQueueStage } from "./components/PriorityQueueStage";
 import { PseudocodePanel } from "./components/PseudocodePanel";
@@ -122,6 +121,15 @@ const TOPIC_LIST: TopicMeta[] = [
     previewId: "merge-sort",
     accentBg: "#7CA8FF",
     tilt: "sm:rotate-[0.65deg]",
+  },
+  {
+    id: "dynamic-programming",
+    title: "Dynamic Programming",
+    description:
+      "Solve overlapping subproblems once, fill DP cost and split tables bottom-up, and reconstruct optimal choices.",
+    previewId: "matrix-chain",
+    accentBg: "#FB7185",
+    tilt: "sm:-rotate-[0.65deg]",
   },
   {
     id: "heap",
@@ -224,7 +232,6 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
     codeLines: MIN_HEAPIFY_CODE_LINES,
     presets: MIN_HEAP_PRESET_LIST,
     hasSkipInit: false,
-    refBoxHtml: HEAP_REF_BOX_HTML,
   },
   {
     id: "max-heapify",
@@ -240,7 +247,6 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
     codeLines: MAX_HEAPIFY_CODE_LINES,
     presets: MAX_HEAP_PRESET_LIST,
     hasSkipInit: false,
-    refBoxHtml: HEAP_REF_BOX_HTML,
   },
   {
     id: "build-heap",
@@ -256,7 +262,6 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
     codeLines: getBuildHeapCodeLines("max"),
     presets: BUILD_HEAP_PRESET_LIST,
     hasSkipInit: false,
-    refBoxHtml: BUILD_HEAP_REF_BOX_HTML,
   },
   {
     id: "heap-ops",
@@ -272,7 +277,6 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
     codeLines: getHeapOpsCodeLines("max", "insert"),
     presets: HEAP_OPS_PRESET_LIST,
     hasSkipInit: false,
-    refBoxHtml: HEAP_OPS_REF_BOX_HTML,
   },
   {
     id: "extract-max",
@@ -288,7 +292,6 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
     codeLines: EXTRACT_MAX_CODE_LINES,
     presets: EXTRACT_MAX_PRESET_LIST,
     hasSkipInit: false,
-    refBoxHtml: EXTRACT_MAX_REF_BOX_HTML,
   },
   {
     id: "increase-key",
@@ -304,7 +307,6 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
     codeLines: INCREASE_KEY_CODE_LINES,
     presets: INCREASE_KEY_PRESET_LIST,
     hasSkipInit: false,
-    refBoxHtml: INCREASE_KEY_REF_BOX_HTML,
   },
   {
     id: "heapsort",
@@ -320,7 +322,6 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
     codeLines: HEAPSORT_CODE_LINES,
     presets: HEAPSORT_PRESET_LIST,
     hasSkipInit: false,
-    refBoxHtml: HEAPSORT_REF_BOX_HTML,
   },
   {
     id: "bst",
@@ -336,7 +337,6 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
     codeLines: BST_CODE_LINES,
     presets: BST_PRESET_LIST,
     hasSkipInit: false,
-    refBoxHtml: BST_REF_BOX_HTML,
   },
   {
     id: "reverse-ll",
@@ -382,7 +382,6 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
     codeLines: INSERTION_CODE_LINES,
     presets: INSERTION_PRESET_LIST,
     hasSkipInit: false,
-    refBoxHtml: INSERTION_REF_BOX_HTML,
   },
   {
     id: "quick-sort",
@@ -398,7 +397,21 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
     codeLines: QUICK_SORT_CODE_LINES,
     presets: QUICK_SORT_PRESET_LIST,
     hasSkipInit: false,
-    refBoxHtml: QUICK_SORT_REF_BOX_HTML,
+  },
+  {
+    id: "matrix-chain",
+    title: "Matrix Chain Multiplication",
+    subtitle: "DP · CLRS 13 lines · Cost & Split Tables",
+    description:
+      "Finds the cheapest parenthesization for multiplying a chain of matrices by filling DP cost table m[i,j] and split table s[i,j] diagonally.",
+    complexity: "Θ(n³)",
+    tag: "DP",
+    topics: ["dynamic-programming"],
+    codeTitle: "MATRIX-CHAIN-ORDER(p, n)",
+    codeSub: "13 Lines · Bottom-Up DP",
+    codeLines: MATRIX_CHAIN_CODE_LINES,
+    presets: MATRIX_CHAIN_PRESET_LIST,
+    hasSkipInit: false,
   },
 ];
 
@@ -407,6 +420,12 @@ export default function App() {
   const [activeView, setActiveView] = useState<"home" | "visualizer">("home");
   const [expandedTopicId, setExpandedTopicId] = useState<TopicId | null>(null);
   const [activeId, setActiveId] = useState<VisualizerId>("bfs");
+  const [cardTransition, setCardTransition] = useState<{
+    id: VisualizerId;
+    rect: DOMRect;
+    phase: "expanding" | "revealing";
+  } | null>(null);
+  const transitionTimersRef = useRef<number[]>([]);
   const [isPlaying, setIsPlaying] = useState(false);
   const [playDelayMs, setPlayDelayMs] = useState(700);
   const [theme, setTheme] = useState<"light" | "dark">(() => {
@@ -637,6 +656,18 @@ export default function App() {
     [currentQuickSortPreset]
   );
 
+  // Matrix Chain Multiplication State
+  const [matrixChainPresetId, setMatrixChainPresetId] = useState<string>("compact4");
+  const [matrixChainStepIdx, setMatrixChainStepIdx] = useState(0);
+  const currentMatrixChainPreset = useMemo(
+    () => MATRIX_CHAIN_PRESETS[matrixChainPresetId] || MATRIX_CHAIN_PRESETS.compact4,
+    [matrixChainPresetId]
+  );
+  const matrixChainTrace = useMemo(
+    () => buildMatrixChainTrace(currentMatrixChainPreset.p),
+    [currentMatrixChainPreset]
+  );
+
   const activeMeta = useMemo(
     () => ALGORITHM_LIST.find((a) => a.id === activeId) || ALGORITHM_LIST[0],
     [activeId]
@@ -652,8 +683,7 @@ export default function App() {
       const step = bfsTrace.steps[bfsStepIdx] || bfsTrace.steps[0];
       return {
         presetId: bfsPresetId,
-        hintHtml: `Click node to set source <strong>${bfsSourceId}</strong> · Drag to move`,
-        contextBannerHtml: null,
+        sidebarNoteHtml: null,
         displayStep: `Step ${bfsStepIdx} / ${bfsTrace.steps.length - 1}`,
         activeLines: step.line > 0 && step.line <= 18 ? [step.line] : [],
         phase: step.phase,
@@ -668,8 +698,7 @@ export default function App() {
       const step = dfsTrace.steps[dfsStepIdx] || dfsTrace.steps[0];
       return {
         presetId: dfsPresetId,
-        hintHtml: `Click node to start at <strong>${dfsStartId}</strong> · Drag to move`,
-        contextBannerHtml: null,
+        sidebarNoteHtml: null,
         displayStep: `Step ${dfsStepIdx} / ${dfsTrace.steps.length - 1}`,
         activeLines: step.line > 0 && step.line <= 17 ? [step.line] : [],
         phase: step.phase,
@@ -684,8 +713,7 @@ export default function App() {
       const step = minHeapTrace[minHeapStepIdx] || minHeapTrace[0];
       return {
         presetId: minHeapPresetId,
-        hintHtml: `1-based indices: <strong>l = 2i</strong>, <strong>r = 2i + 1</strong>`,
-        contextBannerHtml: currentMinHeapPreset.note,
+        sidebarNoteHtml: currentMinHeapPreset.note,
         displayStep: `Step ${minHeapStepIdx} / ${minHeapTrace.length - 1}`,
         activeLines: step.line > 0 && step.line <= 10 ? [step.line] : [],
         phase: step.phase,
@@ -700,8 +728,7 @@ export default function App() {
       const step = maxHeapTrace[maxHeapStepIdx] || maxHeapTrace[0];
       return {
         presetId: maxHeapPresetId,
-        hintHtml: `1-based indices: <strong>l = 2i</strong>, <strong>r = 2i + 1</strong>`,
-        contextBannerHtml: currentMaxHeapPreset.note,
+        sidebarNoteHtml: currentMaxHeapPreset.note,
         displayStep: `Step ${maxHeapStepIdx} / ${maxHeapTrace.length - 1}`,
         activeLines: step.line > 0 && step.line <= 10 ? [step.line] : [],
         phase: step.phase,
@@ -716,8 +743,7 @@ export default function App() {
       const step = buildHeapTrace[buildHeapStepIdx] || buildHeapTrace[0];
       return {
         presetId: buildHeapPresetId,
-        hintHtml: `Bottom-up <strong>&lfloor;n/2&rfloor; &rarr; 1</strong> · Toggle <strong>Max / Min</strong>`,
-        contextBannerHtml: currentBuildHeapPreset.note,
+        sidebarNoteHtml: currentBuildHeapPreset.note,
         displayStep: `Step ${buildHeapStepIdx} / ${buildHeapTrace.length - 1}`,
         activeLines: step.line > 0 && step.line <= 3 ? [step.line] : [],
         phase: step.phase,
@@ -733,11 +759,7 @@ export default function App() {
       const maxLine = heapOpsAction === "insert" ? 6 : 5;
       return {
         presetId: heapOpsPresetId,
-        hintHtml:
-          heapOpsAction === "insert"
-            ? `Insert key <strong>${heapOpsInsertKey}</strong> &middot; Bubble up via <strong>PARENT(i)</strong>`
-            : `Remove root &middot; Sift down in <strong>${heapOpsMode === "max" ? "Max-Heap" : "Min-Heap"}</strong>`,
-        contextBannerHtml: currentHeapOpsPreset.note,
+        sidebarNoteHtml: currentHeapOpsPreset.note,
         displayStep: `Step ${heapOpsStepIdx} / ${heapOpsTrace.length - 1}`,
         activeLines: step.line > 0 && step.line <= maxLine ? [step.line] : [],
         phase: step.phase,
@@ -752,8 +774,7 @@ export default function App() {
       const step = extractMaxTrace[extractMaxStepIdx] || extractMaxTrace[0];
       return {
         presetId: extractMaxPresetId,
-        hintHtml: `Pop root <strong>A[1]</strong> &middot; Move <strong>A[heap-size]</strong> &middot; <strong>MAX-HEAPIFY</strong>`,
-        contextBannerHtml: currentExtractMaxPreset.note,
+        sidebarNoteHtml: currentExtractMaxPreset.note,
         displayStep: `Step ${extractMaxStepIdx} / ${extractMaxTrace.length - 1}`,
         activeLines: step.line > 0 && step.line <= 7 ? [step.line] : [],
         phase: step.phase,
@@ -768,8 +789,7 @@ export default function App() {
       const step = increaseKeyTrace[increaseKeyStepIdx] || increaseKeyTrace[0];
       return {
         presetId: increaseKeyPresetId,
-        hintHtml: `Click node/cell to set <strong>i=${increaseKeyI}</strong> &middot; <strong>key=${increaseKeyVal}</strong>`,
-        contextBannerHtml: currentIncreaseKeyPreset.note,
+        sidebarNoteHtml: currentIncreaseKeyPreset.note,
         displayStep: `Step ${increaseKeyStepIdx} / ${increaseKeyTrace.length - 1}`,
         activeLines: step.line > 0 && step.line <= 6 ? [step.line] : [],
         phase: step.phase,
@@ -784,8 +804,7 @@ export default function App() {
       const step = heapsortTrace[heapsortStepIdx] || heapsortTrace[0];
       return {
         presetId: heapsortPresetId,
-        hintHtml: `Active heap <strong>A[1..${step.heapSize}]</strong> · Sorted tail <strong>${step.arr.length - step.heapSize}</strong>`,
-        contextBannerHtml: currentHeapsortPreset.note,
+        sidebarNoteHtml: currentHeapsortPreset.note,
         displayStep: `Step ${heapsortStepIdx} / ${heapsortTrace.length - 1}`,
         activeLines: step.line > 0 && step.line <= 5 ? [step.line] : [],
         phase: step.phase,
@@ -800,8 +819,7 @@ export default function App() {
       const [line, , , text] = currentBstCase.steps[bstStepIdx];
       return {
         presetId: bstCaseId,
-        hintHtml: "",
-        contextBannerHtml: currentBstCase.idea,
+        sidebarNoteHtml: currentBstCase.idea,
         displayStep: `Step ${bstStepIdx + 1} / ${currentBstCase.steps.length}`,
         activeLines: line >= 0 ? [line] : [],
         phase: currentBstCase.label,
@@ -816,8 +834,7 @@ export default function App() {
       const st = LL_STEPS[llStepIdx];
       return {
         presetId: null,
-        hintHtml: "List: <strong>15 &rarr; 5 &rarr; 10 &rarr; 32 &rarr; 12</strong>",
-        contextBannerHtml: null,
+        sidebarNoteHtml: null,
         displayStep: `Step ${llStepIdx + 1} / ${LL_STEPS.length}`,
         activeLines: st.hl,
         phase:
@@ -835,8 +852,7 @@ export default function App() {
       const step = insertionTrace[insertionStepIdx] || insertionTrace[0];
       return {
         presetId: insertionPresetId,
-        hintHtml: `Sorted prefix <strong>A[1..${step.sortedEnd}]</strong> · In-place shifting`,
-        contextBannerHtml: null,
+        sidebarNoteHtml: currentInsertionPreset.note,
         displayStep: `Step ${insertionStepIdx} / ${insertionTrace.length - 1}`,
         activeLines: step.line > 0 && step.line <= 8 ? [step.line] : [],
         phase: step.phase,
@@ -851,8 +867,7 @@ export default function App() {
       const step = quickSortTrace[quickSortStepIdx] || quickSortTrace[0];
       return {
         presetId: quickSortPresetId,
-        hintHtml: `Locked sorted elements: <strong>${step.sortedIndices.length} / ${step.arr.length}</strong>`,
-        contextBannerHtml: null,
+        sidebarNoteHtml: currentQuickSortPreset.note,
         displayStep: `Step ${quickSortStepIdx} / ${quickSortTrace.length - 1}`,
         activeLines: step.lines,
         phase: step.phase,
@@ -863,13 +878,26 @@ export default function App() {
         minPlayDelay: 480,
       };
     }
+    if (activeId === "matrix-chain") {
+      const step = matrixChainTrace[matrixChainStepIdx] || matrixChainTrace[0];
+      return {
+        presetId: matrixChainPresetId,
+        sidebarNoteHtml: currentMatrixChainPreset.note,
+        displayStep: `Step ${matrixChainStepIdx} / ${matrixChainTrace.length - 1}`,
+        activeLines: step.lines,
+        phase: step.phase,
+        explanation: step.exp,
+        canBack: matrixChainStepIdx > 0,
+        canNext: matrixChainStepIdx < matrixChainTrace.length - 1,
+        canSkipInit: false,
+        minPlayDelay: 600,
+      };
+    }
     // merge-sort
     const st = msModel.trace[msStepIdx];
     return {
       presetId: msPresetId,
-      hintHtml:
-        "Diamond tree: <strong>DIVIDE</strong> top-down, <strong>MERGE</strong> bottom-up",
-      contextBannerHtml: null,
+      sidebarNoteHtml: null,
       displayStep: `Step ${msStepIdx + 1} / ${msModel.trace.length}`,
       activeLines: st.activeLines,
       phase: st.phase,
@@ -884,11 +912,9 @@ export default function App() {
     bfsTrace,
     bfsStepIdx,
     bfsPresetId,
-    bfsSourceId,
     dfsTrace,
     dfsStepIdx,
     dfsPresetId,
-    dfsStartId,
     minHeapTrace,
     minHeapStepIdx,
     minHeapPresetId,
@@ -905,8 +931,6 @@ export default function App() {
     heapOpsStepIdx,
     heapOpsPresetId,
     heapOpsAction,
-    heapOpsMode,
-    heapOpsInsertKey,
     currentHeapOpsPreset,
     extractMaxTrace,
     extractMaxStepIdx,
@@ -915,8 +939,6 @@ export default function App() {
     increaseKeyTrace,
     increaseKeyStepIdx,
     increaseKeyPresetId,
-    increaseKeyI,
-    increaseKeyVal,
     currentIncreaseKeyPreset,
     heapsortTrace,
     heapsortStepIdx,
@@ -934,6 +956,10 @@ export default function App() {
     quickSortStepIdx,
     quickSortPresetId,
     currentQuickSortPreset,
+    matrixChainTrace,
+    matrixChainStepIdx,
+    matrixChainPresetId,
+    currentMatrixChainPreset,
     msModel,
     msStepIdx,
     msPresetId,
@@ -1031,6 +1057,13 @@ export default function App() {
       }
       return false;
     }
+    if (activeId === "matrix-chain") {
+      if (matrixChainStepIdx < matrixChainTrace.length - 1) {
+        setMatrixChainStepIdx((s) => s + 1);
+        return true;
+      }
+      return false;
+    }
     if (msStepIdx < msModel.trace.length - 1) {
       setMsStepIdx((s) => s + 1);
       return true;
@@ -1063,6 +1096,8 @@ export default function App() {
     insertionTrace.length,
     quickSortStepIdx,
     quickSortTrace.length,
+    matrixChainStepIdx,
+    matrixChainTrace.length,
     msStepIdx,
     msModel.trace.length,
   ]);
@@ -1094,6 +1129,8 @@ export default function App() {
       setInsertionStepIdx((s) => Math.max(0, s - 1));
     } else if (activeId === "quick-sort") {
       setQuickSortStepIdx((s) => Math.max(0, s - 1));
+    } else if (activeId === "matrix-chain") {
+      setMatrixChainStepIdx((s) => Math.max(0, s - 1));
     } else {
       setMsStepIdx((s) => Math.max(0, s - 1));
     }
@@ -1113,6 +1150,7 @@ export default function App() {
     else if (activeId === "reverse-ll") setLlStepIdx(0);
     else if (activeId === "insertion-sort") setInsertionStepIdx(0);
     else if (activeId === "quick-sort") setQuickSortStepIdx(0);
+    else if (activeId === "matrix-chain") setMatrixChainStepIdx(0);
     else setMsStepIdx(0);
   }, [activeId]);
 
@@ -1179,6 +1217,9 @@ export default function App() {
       } else if (activeId === "quick-sort") {
         setQuickSortPresetId(presetId);
         setQuickSortStepIdx(0);
+      } else if (activeId === "matrix-chain") {
+        setMatrixChainPresetId(presetId);
+        setMatrixChainStepIdx(0);
       } else if (activeId === "merge-sort") {
         setMsPresetId(presetId);
         setMsStepIdx(0);
@@ -1279,19 +1320,56 @@ export default function App() {
     [stopPlayback]
   );
 
+  const clearTransitionTimers = useCallback(() => {
+    for (const tid of transitionTimersRef.current) {
+      window.clearTimeout(tid);
+    }
+    transitionTimersRef.current = [];
+  }, []);
+
+  useEffect(() => clearTransitionTimers, [clearTransitionTimers]);
+
   const openVisualizer = useCallback(
-    (id: VisualizerId) => {
+    (id: VisualizerId, sourceRect?: DOMRect) => {
       stopPlayback();
-      setActiveId(id);
-      setActiveView("visualizer");
+      clearTransitionTimers();
+
+      const reduceMotion =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (!sourceRect || reduceMotion) {
+        setCardTransition(null);
+        setActiveId(id);
+        setActiveView("visualizer");
+        return;
+      }
+
+      setCardTransition({ id, rect: sourceRect, phase: "expanding" });
+
+      const t1 = window.setTimeout(() => {
+        setActiveId(id);
+        setActiveView("visualizer");
+        setCardTransition((prev) =>
+          prev ? { ...prev, phase: "revealing" } : null
+        );
+      }, 255);
+
+      const t2 = window.setTimeout(() => {
+        setCardTransition(null);
+      }, 435);
+
+      transitionTimersRef.current = [t1, t2];
     },
-    [stopPlayback]
+    [stopPlayback, clearTransitionTimers]
   );
 
   const goHome = useCallback(() => {
     stopPlayback();
+    clearTransitionTimers();
+    setCardTransition(null);
     setActiveView("home");
-  }, [stopPlayback]);
+  }, [stopPlayback, clearTransitionTimers]);
 
   const toggleTopic = useCallback((topicId: TopicId) => {
     setExpandedTopicId((prev) => (prev === topicId ? null : topicId));
@@ -1302,25 +1380,43 @@ export default function App() {
       className="w-screen h-dvh flex flex-col overflow-hidden"
       style={{ background: "var(--bg)", color: "var(--ink)" }}
     >
-      <GuideDrawer open={guideOpen} onClose={() => setGuideOpen(false)} />
+      <GuideDrawer
+        open={guideOpen}
+        onClose={() => setGuideOpen(false)}
+        activeView={activeView}
+        activeMeta={activeMeta}
+        contextNoteHtml={viewState.sidebarNoteHtml}
+      />
 
-      {/* SLIM TOP BAR (HARNESS LEADERBOARD WARM PAPER + INK) */}
+      {/* SLIM TOP BAR — MATCHES CARD HEADING ON VISUALIZER VIEWS */}
       <header
-        className="h-[46px] lg:h-[50px] shrink-0 border-b-2 px-2 lg:px-3.5 flex items-center justify-between gap-2 lg:gap-3"
+        className={`h-[46px] lg:h-[50px] shrink-0 border-b-2 px-2 lg:px-3.5 flex items-center justify-between gap-2 lg:gap-3 ${
+          activeView === "visualizer" ? "comic-halftone" : ""
+        }`}
         style={{
-          background: "var(--topbar)",
+          backgroundColor:
+            activeView === "visualizer"
+              ? CARD_ACCENTS[activeId].bg
+              : "var(--topbar)",
           borderColor: "var(--edge)",
-          backdropFilter: "blur(8px)",
+          backdropFilter:
+            activeView === "visualizer" ? undefined : "blur(8px)",
         }}
       >
         <div className="flex items-center gap-1.5 lg:gap-2.5 min-w-0">
           <button
             onClick={() => setGuideOpen(true)}
             className="hlb-chip text-xs lg:text-[13px] font-semibold px-2.5 py-1 lg:px-3 lg:py-1 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
-            title="Open CS Cheat Sheet & Shortcuts (Esc)"
+            title={
+              activeView === "visualizer"
+                ? "Open Algorithm Notes & Formulas (Esc)"
+                : "Open CS Cheat Sheet & Shortcuts (Esc)"
+            }
           >
             <BookOpen className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Cheat Sheet</span>
+            <span className="hidden sm:inline">
+              {activeView === "visualizer" ? "Algo Notes" : "Cheat Sheet"}
+            </span>
           </button>
 
           {activeView === "visualizer" && (
@@ -1354,35 +1450,27 @@ export default function App() {
             </h1>
           ) : (
             <h1
-              className="text-[14px] lg:text-[17px] font-bold truncate"
-              style={{ color: "var(--ink)" }}
+              className="flex items-center gap-2 min-w-0 font-display text-[18px] lg:text-[21px] font-normal uppercase tracking-wide leading-none"
+              style={{ color: "#181818" }}
             >
               <span
-                className="px-1.5 py-0.5 rounded-md mr-1.5 hidden sm:inline-block font-display text-[15px] lg:text-[18px] font-normal tracking-wide border"
+                className="shrink-0 hidden sm:inline-block font-mono-tabular text-[11px] font-bold px-2 py-0.5 border-[1.5px] leading-tight"
                 style={{
-                  background: "var(--yellow)",
-                  color: "var(--on-yellow)",
-                  borderColor: "var(--on-yellow)",
+                  background: "#FFFFFF",
+                  color: "#181818",
+                  borderColor: "#181818",
                 }}
               >
                 {activeMeta.tag}
               </span>
-              {activeMeta.title}
+              <span className="truncate">{activeMeta.title}</span>
             </h1>
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 lg:gap-2.5 min-w-0">
-          {activeView === "visualizer" && viewState.hintHtml && (
-            <span
-              className="text-xs whitespace-nowrap hidden xl:inline font-mono-tabular [&_strong]:px-1 [&_strong]:rounded [&_strong]:bg-[var(--paper)] [&_strong]:text-[var(--ink)] [&_strong]:border [&_strong]:border-[var(--edge)]"
-              style={{ color: "var(--soft)" }}
-              dangerouslySetInnerHTML={{ __html: viewState.hintHtml }}
-            />
-          )}
-
+        <div className="flex items-center gap-1.5 lg:gap-2.5 shrink-0">
           {activeView === "visualizer" && activeMeta.presets.length > 0 && (
-            <div className="flex items-center gap-1 lg:gap-1.5 max-w-[44vw] lg:max-w-none overflow-x-auto py-0.5 pr-0.5">
+            <div className="flex items-center gap-1 lg:gap-1.5 max-w-[54vw] lg:max-w-none overflow-x-auto py-0.5 pr-0.5">
               {activeMeta.presets.map((p) => {
                 const active = p.id === viewState.presetId;
                 return (
@@ -1424,7 +1512,10 @@ export default function App() {
         />
       ) : (
         /* WORKSPACE: SIDE-BY-SIDE ON HORIZONTAL (LANDSCAPE) SCREENS, STACKED ON VERTICAL (PORTRAIT) SCREENS */
-        <main className="flex-1 min-h-0 flex flex-col landscape:grid landscape:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-2 lg:gap-3 p-2 lg:p-3">
+        <main
+          key={`visualizer-${activeId}`}
+          className="visualizer-enter flex-1 min-h-0 flex flex-col landscape:grid landscape:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-2 lg:gap-3 p-2 lg:p-3"
+        >
         {/* LEFT / TOP COLUMN: INTERACTIVE STAGE + PLAYBACK CONTROLS */}
         <div className="flex flex-col gap-2 lg:gap-2.5 min-h-0 min-w-0 flex-[1.25] landscape:flex-none">
           <section className="hlb-card flex-1 min-h-0 relative stage-grid-bg flex flex-col overflow-hidden select-none">
@@ -1546,6 +1637,11 @@ export default function App() {
             {activeId === "quick-sort" && (
               <QuickSortStage
                 step={quickSortTrace[quickSortStepIdx] || quickSortTrace[0]}
+              />
+            )}
+            {activeId === "matrix-chain" && (
+              <MatrixChainStage
+                step={matrixChainTrace[matrixChainStepIdx] || matrixChainTrace[0]}
               />
             )}
           </section>
@@ -1695,13 +1791,11 @@ export default function App() {
                   : activeMeta.codeLines
             }
             activeLines={viewState.activeLines}
-            contextBannerHtml={viewState.contextBannerHtml}
-            refBoxHtml={activeMeta.refBoxHtml}
           />
 
           <section
             aria-live="polite"
-            className="hlb-card-sm shrink-0 min-h-[54px] max-h-[78px] lg:min-h-[84px] lg:max-h-[118px] overflow-y-auto px-2.5 py-1.5 lg:px-3.5 lg:py-2.5 text-[12px] lg:text-[13.5px] leading-snug lg:leading-relaxed flex flex-col justify-center gap-0.5 lg:gap-1"
+            className="hlb-card-sm shrink-0 min-h-[60px] max-h-[104px] lg:min-h-[92px] lg:max-h-[156px] overflow-y-auto px-2.5 py-2 lg:px-3.5 lg:py-2.5 text-[12px] lg:text-[13.5px] leading-snug lg:leading-relaxed flex flex-col justify-start gap-0.5 lg:gap-1"
             style={{
               background: "var(--paper)",
               color: "var(--ink)",
@@ -1709,20 +1803,34 @@ export default function App() {
           >
             {viewState.phase && (
               <div
-                className="font-mono-tabular text-[10px] lg:text-[11px] font-bold uppercase tracking-wider"
+                className="font-mono-tabular text-[10px] lg:text-[11px] font-bold uppercase tracking-wider shrink-0"
                 style={{ color: "var(--soft)" }}
               >
                 {viewState.phase}
               </div>
             )}
             <div
-              className="explanation-rich"
+              className="explanation-rich my-auto"
               dangerouslySetInnerHTML={{ __html: viewState.explanation }}
             />
           </section>
         </div>
       </main>
       )}
+
+      {cardTransition && (() => {
+        const meta = ALGORITHM_LIST.find((a) => a.id === cardTransition.id);
+        if (!meta) return null;
+        return (
+          <CardZoomTransition
+            key={`zoom-${cardTransition.id}`}
+            meta={meta}
+            accentBg={CARD_ACCENTS[cardTransition.id].bg}
+            sourceRect={cardTransition.rect}
+            phase={cardTransition.phase}
+          />
+        );
+      })()}
     </div>
   );
 }

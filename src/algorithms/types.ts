@@ -12,11 +12,13 @@ export type VisualizerId =
   | "reverse-ll"
   | "merge-sort"
   | "insertion-sort"
-  | "quick-sort";
+  | "quick-sort"
+  | "matrix-chain";
 
 export type TopicId =
   | "sorting"
   | "divide-conquer"
+  | "dynamic-programming"
   | "heap"
   | "priority-queue"
   | "bfs"
@@ -56,5 +58,4 @@ export interface AlgorithmMeta {
   codeLines: CodeLine[];
   presets: PresetOption[];
   hasSkipInit: boolean;
-  refBoxHtml?: string;
 }

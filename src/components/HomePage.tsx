@@ -8,10 +8,10 @@ interface HomePageProps {
   items: AlgorithmMeta[];
   expandedTopicId: TopicId | null;
   onToggleTopic: (topicId: TopicId) => void;
-  onSelectAlgorithm: (id: VisualizerId) => void;
+  onSelectAlgorithm: (id: VisualizerId, sourceRect?: DOMRect) => void;
 }
 
-const CARD_ACCENTS: Record<
+export const CARD_ACCENTS: Record<
   VisualizerId,
   { bg: string; tilt: string }
 > = {
@@ -29,6 +29,7 @@ const CARD_ACCENTS: Record<
   "merge-sort": { bg: "#7CA8FF", tilt: "sm:-rotate-[0.55deg]" },
   "insertion-sort": { bg: "#FBBF24", tilt: "sm:rotate-[0.5deg]" },
   "quick-sort": { bg: "#34D399", tilt: "sm:-rotate-[0.5deg]" },
+  "matrix-chain": { bg: "#FB7185", tilt: "sm:rotate-[0.55deg]" },
 };
 
 export const HomePage: React.FC<HomePageProps> = ({
@@ -176,7 +177,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                               key={`${topic.id}-${item.id}`}
                               type="button"
                               tabIndex={isExpanded ? 0 : -1}
-                              onClick={() => onSelectAlgorithm(item.id)}
+                              onClick={(e) =>
+                                onSelectAlgorithm(
+                                  item.id,
+                                  e.currentTarget.getBoundingClientRect()
+                                )
+                              }
                               className={`comic-card group flex flex-col text-left cursor-pointer hover:rotate-0 hover:-translate-y-0.5 focus:outline-none ${accent.tilt}`}
                             >
                               {/* Colored Halftone Header */}

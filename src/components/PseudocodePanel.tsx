@@ -6,8 +6,6 @@ interface PseudocodePanelProps {
   subtitle: string;
   codeLines: CodeLine[];
   activeLines: number[];
-  contextBannerHtml?: string | null;
-  refBoxHtml?: string | null;
 }
 
 export const PseudocodePanel: React.FC<PseudocodePanelProps> = ({
@@ -15,8 +13,6 @@ export const PseudocodePanel: React.FC<PseudocodePanelProps> = ({
   subtitle,
   codeLines,
   activeLines,
-  contextBannerHtml,
-  refBoxHtml,
 }) => {
   const activeSet = new Set(activeLines);
   const firstActiveRef = useRef<HTMLDivElement | null>(null);
@@ -41,19 +37,6 @@ export const PseudocodePanel: React.FC<PseudocodePanelProps> = ({
         <span>{title}</span>
         <span className="text-[10px] lg:text-[11px]">{subtitle}</span>
       </div>
-
-      {/* Optional context banner */}
-      {contextBannerHtml && (
-        <div
-          className="shrink-0 rounded-lg border-2 px-2 py-1 lg:px-2.5 lg:py-1.5 text-[10.5px] lg:text-xs leading-snug explanation-rich"
-          style={{
-            background: "var(--paper)",
-            borderColor: "var(--edge)",
-            color: "var(--ink)",
-          }}
-          dangerouslySetInnerHTML={{ __html: contextBannerHtml }}
-        />
-      )}
 
       {/* Pseudocode lines — compact on mobile, scales cleanly on desktop */}
       <div className="flex-1 min-h-0 font-mono-tabular flex flex-col justify-start lg:justify-center overflow-y-auto lg:overflow-hidden text-[clamp(0.58rem,1.22vh,0.72rem)] lg:text-[clamp(0.68rem,1.35vh,0.84rem)]">
@@ -96,19 +79,6 @@ export const PseudocodePanel: React.FC<PseudocodePanelProps> = ({
           );
         })}
       </div>
-
-      {/* Optional reference box (e.g. TRANSPLANT definition for BST) */}
-      {refBoxHtml && (
-        <div
-          className="shrink-0 rounded-lg border-2 px-2 py-1 lg:px-2.5 lg:py-2 font-mono-tabular text-[10px] lg:text-[11px] leading-snug"
-          style={{
-            background: "var(--bg)",
-            borderColor: "var(--edge)",
-            color: "var(--soft)",
-          }}
-          dangerouslySetInnerHTML={{ __html: refBoxHtml }}
-        />
-      )}
     </section>
   );
 };

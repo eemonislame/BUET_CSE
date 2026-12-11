@@ -1,16 +1,152 @@
 import React from "react";
-import { BookOpen, Keyboard, Palette, X } from "lucide-react";
+import { BookOpen, Info, Keyboard, Palette, X } from "lucide-react";
+import { AlgorithmMeta, VisualizerId } from "../algorithms/types";
 
 interface GuideDrawerProps {
   open: boolean;
   onClose: () => void;
+  activeView: "home" | "visualizer";
+  activeMeta: AlgorithmMeta;
+  contextNoteHtml?: string | null;
 }
+
+interface AlgoSidebarNote {
+  complexity: { best: string; avg: string; worst: string; space: string };
+  highlights: string[];
+  referenceHtml?: string;
+}
+
+const ALGO_NOTES: Record<VisualizerId, AlgoSidebarNote> = {
+  bfs: {
+    complexity: { best: "Θ(V + E)", avg: "Θ(V + E)", worst: "Θ(V + E)", space: "O(V)" },
+    highlights: [
+      "Explores vertices in FIFO queue order, layer by layer from source <code>s</code>.",
+      "<strong>White</strong> = unvisited, <strong>Green</strong> = discovered / in queue, <strong>Black</strong> = finished.",
+      "Computes shortest-path edge distances <code>d[v]</code> and parent tree <code>π[v]</code>.",
+    ],
+    referenceHtml: "<strong>Tip:</strong> Click any vertex to change the source <code>s</code>, or drag vertices to rearrange the layout.",
+  },
+  dfs: {
+    complexity: { best: "Θ(V + E)", avg: "Θ(V + E)", worst: "Θ(V + E)", space: "O(V)" },
+    highlights: [
+      "Dives along each branch before backtracking via the recursion call stack.",
+      "Records discovery timestamp <code>d[u]</code> and finishing timestamp <code>f[u]</code>.",
+      "Classifies edges into <strong>Tree</strong>, <strong>Back</strong>, <strong>Forward</strong>, and <strong>Cross</strong> edges.",
+    ],
+    referenceHtml: "<strong>Tip:</strong> Click any node to pick the start vertex, or switch between Undirected and Directed presets.",
+  },
+  "min-heapify": {
+    complexity: { best: "O(1)", avg: "O(log n)", worst: "O(log n)", space: "O(1)" },
+    highlights: [
+      "Assumes left and right subtrees of <code>i</code> are already valid Min-Heaps.",
+      "Compares <code>A[i]</code> with its children and swaps down with the <strong>smallest</strong> child until the heap property holds.",
+    ],
+    referenceHtml: "<strong>LEFT(i):</strong> <code>return 2i</code> &nbsp;&middot;&nbsp; <strong>RIGHT(i):</strong> <code>return 2i + 1</code> &nbsp;(1-based array indexing)",
+  },
+  "max-heapify": {
+    complexity: { best: "O(1)", avg: "O(log n)", worst: "O(log n)", space: "O(1)" },
+    highlights: [
+      "Assumes left and right subtrees of <code>i</code> are already valid Max-Heaps.",
+      "Compares <code>A[i]</code> with its children and swaps down with the <strong>largest</strong> child until <code>A[i]</code> is ≥ both children.",
+    ],
+    referenceHtml: "<strong>LEFT(i):</strong> <code>return 2i</code> &nbsp;&middot;&nbsp; <strong>RIGHT(i):</strong> <code>return 2i + 1</code> &nbsp;(1-based array indexing)",
+  },
+  "build-heap": {
+    complexity: { best: "O(n)", avg: "O(n)", worst: "O(n)", space: "O(1)" },
+    highlights: [
+      "Runs <code>HEAPIFY(A, i)</code> bottom-up from <code>⌊n / 2⌋</code> down to <code>1</code>.",
+      "Toggle between <strong>Max-Heap</strong> and <strong>Min-Heap</strong> directly inside the stage.",
+    ],
+    referenceHtml: "<strong>Why start at ⌊n / 2⌋?</strong> Indices <code>⌊n/2⌋ + 1 .. n</code> are <strong>leaves</strong> (already valid 1-node heaps), giving linear <code>O(n)</code> total work.",
+  },
+  "heap-ops": {
+    complexity: { best: "O(1)", avg: "O(log n)", worst: "O(log n)", space: "O(1)" },
+    highlights: [
+      "<strong>Insert:</strong> appends the new key at the end of the array and bubbles upward using <code>PARENT(i)</code>.",
+      "<strong>Extract Root:</strong> moves the last leaf <code>A[heap_size]</code> to root <code>A[1]</code> and sifts downward.",
+    ],
+    referenceHtml: "<strong>PARENT(i):</strong> <code>⌊i / 2⌋</code> &nbsp;&middot;&nbsp; <strong>LEFT(i):</strong> <code>2i</code> &nbsp;&middot;&nbsp; <strong>RIGHT(i):</strong> <code>2i + 1</code>",
+  },
+  "extract-max": {
+    complexity: { best: "O(log n)", avg: "O(log n)", worst: "O(log n)", space: "O(1)" },
+    highlights: [
+      "Checks underflow (<code>heap-size &lt; 1</code>), then saves <code>max = A[1]</code>.",
+      "Moves <code>A[heap-size]</code> to <code>A[1]</code>, decrements <code>heap-size</code>, and calls <code>MAX-HEAPIFY(A, 1)</code>.",
+    ],
+    referenceHtml: "<strong>Why move the last leaf?</strong> Replacing root with the last element preserves the complete binary tree shape in <code>O(1)</code> before sifting down.",
+  },
+  "increase-key": {
+    complexity: { best: "O(1)", avg: "O(log n)", worst: "O(log n)", space: "O(1)" },
+    highlights: [
+      "Validates <code>key ≥ A[i]</code>, updates <code>A[i] = key</code>, and walks upward while <code>A[PARENT(i)] &lt; A[i]</code>.",
+      "Click any tree node or array cell on the stage to pick index <code>i</code>.",
+    ],
+    referenceHtml: "<strong>PARENT(i):</strong> <code>⌊i / 2⌋</code> &nbsp;&middot;&nbsp; Swaps bubble upward toward the root until Max-Heap order is restored.",
+  },
+  heapsort: {
+    complexity: { best: "O(n log n)", avg: "O(n log n)", worst: "O(n log n)", space: "O(1)" },
+    highlights: [
+      "<strong>1. BuildHeap(A):</strong> turns the unsorted array into a Max-Heap in <code>O(n)</code>.",
+      "<strong>2. Sort:</strong> swaps the largest element <code>A[1]</code> with tail <code>A[i]</code>, shrinks <code>heap_size</code>, and restores the root with <code>Heapify(A, 1)</code>.",
+    ],
+    referenceHtml: "<strong>In-Place:</strong> Sorted values lock from right to left at <code>A[heap_size + 1 .. n]</code> with <code>O(1)</code> extra memory.",
+  },
+  bst: {
+    complexity: { best: "O(log n)", avg: "O(log n)", worst: "O(n)", space: "O(1)" },
+    highlights: [
+      "Covers all CLRS <code>TREE-DELETE(T, z)</code> cases: no left child, no right child, immediate successor <code>y = z.right</code>, and deep successor.",
+      "When <code>z</code> has two children, its in-order successor <code>y = TREE-MINIMUM(z.right)</code> takes <code>z</code>'s place.",
+    ],
+    referenceHtml: "<strong>TRANSPLANT(T, a, b):</strong> <code>a</code>&rsquo;s parent &rarr; <code>b</code>; <code>b-&gt;parent = a-&gt;parent</code> (if <code>b</code> exists); <code>b</code>&rsquo;s children do not change.",
+  },
+  "reverse-ll": {
+    complexity: { best: "Θ(n)", avg: "Θ(n)", worst: "Θ(n)", space: "O(n)" },
+    highlights: [
+      "Recurses down to the last node (which becomes <code>newHead</code>).",
+      "As each frame unwinds, flips <code>head-&gt;next-&gt;next = head</code> and clears <code>head-&gt;next = NULL</code>.",
+    ],
+    referenceHtml: "<strong>Stack Space:</strong> Recursion uses <code>O(n)</code> call stack frames before rewiring pointers on the way back up.",
+  },
+  "merge-sort": {
+    complexity: { best: "Θ(n log n)", avg: "Θ(n log n)", worst: "Θ(n log n)", space: "O(n)" },
+    highlights: [
+      "<strong>Divide:</strong> recursively splits the array into halves down to single-element subarrays.",
+      "<strong>Combine:</strong> merges two sorted halves using two pointers in linear time at each level.",
+    ],
+    referenceHtml: "<strong>Recursion Tree:</strong> Depth is <code>⌈log₂ n⌉</code> and each level performs <code>Θ(n)</code> merge comparisons.",
+  },
+  "insertion-sort": {
+    complexity: { best: "Θ(n)", avg: "Θ(n²)", worst: "Θ(n²)", space: "O(1)" },
+    highlights: [
+      "Maintains a sorted prefix <code>A[1 .. i − 1]</code> at the start of every iteration.",
+      "Lifts <code>key = A[i]</code>, shifts elements larger than <code>key</code> one slot right, and inserts <code>key</code> at <code>A[j + 1]</code>.",
+    ],
+    referenceHtml: "<strong>Adaptive:</strong> Already-sorted inputs finish in linear <code>Θ(n)</code> time with zero shifts.",
+  },
+  "quick-sort": {
+    complexity: { best: "Θ(n log n)", avg: "Θ(n log n)", worst: "Θ(n²)", space: "O(log n)" },
+    highlights: [
+      "<strong>PARTITION(A, p, r):</strong> picks pivot <code>x = A[r]</code>, places elements <code>≤ x</code> in <code>A[p..i]</code> and <code>&gt; x</code> in <code>A[i+1..j−1]</code>.",
+      "Swaps pivot into its final sorted index <code>q = i + 1</code>, then recursively sorts <code>p..q−1</code> and <code>q+1..r</code>.",
+    ],
+    referenceHtml: "<strong>Worst Case:</strong> Already-sorted or reversed inputs produce <code>n−1</code> vs <code>0</code> splits unless pivot selection is randomized.",
+  },
+  "matrix-chain": {
+    complexity: { best: "Θ(n³)", avg: "Θ(n³)", worst: "Θ(n³)", space: "O(n²)" },
+    highlights: [
+      "Matrix <code>Aᵢ</code> has dimensions <code>pᵢ₋₁ × pᵢ</code>; multiplying an <code>(a × b)</code> matrix by a <code>(b × c)</code> matrix takes <code>a · b · c</code> scalar multiplications.",
+      "Fills cost table <code>m[1..n, 1..n]</code> and split table <code>s[1..n−1, 2..n]</code> diagonal by diagonal (chain length <code>l = 2..n</code>).",
+    ],
+    referenceHtml: "<strong>Recurrence:</strong> <code>m[i, j] = min<sub>i ≤ k &lt; j</sub> (m[i, k] + m[k + 1, j] + p<sub>i−1</sub> · p<sub>k</sub> · p<sub>j</sub>)</code>",
+  },
+};
 
 const COMPLEXITY_CHEATSHEET = [
   { name: "Insertion Sort", best: "Θ(n)", avg: "Θ(n²)", worst: "Θ(n²)", space: "O(1)" },
   { name: "Merge Sort", best: "Θ(n log n)", avg: "Θ(n log n)", worst: "Θ(n log n)", space: "O(n)" },
   { name: "Quick Sort", best: "Θ(n log n)", avg: "Θ(n log n)", worst: "Θ(n²)", space: "O(log n)" },
   { name: "Heapsort", best: "O(n log n)", avg: "O(n log n)", worst: "O(n log n)", space: "O(1)" },
+  { name: "Matrix Chain (DP)", best: "Θ(n³)", avg: "Θ(n³)", worst: "Θ(n³)", space: "O(n²)" },
   { name: "Build Heap", best: "O(n)", avg: "O(n)", worst: "O(n)", space: "O(1)" },
   { name: "Heapify / PQ Ops", best: "O(1)", avg: "O(log n)", worst: "O(log n)", space: "O(1)" },
   { name: "BFS / DFS", best: "Θ(V + E)", avg: "Θ(V + E)", worst: "Θ(V + E)", space: "O(V)" },
@@ -20,13 +156,22 @@ const COMPLEXITY_CHEATSHEET = [
 
 const COLOR_LEGEND = [
   { label: "Sorted / Valid / Done", bg: "var(--mint)", border: "var(--green)" },
-  { label: "Pivot / Active Key / Focus", bg: "var(--orange-soft)", border: "var(--orange)" },
-  { label: "≤ Pivot / Queue / Compare", bg: "var(--blue-soft)", border: "var(--blue)" },
-  { label: "> Pivot / Candidate / Child", bg: "var(--violet-soft)", border: "var(--violet)" },
+  { label: "Pivot / Active Key / Target", bg: "var(--orange-soft)", border: "var(--orange)" },
+  { label: "Left / ≤ Pivot / Compare", bg: "var(--blue-soft)", border: "var(--blue)" },
+  { label: "Right / > Pivot / Child", bg: "var(--violet-soft)", border: "var(--violet)" },
   { label: "Swap / Violation / Cut", bg: "var(--red-soft)", border: "var(--red)" },
 ];
 
-export const GuideDrawer: React.FC<GuideDrawerProps> = ({ open, onClose }) => {
+export const GuideDrawer: React.FC<GuideDrawerProps> = ({
+  open,
+  onClose,
+  activeView,
+  activeMeta,
+  contextNoteHtml,
+}) => {
+  const algoNote = ALGO_NOTES[activeMeta.id];
+  const isVisualizer = activeView === "visualizer";
+
   return (
     <>
       <div
@@ -40,8 +185,8 @@ export const GuideDrawer: React.FC<GuideDrawerProps> = ({ open, onClose }) => {
         }}
       />
       <aside
-        aria-label="Complexity cheat sheet and keyboard shortcuts"
-        className={`fixed left-0 top-0 bottom-0 w-[320px] max-w-[92vw] z-50 border-r-2 flex flex-col p-4 gap-3.5 transition-transform duration-200 ease-out ${
+        aria-label={isVisualizer ? "Algorithm notes and formulas" : "Complexity cheat sheet and keyboard shortcuts"}
+        className={`fixed left-0 top-0 bottom-0 w-[332px] max-w-[92vw] z-50 border-r-2 flex flex-col p-4 gap-3.5 transition-transform duration-200 ease-out ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
         style={{
@@ -51,85 +196,201 @@ export const GuideDrawer: React.FC<GuideDrawerProps> = ({ open, onClose }) => {
           color: "var(--ink)",
         }}
       >
+        {/* Drawer Header */}
         <div
           className="flex items-center justify-between pb-2.5 border-b-2"
           style={{ borderColor: "var(--line)" }}
         >
-          <div className="flex items-center gap-2">
-            <BookOpen className="w-5 h-5" style={{ color: "var(--orange)" }} />
-            <div className="flex flex-col">
-              <span className="font-display text-xl leading-none" style={{ color: "var(--ink)" }}>
-                CS Cheat Sheet
+          <div className="flex items-center gap-2 min-w-0">
+            {isVisualizer ? (
+              <Info className="w-5 h-5 shrink-0" style={{ color: "var(--orange)" }} />
+            ) : (
+              <BookOpen className="w-5 h-5 shrink-0" style={{ color: "var(--orange)" }} />
+            )}
+            <div className="flex flex-col min-w-0">
+              <span className="font-display text-xl leading-none truncate" style={{ color: "var(--ink)" }}>
+                {isVisualizer ? "Algorithm Notes" : "CS Cheat Sheet"}
               </span>
-              <span className="text-xs mt-0.5" style={{ color: "var(--soft)" }}>
-                Big-O Reference · Colors · Shortcuts
+              <span className="text-xs mt-0.5 truncate" style={{ color: "var(--soft)" }}>
+                {isVisualizer ? activeMeta.title : "Big-O Reference · Colors · Shortcuts"}
               </span>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="hlb-chip w-8 h-8 flex items-center justify-center cursor-pointer"
-            title="Close Cheat Sheet (Esc)"
-            aria-label="Close Cheat Sheet"
+            className="hlb-chip w-8 h-8 shrink-0 flex items-center justify-center cursor-pointer"
+            title="Close Sidebar (Esc)"
+            aria-label="Close Sidebar"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
+        {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto flex flex-col gap-4 pr-0.5">
-          {/* Big-O Complexity Quick Table */}
-          <section className="flex flex-col gap-2">
-            <h3
-              className="font-mono-tabular text-xs font-bold uppercase tracking-wider"
-              style={{ color: "var(--soft)" }}
-            >
-              Time &amp; Space Complexity
-            </h3>
-            <div
-              className="rounded-xl border-2 overflow-hidden"
-              style={{
-                background: "var(--bg)",
-                borderColor: "var(--edge)",
-                boxShadow: "3px 3px 0 var(--shadow)",
-              }}
-            >
-              {COMPLEXITY_CHEATSHEET.map((row, idx) => (
-                <div
-                  key={row.name}
-                  className="px-3 py-2 flex flex-col gap-0.5"
-                  style={{
-                    borderTop: idx > 0 ? "1.5px solid var(--line)" : "none",
-                  }}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[13px] font-bold" style={{ color: "var(--ink)" }}>
-                      {row.name}
-                    </span>
-                    <span
-                      className="font-mono-tabular text-[11px] font-semibold px-1.5 py-0.5 rounded border"
-                      style={{
-                        background: "var(--surface)",
-                        borderColor: "var(--edge)",
-                        color: "var(--soft)",
-                      }}
-                    >
-                      Space: {row.space}
-                    </span>
-                  </div>
-                  <div
-                    className="font-mono-tabular text-[11.5px] flex flex-wrap gap-x-2.5"
+          {isVisualizer ? (
+            <>
+              {/* Active Preset / Case Note */}
+              {contextNoteHtml && (
+                <section className="flex flex-col gap-1.5">
+                  <h3
+                    className="font-mono-tabular text-xs font-bold uppercase tracking-wider"
                     style={{ color: "var(--soft)" }}
                   >
-                    <span>Best: <strong style={{ color: "var(--green)" }}>{row.best}</strong></span>
-                    <span>Avg: <strong style={{ color: "var(--blue)" }}>{row.avg}</strong></span>
-                    <span>Worst: <strong style={{ color: "var(--red)" }}>{row.worst}</strong></span>
+                    Active Example
+                  </h3>
+                  <div
+                    className="rounded-xl border-2 px-3 py-2 text-[12.5px] leading-snug explanation-rich"
+                    style={{
+                      background: "var(--paper)",
+                      borderColor: "var(--edge)",
+                      boxShadow: "3px 3px 0 var(--shadow)",
+                      color: "var(--ink)",
+                    }}
+                    dangerouslySetInnerHTML={{ __html: contextNoteHtml }}
+                  />
+                </section>
+              )}
+
+              {/* Time & Space Complexity */}
+              <section className="flex flex-col gap-1.5">
+                <h3
+                  className="font-mono-tabular text-xs font-bold uppercase tracking-wider"
+                  style={{ color: "var(--soft)" }}
+                >
+                  Complexity
+                </h3>
+                <div
+                  className="rounded-xl border-2 p-2.5 grid grid-cols-2 gap-2 font-mono-tabular text-xs"
+                  style={{
+                    background: "var(--bg)",
+                    borderColor: "var(--edge)",
+                    boxShadow: "3px 3px 0 var(--shadow)",
+                  }}
+                >
+                  <div>
+                    <span style={{ color: "var(--soft)" }}>Best: </span>
+                    <strong style={{ color: "var(--green)" }}>{algoNote.complexity.best}</strong>
+                  </div>
+                  <div>
+                    <span style={{ color: "var(--soft)" }}>Average: </span>
+                    <strong style={{ color: "var(--blue)" }}>{algoNote.complexity.avg}</strong>
+                  </div>
+                  <div>
+                    <span style={{ color: "var(--soft)" }}>Worst: </span>
+                    <strong style={{ color: "var(--red)" }}>{algoNote.complexity.worst}</strong>
+                  </div>
+                  <div>
+                    <span style={{ color: "var(--soft)" }}>Space: </span>
+                    <strong style={{ color: "var(--ink)" }}>{algoNote.complexity.space}</strong>
                   </div>
                 </div>
-              ))}
-            </div>
-          </section>
+              </section>
 
-          {/* Visual Color Language */}
+              {/* How It Works */}
+              <section className="flex flex-col gap-1.5">
+                <h3
+                  className="font-mono-tabular text-xs font-bold uppercase tracking-wider"
+                  style={{ color: "var(--soft)" }}
+                >
+                  Key Ideas
+                </h3>
+                <div
+                  className="rounded-xl border-2 p-3 flex flex-col gap-2 text-[12.5px] leading-snug explanation-rich"
+                  style={{
+                    background: "var(--bg)",
+                    borderColor: "var(--edge)",
+                    boxShadow: "3px 3px 0 var(--shadow)",
+                  }}
+                >
+                  {algoNote.highlights.map((item, i) => (
+                    <div
+                      key={i}
+                      className={i > 0 ? "pt-2 border-t" : ""}
+                      style={{ borderColor: "var(--line)" }}
+                      dangerouslySetInnerHTML={{ __html: item }}
+                    />
+                  ))}
+                </div>
+              </section>
+
+              {/* Formulas / Helper Procedures */}
+              {algoNote.referenceHtml && (
+                <section className="flex flex-col gap-1.5">
+                  <h3
+                    className="font-mono-tabular text-xs font-bold uppercase tracking-wider"
+                    style={{ color: "var(--soft)" }}
+                  >
+                    Formulas &amp; Reference
+                  </h3>
+                  <div
+                    className="rounded-xl border-2 px-3 py-2.5 text-[12px] leading-snug explanation-rich font-mono-tabular"
+                    style={{
+                      background: "var(--bg)",
+                      borderColor: "var(--edge)",
+                      boxShadow: "3px 3px 0 var(--shadow)",
+                      color: "var(--ink)",
+                    }}
+                    dangerouslySetInnerHTML={{ __html: algoNote.referenceHtml }}
+                  />
+                </section>
+              )}
+            </>
+          ) : (
+            /* Home View: Global CS Cheat Sheet */
+            <section className="flex flex-col gap-2">
+              <h3
+                className="font-mono-tabular text-xs font-bold uppercase tracking-wider"
+                style={{ color: "var(--soft)" }}
+              >
+                Time &amp; Space Complexity
+              </h3>
+              <div
+                className="rounded-xl border-2 overflow-hidden"
+                style={{
+                  background: "var(--bg)",
+                  borderColor: "var(--edge)",
+                  boxShadow: "3px 3px 0 var(--shadow)",
+                }}
+              >
+                {COMPLEXITY_CHEATSHEET.map((row, idx) => (
+                  <div
+                    key={row.name}
+                    className="px-3 py-2 flex flex-col gap-0.5"
+                    style={{
+                      borderTop: idx > 0 ? "1.5px solid var(--line)" : "none",
+                    }}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[13px] font-bold" style={{ color: "var(--ink)" }}>
+                        {row.name}
+                      </span>
+                      <span
+                        className="font-mono-tabular text-[11px] font-semibold px-1.5 py-0.5 rounded border"
+                        style={{
+                          background: "var(--surface)",
+                          borderColor: "var(--edge)",
+                          color: "var(--soft)",
+                        }}
+                      >
+                        Space: {row.space}
+                      </span>
+                    </div>
+                    <div
+                      className="font-mono-tabular text-[11.5px] flex flex-wrap gap-x-2.5"
+                      style={{ color: "var(--soft)" }}
+                    >
+                      <span>Best: <strong style={{ color: "var(--green)" }}>{row.best}</strong></span>
+                      <span>Avg: <strong style={{ color: "var(--blue)" }}>{row.avg}</strong></span>
+                      <span>Worst: <strong style={{ color: "var(--red)" }}>{row.worst}</strong></span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Visual Color Language (helpful in both Home Cheat Sheet and Algorithm Notes) */}
           <section className="flex flex-col gap-2">
             <h3
               className="font-mono-tabular text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5"
@@ -204,7 +465,7 @@ export const GuideDrawer: React.FC<GuideDrawerProps> = ({ open, onClose }) => {
             >
               Esc
             </kbd>{" "}
-            Toggle Cheat Sheet
+            {isVisualizer ? "Toggle Notes" : "Toggle Cheat Sheet"}
           </div>
         </div>
       </aside>
