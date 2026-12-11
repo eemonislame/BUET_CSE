@@ -13,7 +13,8 @@ export type VisualizerId =
   | "merge-sort"
   | "insertion-sort"
   | "quick-sort"
-  | "matrix-chain";
+  | "matrix-chain"
+  | "lcs";
 
 export type TopicId =
   | "sorting"

@@ -78,6 +78,12 @@ import {
   buildMatrixChainTrace,
 } from "./algorithms/matrixChain";
 import {
+  LCS_CODE_LINES,
+  LCS_PRESETS,
+  LCS_PRESET_LIST,
+  buildLcsTrace,
+} from "./algorithms/lcs";
+import {
   MS_CODE_LINES,
   MS_PRESETS,
   MS_PRESET_LIST,
@@ -95,6 +101,7 @@ import { HeapStage } from "./components/HeapStage";
 import { HeapsortStage } from "./components/HeapsortStage";
 import { CARD_ACCENTS, HomePage } from "./components/HomePage";
 import { InsertionSortStage } from "./components/InsertionSortStage";
+import { LcsStage } from "./components/LcsStage";
 import { LinkedListStage } from "./components/LinkedListStage";
 import { MatrixChainStage } from "./components/MatrixChainStage";
 import { MergeSortStage } from "./components/MergeSortStage";
@@ -126,7 +133,7 @@ const TOPIC_LIST: TopicMeta[] = [
     id: "dynamic-programming",
     title: "Dynamic Programming",
     description:
-      "Solve overlapping subproblems once, fill DP cost and split tables bottom-up, and reconstruct optimal choices.",
+      "Solve overlapping subproblems once, fill DP tables bottom-up (Matrix Chain Order & Longest Common Subsequence), and reconstruct optimal choices.",
     previewId: "matrix-chain",
     accentBg: "#FB7185",
     tilt: "sm:-rotate-[0.65deg]",
@@ -413,6 +420,21 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
     presets: MATRIX_CHAIN_PRESET_LIST,
     hasSkipInit: false,
   },
+  {
+    id: "lcs",
+    title: "Longest Common Subsequence",
+    subtitle: "DP · CLRS 16 lines · Table & Backtrack",
+    description:
+      "Builds DP length table c[i,j] and direction arrows b[i,j] row by row, then traces backwards along ↖ matches to reconstruct the LCS.",
+    complexity: "Θ(m·n)",
+    tag: "DP",
+    topics: ["dynamic-programming"],
+    codeTitle: "LCS-LENGTH(X, Y, m, n)",
+    codeSub: "16 Lines · Bottom-Up DP",
+    codeLines: LCS_CODE_LINES,
+    presets: LCS_PRESET_LIST,
+    hasSkipInit: false,
+  },
 ];
 
 export default function App() {
@@ -668,6 +690,18 @@ export default function App() {
     [currentMatrixChainPreset]
   );
 
+  // Longest Common Subsequence State
+  const [lcsPresetId, setLcsPresetId] = useState<string>("compact4");
+  const [lcsStepIdx, setLcsStepIdx] = useState(0);
+  const currentLcsPreset = useMemo(
+    () => LCS_PRESETS[lcsPresetId] || LCS_PRESETS.compact4,
+    [lcsPresetId]
+  );
+  const lcsTrace = useMemo(
+    () => buildLcsTrace(currentLcsPreset.x, currentLcsPreset.y),
+    [currentLcsPreset]
+  );
+
   const activeMeta = useMemo(
     () => ALGORITHM_LIST.find((a) => a.id === activeId) || ALGORITHM_LIST[0],
     [activeId]
@@ -893,6 +927,21 @@ export default function App() {
         minPlayDelay: 600,
       };
     }
+    if (activeId === "lcs") {
+      const step = lcsTrace[lcsStepIdx] || lcsTrace[0];
+      return {
+        presetId: lcsPresetId,
+        sidebarNoteHtml: currentLcsPreset.note,
+        displayStep: `Step ${lcsStepIdx} / ${lcsTrace.length - 1}`,
+        activeLines: step.lines,
+        phase: step.phase,
+        explanation: step.exp,
+        canBack: lcsStepIdx > 0,
+        canNext: lcsStepIdx < lcsTrace.length - 1,
+        canSkipInit: false,
+        minPlayDelay: 500,
+      };
+    }
     // merge-sort
     const st = msModel.trace[msStepIdx];
     return {
@@ -960,6 +1009,10 @@ export default function App() {
     matrixChainStepIdx,
     matrixChainPresetId,
     currentMatrixChainPreset,
+    lcsTrace,
+    lcsStepIdx,
+    lcsPresetId,
+    currentLcsPreset,
     msModel,
     msStepIdx,
     msPresetId,
@@ -1064,6 +1117,13 @@ export default function App() {
       }
       return false;
     }
+    if (activeId === "lcs") {
+      if (lcsStepIdx < lcsTrace.length - 1) {
+        setLcsStepIdx((s) => s + 1);
+        return true;
+      }
+      return false;
+    }
     if (msStepIdx < msModel.trace.length - 1) {
       setMsStepIdx((s) => s + 1);
       return true;
@@ -1098,6 +1158,8 @@ export default function App() {
     quickSortTrace.length,
     matrixChainStepIdx,
     matrixChainTrace.length,
+    lcsStepIdx,
+    lcsTrace.length,
     msStepIdx,
     msModel.trace.length,
   ]);
@@ -1131,6 +1193,8 @@ export default function App() {
       setQuickSortStepIdx((s) => Math.max(0, s - 1));
     } else if (activeId === "matrix-chain") {
       setMatrixChainStepIdx((s) => Math.max(0, s - 1));
+    } else if (activeId === "lcs") {
+      setLcsStepIdx((s) => Math.max(0, s - 1));
     } else {
       setMsStepIdx((s) => Math.max(0, s - 1));
     }
@@ -1151,6 +1215,7 @@ export default function App() {
     else if (activeId === "insertion-sort") setInsertionStepIdx(0);
     else if (activeId === "quick-sort") setQuickSortStepIdx(0);
     else if (activeId === "matrix-chain") setMatrixChainStepIdx(0);
+    else if (activeId === "lcs") setLcsStepIdx(0);
     else setMsStepIdx(0);
   }, [activeId]);
 
@@ -1220,6 +1285,9 @@ export default function App() {
       } else if (activeId === "matrix-chain") {
         setMatrixChainPresetId(presetId);
         setMatrixChainStepIdx(0);
+      } else if (activeId === "lcs") {
+        setLcsPresetId(presetId);
+        setLcsStepIdx(0);
       } else if (activeId === "merge-sort") {
         setMsPresetId(presetId);
         setMsStepIdx(0);
@@ -1643,6 +1711,9 @@ export default function App() {
               <MatrixChainStage
                 step={matrixChainTrace[matrixChainStepIdx] || matrixChainTrace[0]}
               />
+            )}
+            {activeId === "lcs" && (
+              <LcsStage step={lcsTrace[lcsStepIdx] || lcsTrace[0]} />
             )}
           </section>
 

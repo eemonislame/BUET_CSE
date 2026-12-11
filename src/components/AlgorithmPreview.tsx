@@ -1304,6 +1304,139 @@ export const AlgorithmPreview: React.FC<AlgorithmPreviewProps> = ({ id }) => {
     );
   }
 
+  if (id === "lcs") {
+    const colHdrs = ["ε", "A", "C", "B"];
+    const rowHdrs = ["ε", "A", "B", "C"];
+    const grid = [
+      ["0", "0", "0", "0"],
+      ["0", "↖1", "←1", "←1"],
+      ["0", "↑1", "↑1", "↖2"],
+      ["0", "↑1", "↖2", "←2"],
+    ];
+    return (
+      <svg
+        viewBox="0 0 280 165"
+        className="w-full h-full pointer-events-none select-none"
+        aria-hidden="true"
+      >
+        {/* Top sequence pills */}
+        <g transform="translate(34, 12)">
+          <text x="0" y="13" className="font-mono-tabular" fontSize="10" fontWeight="700" fill="var(--soft)">
+            X:
+          </text>
+          {["A", "B", "C"].map((ch, idx) => (
+            <g key={`x-${idx}`} transform={`translate(${18 + idx * 24}, 0)`}>
+              <rect
+                width="20"
+                height="20"
+                rx="4"
+                fill={idx !== 1 ? "var(--mint)" : "var(--surface)"}
+                stroke={idx !== 1 ? "var(--green)" : "var(--edge)"}
+                strokeWidth="1.5"
+              />
+              <text x="10" y="10" textAnchor="middle" dominantBaseline="central" className="font-mono-tabular" fontSize="10" fontWeight="800" fill="var(--ink)">
+                {ch}
+              </text>
+            </g>
+          ))}
+
+          <text x="112" y="13" className="font-mono-tabular" fontSize="10" fontWeight="700" fill="var(--soft)">
+            Y:
+          </text>
+          {["A", "C", "B"].map((ch, idx) => (
+            <g key={`y-${idx}`} transform={`translate(${130 + idx * 24}, 0)`}>
+              <rect
+                width="20"
+                height="20"
+                rx="4"
+                fill={idx !== 2 ? "var(--mint)" : "var(--surface)"}
+                stroke={idx !== 2 ? "var(--green)" : "var(--edge)"}
+                strokeWidth="1.5"
+              />
+              <text x="10" y="10" textAnchor="middle" dominantBaseline="central" className="font-mono-tabular" fontSize="10" fontWeight="800" fill="var(--ink)">
+                {ch}
+              </text>
+            </g>
+          ))}
+        </g>
+
+        {/* Mini 4x4 LCS DP table */}
+        <g transform="translate(52, 44)">
+          {colHdrs.map((ch, c) => (
+            <text
+              key={`ch-${c}`}
+              x={22 + c * 42 + 18}
+              y="10"
+              textAnchor="middle"
+              className="font-mono-tabular"
+              fontSize="9.5"
+              fontWeight="800"
+              fill="var(--soft)"
+            >
+              {ch}
+            </text>
+          ))}
+          {grid.map((row, r) => (
+            <g key={`row-${r}`} transform={`translate(0, ${16 + r * 24})`}>
+              <text
+                x="10"
+                y="10"
+                textAnchor="middle"
+                dominantBaseline="central"
+                className="font-mono-tabular"
+                fontSize="9.5"
+                fontWeight="800"
+                fill="var(--soft)"
+              >
+                {rowHdrs[r]}
+              </text>
+              {row.map((cell, c) => {
+                const isMatch = (r === 1 && c === 1) || (r === 3 && c === 2);
+                const isBack = r === 3 && c === 3;
+                const fill = isMatch
+                  ? "var(--mint)"
+                  : isBack
+                    ? "var(--paper)"
+                    : r === 0 || c === 0
+                      ? "var(--hover)"
+                      : "var(--surface)";
+                const stroke = isMatch
+                  ? "var(--green)"
+                  : isBack
+                    ? "var(--orange)"
+                    : "var(--edge)";
+                return (
+                  <g key={`c-${r}-${c}`} transform={`translate(${22 + c * 42}, 0)`}>
+                    <rect
+                      width="36"
+                      height="20"
+                      rx="4"
+                      fill={fill}
+                      stroke={stroke}
+                      strokeWidth={isMatch || isBack ? "1.7" : "1.2"}
+                    />
+                    <text
+                      x="18"
+                      y="10"
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      className="font-mono-tabular"
+                      fontSize="9.5"
+                      fontWeight="700"
+                      fill="var(--ink)"
+                    >
+                      {cell}
+                    </text>
+                  </g>
+                );
+              })}
+            </g>
+          ))}
+        </g>
+      </svg>
+    );
+  }
+
   // merge-sort
   return (
     <svg

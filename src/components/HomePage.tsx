@@ -30,6 +30,7 @@ export const CARD_ACCENTS: Record<
   "insertion-sort": { bg: "#FBBF24", tilt: "sm:rotate-[0.5deg]" },
   "quick-sort": { bg: "#34D399", tilt: "sm:-rotate-[0.5deg]" },
   "matrix-chain": { bg: "#FB7185", tilt: "sm:rotate-[0.55deg]" },
+  lcs: { bg: "#2DD4BF", tilt: "sm:-rotate-[0.55deg]" },
 };
 
 export const HomePage: React.FC<HomePageProps> = ({
