@@ -1,16 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  ChevronLeft,
-  ChevronRight,
-  FastForward,
-  Home,
-  Menu,
-  Moon,
-  Pause,
-  Play,
-  RotateCcw,
-  Sun,
-} from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, FastForward, Home, Moon, Pause, Play, RotateCcw, Sun } from "lucide-react";
 import {
   BFS_CODE_LINES,
   BFS_PRESETS,
@@ -98,7 +87,7 @@ import {
   buildDiamondTrace,
 } from "./algorithms/mergeSort";
 import { LL_CODE_LINES, LL_STEPS } from "./algorithms/reverseLinkedList";
-import { AlgorithmMeta, VisualizerId } from "./algorithms/types";
+import { AlgorithmMeta, TopicId, TopicMeta, VisualizerId } from "./algorithms/types";
 import { BfsStage } from "./components/BfsStage";
 import { BstStage } from "./components/BstStage";
 import { BuildHeapStage } from "./components/BuildHeapStage";
@@ -113,7 +102,82 @@ import { MergeSortStage } from "./components/MergeSortStage";
 import { PriorityQueueStage } from "./components/PriorityQueueStage";
 import { PseudocodePanel } from "./components/PseudocodePanel";
 import { QuickSortStage } from "./components/QuickSortStage";
-import { SidebarDrawer } from "./components/SidebarDrawer";
+import { GuideDrawer } from "./components/GuideDrawer";
+
+const TOPIC_LIST: TopicMeta[] = [
+  {
+    id: "sorting",
+    title: "Sorting",
+    description:
+      "Compare sorting strategies side by side: shifting elements in Insertion Sort, Divide & Conquer in Merge/Quick Sort, and Heapsort.",
+    previewId: "quick-sort",
+    accentBg: "#FBBF24",
+    tilt: "sm:-rotate-[0.75deg]",
+  },
+  {
+    id: "divide-conquer",
+    title: "Divide & Conquer",
+    description:
+      "Split arrays recursively into smaller subproblems, solve each piece, and combine them with Merge Sort and Quick Sort.",
+    previewId: "merge-sort",
+    accentBg: "#7CA8FF",
+    tilt: "sm:rotate-[0.65deg]",
+  },
+  {
+    id: "heap",
+    title: "Heap",
+    description:
+      "Visualize binary tree and 1-based array heaps: Min/Max-Heapify, O(n) Build-Heap, add/remove nodes, and Heapsort.",
+    previewId: "build-heap",
+    accentBg: "#58D68D",
+    tilt: "sm:-rotate-[0.6deg]",
+  },
+  {
+    id: "priority-queue",
+    title: "Priority Queue",
+    description:
+      "Step through O(log n) binary-heap priority queue operations: Extract-Max, Increase-Key, and dynamic insert/extract.",
+    previewId: "extract-max",
+    accentBg: "#38BDF8",
+    tilt: "sm:rotate-[0.7deg]",
+  },
+  {
+    id: "bfs",
+    title: "BFS",
+    description:
+      "Breadth-First Search: explore graphs layer by layer from a source vertex using a color-coded FIFO queue.",
+    previewId: "bfs",
+    accentBg: "#63E2E0",
+    tilt: "sm:-rotate-[0.8deg]",
+  },
+  {
+    id: "dfs",
+    title: "DFS",
+    description:
+      "Depth-First Search: dive deep along branches via recursion with discovery/finishing times (d / f) and a live call stack.",
+    previewId: "dfs",
+    accentBg: "#F249A6",
+    tilt: "sm:rotate-[0.65deg]",
+  },
+  {
+    id: "bst",
+    title: "Binary Search Tree",
+    description:
+      "Master pointer rewiring in ordered binary trees across all five CLRS TREE_DELETE cases and successor swaps.",
+    previewId: "bst",
+    accentBg: "#FF8A1F",
+    tilt: "sm:-rotate-[0.55deg]",
+  },
+  {
+    id: "linked-list",
+    title: "Singly Linked List",
+    description:
+      "Trace recursive call-stack unwinding and pointer reversal on a singly linked list in place.",
+    previewId: "reverse-ll",
+    accentBg: "#FFD21E",
+    tilt: "sm:rotate-[0.75deg]",
+  },
+];
 
 const ALGORITHM_LIST: AlgorithmMeta[] = [
   {
@@ -123,7 +187,8 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
     description:
       "Explores a graph level by level from a source vertex using a color-coded FIFO queue to find shortest path distances.",
     complexity: "Θ(V + E)",
-    tag: "Graph",
+    tag: "BFS",
+    topics: ["bfs"],
     codeTitle: "CLRS BFS Pseudocode",
     codeSub: "18 Lines",
     codeLines: BFS_CODE_LINES,
@@ -137,7 +202,8 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
     description:
       "Dives deep along each branch via recursion, tracking White, Green, and Red states, call stack frames, and discovery/finishing times (d / f).",
     complexity: "Θ(V + E)",
-    tag: "Graph",
+    tag: "DFS",
+    topics: ["dfs"],
     codeTitle: "CLRS DFS & DFS-VISIT",
     codeSub: "17 Lines",
     codeLines: DFS_CODE_LINES,
@@ -152,6 +218,7 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
       "Fixes a single min-heap violation at index i by letting A[i] float down to its smallest child across both the binary tree and 1-based array.",
     complexity: "O(log n)",
     tag: "Heap",
+    topics: ["heap"],
     codeTitle: "CLRS MIN-HEAPIFY(A, i)",
     codeSub: "10 Lines",
     codeLines: MIN_HEAPIFY_CODE_LINES,
@@ -167,6 +234,7 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
       "Restores the max-heap property when A[i] is smaller than its children by sinking A[i] toward the largest child in tree and array views.",
     complexity: "O(log n)",
     tag: "Heap",
+    topics: ["heap"],
     codeTitle: "CLRS MAX-HEAPIFY(A, i)",
     codeSub: "10 Lines",
     codeLines: MAX_HEAPIFY_CODE_LINES,
@@ -182,6 +250,7 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
       "Turns any unsorted array into a Max-Heap or Min-Heap bottom-up from ⌊n/2⌋ down to 1, skipping leaf nodes that are already valid.",
     complexity: "O(n)",
     tag: "Heap",
+    topics: ["heap"],
     codeTitle: "CLRS BUILD-MAX-HEAP(A)",
     codeSub: "3 Lines · Toggle Max/Min",
     codeLines: getBuildHeapCodeLines("max"),
@@ -197,6 +266,7 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
       "Add a new node and bubble it up via PARENT(i), or remove the root by moving the last leaf to A[1] and sifting down.",
     complexity: "O(log n)",
     tag: "Heap",
+    topics: ["heap", "priority-queue"],
     codeTitle: "HEAP-INSERT(A, key)",
     codeSub: "5–6 Lines · Interactive",
     codeLines: getHeapOpsCodeLines("max", "insert"),
@@ -212,6 +282,7 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
       "Removes and returns the maximum element A[1] from a Max-Heap, moves A[heap-size] to root, and calls MAX-HEAPIFY(A, 1).",
     complexity: "O(log n)",
     tag: "Priority Queue",
+    topics: ["priority-queue", "heap"],
     codeTitle: "CLRS HEAP-EXTRACT-MAX(A)",
     codeSub: "7 Lines",
     codeLines: EXTRACT_MAX_CODE_LINES,
@@ -227,6 +298,7 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
       "Raises the priority of node A[i] to key (checking key ≥ A[i]) and bubbles it upward via PARENT(i) swaps until the Max-Heap holds.",
     complexity: "O(log n)",
     tag: "Priority Queue",
+    topics: ["priority-queue", "heap"],
     codeTitle: "CLRS HEAP-INCREASE-KEY(A, i, key)",
     codeSub: "6 Lines",
     codeLines: INCREASE_KEY_CODE_LINES,
@@ -242,6 +314,7 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
       "Builds a Max-Heap bottom-up, then repeatedly swaps the max root A[1] with the heap tail, shrinks heap_size, and runs Heapify(A, 1).",
     complexity: "O(n log n)",
     tag: "Sorting",
+    topics: ["sorting", "heap"],
     codeTitle: "Heapsort(A) Pseudocode",
     codeSub: "5 Steps · In-Place",
     codeLines: HEAPSORT_CODE_LINES,
@@ -256,7 +329,8 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
     description:
       "Steps through all five CLRS TREE_DELETE pointer rewiring cases—leaf, single child, immediate successor, and deep successor.",
     complexity: "O(h)",
-    tag: "Tree",
+    tag: "BST",
+    topics: ["bst"],
     codeTitle: "TREE_DELETE Pseudocode",
     codeSub: "13 Lines · All Cases",
     codeLines: BST_CODE_LINES,
@@ -272,6 +346,7 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
       "Visualizes recursive stack unwinding and pointer rewiring as each node flips its next link to reverse a linked list in place.",
     complexity: "O(n)",
     tag: "Linked List",
+    topics: ["linked-list"],
     codeTitle: "Recursive C++ Implementation",
     codeSub: "5 Lines",
     codeLines: LL_CODE_LINES,
@@ -286,6 +361,7 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
       "Animates the top-down array split phase and bottom-up sorted merge comparisons across a full diamond recursion tree.",
     complexity: "Θ(n log n)",
     tag: "Sorting",
+    topics: ["sorting", "divide-conquer"],
     codeTitle: "CLRS MERGE-SORT & MERGE",
     codeSub: "11 Lines",
     codeLines: MS_CODE_LINES,
@@ -300,6 +376,7 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
       "Lifts each key = A[i], shifts larger sorted items rightward while j > 0 and A[j] > key, and drops key into its sorted spot.",
     complexity: "Θ(n²)",
     tag: "Sorting",
+    topics: ["sorting"],
     codeTitle: "CLRS INSERTION-SORT(A, n)",
     codeSub: "8 Lines",
     codeLines: INSERTION_CODE_LINES,
@@ -315,6 +392,7 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
       "Picks pivot x = A[r], partitions elements into ≤ x and > x regions, locks pivot q in place, and recurses on both halves.",
     complexity: "Θ(n log n)",
     tag: "Sorting",
+    topics: ["sorting", "divide-conquer"],
     codeTitle: "QUICKSORT & PARTITION",
     codeSub: "12 Lines · In-Place",
     codeLines: QUICK_SORT_CODE_LINES,
@@ -325,8 +403,9 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
 ];
 
 export default function App() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [activeView, setActiveView] = useState<"home" | "visualizer">("home");
+  const [expandedTopicId, setExpandedTopicId] = useState<TopicId | null>(null);
   const [activeId, setActiveId] = useState<VisualizerId>("bfs");
   const [isPlaying, setIsPlaying] = useState(false);
   const [playDelayMs, setPlayDelayMs] = useState(700);
@@ -1143,7 +1222,7 @@ export default function App() {
 
       if (e.code === "Escape") {
         e.preventDefault();
-        setSidebarOpen((o) => !o);
+        setGuideOpen((o) => !o);
         return;
       }
 
@@ -1214,24 +1293,20 @@ export default function App() {
     setActiveView("home");
   }, [stopPlayback]);
 
+  const toggleTopic = useCallback((topicId: TopicId) => {
+    setExpandedTopicId((prev) => (prev === topicId ? null : topicId));
+  }, []);
+
   return (
     <div
       className="w-screen h-dvh flex flex-col overflow-hidden"
       style={{ background: "var(--bg)", color: "var(--ink)" }}
     >
-      <SidebarDrawer
-        open={sidebarOpen}
-        isHome={activeView === "home"}
-        activeId={activeId}
-        items={ALGORITHM_LIST}
-        onHome={goHome}
-        onSelect={openVisualizer}
-        onClose={() => setSidebarOpen(false)}
-      />
+      <GuideDrawer open={guideOpen} onClose={() => setGuideOpen(false)} />
 
       {/* SLIM TOP BAR (HARNESS LEADERBOARD WARM PAPER + INK) */}
       <header
-        className="h-[44px] lg:h-[48px] shrink-0 border-b-2 px-2 lg:px-3.5 flex items-center justify-between gap-2 lg:gap-3"
+        className="h-[46px] lg:h-[50px] shrink-0 border-b-2 px-2 lg:px-3.5 flex items-center justify-between gap-2 lg:gap-3"
         style={{
           background: "var(--topbar)",
           borderColor: "var(--edge)",
@@ -1240,20 +1315,20 @@ export default function App() {
       >
         <div className="flex items-center gap-1.5 lg:gap-2.5 min-w-0">
           <button
-            onClick={() => setSidebarOpen(true)}
-            className="hlb-chip text-[11px] lg:text-xs font-semibold px-2.5 py-1 lg:px-3 lg:py-1 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
-            title="Open Algorithms menu (Esc)"
+            onClick={() => setGuideOpen(true)}
+            className="hlb-chip text-xs lg:text-[13px] font-semibold px-2.5 py-1 lg:px-3 lg:py-1 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+            title="Open CS Cheat Sheet & Shortcuts (Esc)"
           >
-            <Menu className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Algorithms</span>
+            <BookOpen className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Cheat Sheet</span>
           </button>
 
           {activeView === "visualizer" && (
             <button
               onClick={goHome}
               className="hlb-chip text-[11px] lg:text-xs font-semibold px-2 py-1 lg:px-2.5 lg:py-1 inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
-              title="Back to Homepage"
-              aria-label="Back to Homepage"
+              title="Back to Topics Homepage"
+              aria-label="Back to Topics Homepage"
             >
               <Home className="w-3.5 h-3.5" />
               <span className="hidden md:inline">Home</span>
@@ -1340,7 +1415,13 @@ export default function App() {
       </header>
 
       {activeView === "home" ? (
-        <HomePage items={ALGORITHM_LIST} onSelect={openVisualizer} />
+        <HomePage
+          topics={TOPIC_LIST}
+          items={ALGORITHM_LIST}
+          expandedTopicId={expandedTopicId}
+          onToggleTopic={toggleTopic}
+          onSelectAlgorithm={openVisualizer}
+        />
       ) : (
         /* WORKSPACE: SIDE-BY-SIDE ON HORIZONTAL (LANDSCAPE) SCREENS, STACKED ON VERTICAL (PORTRAIT) SCREENS */
         <main className="flex-1 min-h-0 flex flex-col landscape:grid landscape:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-2 lg:gap-3 p-2 lg:p-3">

@@ -58,8 +58,8 @@
   --violet: #A78BFA;
   --violet-soft: rgba(167, 139, 250, 0.18);
 
-  --edge: #78746B;
-  --shadow: #0E0D0B;
+  --edge: #8A8478;
+  --shadow: rgba(248, 245, 238, 0.22);
   --topbar: rgba(29, 28, 25, 0.92);
   --hover: #312F2B;
   --on-yellow: #232323;
@@ -211,11 +211,41 @@ body,
   transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease;
 }
 
+.topic-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms ease;
+}
+
+.topic-collapse[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.topic-collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.topic-collapse-content {
+  transform: translateY(-8px);
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.topic-collapse[data-open="true"] .topic-collapse-content {
+  transform: translateY(0);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .edge-inspect-animated {
     animation: none;
   }
-  .bst-node-transition {
+  .bst-node-transition,
+  .topic-collapse,
+  .topic-collapse-content {
     transition: none;
   }
 }

@@ -14,6 +14,25 @@ export type VisualizerId =
   | "insertion-sort"
   | "quick-sort";
 
+export type TopicId =
+  | "sorting"
+  | "divide-conquer"
+  | "heap"
+  | "priority-queue"
+  | "bfs"
+  | "dfs"
+  | "bst"
+  | "linked-list";
+
+export interface TopicMeta {
+  id: TopicId;
+  title: string;
+  description: string;
+  previewId: VisualizerId;
+  accentBg: string;
+  tilt: string;
+}
+
 export interface CodeLine {
   num: number | "";
   html: string;
@@ -31,6 +50,7 @@ export interface AlgorithmMeta {
   description: string;
   complexity: string;
   tag: string;
+  topics: TopicId[];
   codeTitle: string;
   codeSub: string;
   codeLines: CodeLine[];
