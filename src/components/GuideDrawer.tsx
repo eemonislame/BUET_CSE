@@ -215,6 +215,154 @@ const ALGO_NOTES: Record<VisualizerId, AlgoSidebarNote> = {
       "<code>OPT(i−1, w)</code> &nbsp;if <code>w<sub>i</sub> &gt; w</code><br/>" +
       "<code>max { OPT(i−1, w), v<sub>i</sub> + OPT(i−1, w − w<sub>i</sub>) }</code> &nbsp;otherwise",
   },
+  "activity-selection": {
+    quickSummary:
+      "Sort all activities from earliest finish time to latest. Always pick the first activity—since it finishes soonest, it leaves the most time for everything else—then scan left to right, picking the next activity whenever its start time is at or after the finish time of the last activity you picked.",
+    complexity: { best: "O(n log n)", avg: "O(n log n)", worst: "O(n log n)", space: "O(n)" },
+    highlights: [
+      "<strong>Greedy Choice:</strong> sorting by <code>f₁ ≤ f₂ ≤ … ≤ fₙ</code> ensures <code>a₁</code> always belongs to an optimal compatible set.",
+      "Track <code>last_finish</code> of the most recently picked activity; accept <code>aᵢ</code> iff <code>sᵢ ≥ last_finish</code>.",
+      "Sorting takes <code>O(n log n)</code>, and the single greedy scan takes only <code>O(n)</code>.",
+    ],
+    referenceHtml:
+      "<strong>Compatibility Rule:</strong><br/>" +
+      "Two activities <code>[sᵢ, fᵢ)</code> and <code>[sⱼ, fⱼ)</code> do not overlap if <code>sᵢ ≥ fⱼ</code> (or <code>sⱼ ≥ fᵢ</code>).<br/>" +
+      "<em>If input is already sorted by finish time, total runtime drops to <code>Θ(n)</code>.</em>",
+  },
+  dijkstra: {
+    quickSummary:
+      "Start the source vertex at distance 0 and every other vertex at infinity. Put all vertices into a min-priority queue. Repeatedly greedily extract the unsettled vertex u with the smallest distance u.d, lock it into settled set S, and relax every outgoing edge (u, v): if going through u gives a shorter path (u.d + w(u, v) < v.d), update v.d and set predecessor v.π = u.",
+    complexity: {
+      best: "O((V + E) log V)",
+      avg: "O((V + E) log V)",
+      worst: "O((V + E) log V)",
+      space: "O(V)",
+    },
+    highlights: [
+      "<strong>Greedy Choice:</strong> extracting <code>u = EXTRACT-MIN(Q)</code> guarantees <code>u.d</code> is final (assuming non-negative weights <code>w &ge; 0</code>).",
+      "<strong>Edge Relaxation:</strong> test whether reaching <code>v</code> via <code>u</code> beats the best known distance <code>v.d</code>.",
+      "Predecessor pointers <code>v.&pi; = u</code> trace the shortest-path tree backward to source <code>s</code>.",
+    ],
+    referenceHtml:
+      "<strong>Relaxation Update:</strong><br/>" +
+      "<code>v.d = min(v.d, u.d + w(u, v))</code><br/>" +
+      "<em>If improved, update <code>v.d</code>, set <code>v.&pi; = u</code>, and run <code>DECREASE-KEY(Q, v, v.d)</code>.</em>",
+  },
+  "prim-mst": {
+    quickSummary:
+      "Pick any root vertex r and set r.key = 0 while every other vertex starts at infinity. Repeatedly greedily extract the non-tree vertex u with the smallest key (the cheapest edge crossing from the growing MST), add edge (u.π, u) to the MST, and scan u's non-tree neighbors: whenever w(u, v) < v.key, update v.π = u and decrease v.key.",
+    complexity: {
+      best: "O(E log V)",
+      avg: "O(E log V)",
+      worst: "O(E log V)",
+      space: "O(V)",
+    },
+    highlights: [
+      "<strong>Goal (MST):</strong> connect all vertices of an undirected weighted graph with minimum total edge weight using <code>|V| − 1</code> edges.",
+      "<strong>Cut Property (Greedy):</strong> extracting <code>u = EXTRACT-MIN(Q)</code> picks the lightest edge crossing between the MST and <code>Q</code>.",
+      "Only update neighbors still in <code>Q</code> (<code>v ∈ Q</code>) so MST edges never create cycles.",
+    ],
+    referenceHtml:
+      "<strong>Prim's Key Update (MST):</strong><br/>" +
+      "If <code>v &isin; Q</code> and <code>w(u, v) &lt; v.key</code>:<br/>" +
+      "<code>v.&pi; = u</code>, <code>v.key = w(u, v)</code>, <code>DECREASE-KEY(Q, v, w(u, v))</code>.",
+  },
+  "kruskal-mst": {
+    quickSummary:
+      "Put every vertex into its own singleton set (MAKE-SET) and sort all edges from lightest to heaviest. Scan the sorted edges one by one: if edge (u, v) connects two different components (FIND-SET(u) ≠ FIND-SET(v)), add it to the MST A and merge them (UNION); if both endpoints are already in the same component, skip it because adding it would create a cycle.",
+    complexity: {
+      best: "O(E log E)",
+      avg: "O(E log E)",
+      worst: "O(E log E)",
+      space: "O(V + E)",
+    },
+    highlights: [
+      "<strong>Goal (MST):</strong> build a Minimum Spanning Tree forest-by-forest until all vertices belong to one tree of <code>|V| − 1</code> edges.",
+      "<strong>Greedy Edge Order:</strong> sort all edges once by ascending weight (<code>w₁ ≤ w₂ ≤ … ≤ w_E</code>).",
+      "<strong>Cycle Prevention:</strong> <code>FIND-SET(u) &ne; FIND-SET(v)</code> ensures edge <code>(u, v)</code> joins two disjoint trees before calling <code>UNION(u, v)</code>.",
+    ],
+    referenceHtml:
+      "<strong>Kruskal's Safe-Edge Rule (MST):</strong><br/>" +
+      "Test sorted edges in ascending <code>w</code>:<br/>" +
+      "Accept iff <code>FIND-SET(u) &ne; FIND-SET(v)</code>, then <code>A = A &cup; {(u, v)}</code> and <code>UNION(u, v)</code>.",
+  },
+  "counting-sort": {
+    quickSummary:
+      "Count how many times each integer 0..k appears in array C, turn C into running prefix sums so C[v] holds the ending position of v, then walk A backwards from right to left placing each element into B[C[A[j]]] and subtracting 1 from C[A[j]] so duplicates sit safely side by side.",
+    complexity: {
+      best: "Θ(n + k)",
+      avg: "Θ(n + k)",
+      worst: "Θ(n + k)",
+      space: "Θ(n + k)",
+    },
+    highlights: [
+      "<strong>Non-Comparison Sort:</strong> uses values directly as array indices instead of comparing pairs.",
+      "<strong>Prefix Sums:</strong> turning counts into cumulative sums tells each value <code>v</code> its exact final slot.",
+      "<strong>Stable:</strong> scanning <code>j = n downto 1</code> and decrementing <code>C[A[j]]</code> keeps equal keys in original order.",
+    ],
+    referenceHtml:
+      "<strong>Counting Sort Phases:</strong><br/>" +
+      "1) Count frequency in <code>C[0..k]</code>.<br/>" +
+      "2) Prefix sum: <code>C[i] += C[i−1]</code>.<br/>" +
+      "3) Place backwards: <code>B[C[A[j]]] = A[j]</code>, <code>C[A[j]]−−</code>.",
+  },
+  "radix-sort": {
+    quickSummary:
+      "Sort multi-digit integers one digit column at a time from the rightmost (Ones) digit to the leftmost (Most Significant) digit. Each pass distributes numbers into buckets 0..9 in order and collects them back; because every pass is stable, ties from earlier digits stay correctly ordered.",
+    complexity: {
+      best: "Θ(d(n + k))",
+      avg: "Θ(d(n + k))",
+      worst: "Θ(d(n + k))",
+      space: "Θ(n + k)",
+    },
+    highlights: [
+      "<strong>LSD First:</strong> sort Ones (10⁰), then Tens (10¹), up to digit <code>d</code>.",
+      "<strong>Stability Required:</strong> each digit pass must preserve relative order of ties (e.g., Counting Sort).",
+      "For fixed digit count <code>d</code> and base <code>k = 10</code>, runs in linear <code>Θ(n)</code> time.",
+    ],
+    referenceHtml:
+      "<strong>Digit Extraction:</strong><br/>" +
+      "On pass <code>p</code> (1-based from right): <code>digit = ⌊x / 10<sup>p−1</sup>⌋ mod 10</code>.<br/>" +
+      "<em>Place into bucket <code>0..9</code> preserving left-to-right order.</em>",
+  },
+  "bucket-sort": {
+    quickSummary:
+      "Divide the range [0, 1) into n equal buckets B[0..n−1]. Drop every number A[i] into bucket ⌊n · A[i]⌋, sort each individual bucket with Insertion Sort, and concatenate all buckets from B[0] to B[n−1].",
+    complexity: {
+      best: "Θ(n)",
+      avg: "Θ(n)",
+      worst: "Θ(n²)",
+      space: "Θ(n)",
+    },
+    highlights: [
+      "<strong>Scatter Rule:</strong> map input <code>A[i] ∈ [0, 1)</code> to bucket <code>⌊n · A[i]⌋</code>.",
+      "<strong>Local Sort:</strong> when inputs are uniformly spread, each bucket holds ~1 item so Insertion Sort finishes in <code>O(1)</code> expected time.",
+      "Worst case <code>Θ(n²)</code> occurs only if all elements fall into one bucket.",
+    ],
+    referenceHtml:
+      "<strong>Bucket Mapping:</strong><br/>" +
+      "<code>index = ⌊n · A[i]⌋</code> for <code>A[i] ∈ [0, 1)</code>.<br/>" +
+      "<em>Sort each <code>B[i]</code> locally, then concatenate <code>B[0]…B[n−1]</code>.</em>",
+  },
+  "comparison-sort": {
+    quickSummary:
+      "Sorts items using only pairwise comparisons (≤ vs >) via an easy adjacent-compare/swap loop. Tracing every comparison forms a binary Decision Tree whose n! permutation leaves force height h ≥ log₂(n!) = Ω(n log n).",
+    complexity: {
+      best: "Ω(n)",
+      avg: "Ω(n log n)",
+      worst: "Ω(n log n)",
+      space: "O(1)",
+    },
+    highlights: [
+      "<strong>Decision Tree Model:</strong> internal nodes test <code>aᵢ : aⱼ</code> (Left for <code>≤</code>, Right for <code>&gt;</code>); leaves hold the <code>n!</code> sorted permutations.",
+      "<strong>Lower Bound Proof:</strong> a binary tree of height <code>h</code> has at most <code>2<sup>h</sup></code> leaves, so <code>2<sup>h</sup> ≥ n! ⇒ h ≥ ⌈log₂(n!)⌉ = Ω(n log n)</code>.",
+      "<strong>Contrast:</strong> Insertion, Merge, Quick, and Heapsort obey this <code>Ω(n log n)</code> limit; Counting, Radix, and Bucket bypass it without element comparisons.",
+    ],
+    referenceHtml:
+      "<strong>Lower Bound Proof:</strong><br/>" +
+      "<code>2<sup>h</sup> ≥ n! ≥ (n / 2)<sup>n/2</sup></code><br/>" +
+      "<code>⇒ h ≥ log₂(n!) = Ω(n log n)</code> comparisons.",
+  },
 };
 
 const COMPLEXITY_CHEATSHEET = [
@@ -222,10 +370,18 @@ const COMPLEXITY_CHEATSHEET = [
   { name: "Merge Sort", best: "Θ(n log n)", avg: "Θ(n log n)", worst: "Θ(n log n)", space: "O(n)" },
   { name: "Quick Sort", best: "Θ(n log n)", avg: "Θ(n log n)", worst: "Θ(n²)", space: "O(log n)" },
   { name: "Heapsort", best: "O(n log n)", avg: "O(n log n)", worst: "O(n log n)", space: "O(1)" },
+  { name: "Counting Sort", best: "Θ(n+k)", avg: "Θ(n+k)", worst: "Θ(n+k)", space: "Θ(n+k)" },
+  { name: "Radix Sort", best: "Θ(d(n+k))", avg: "Θ(d(n+k))", worst: "Θ(d(n+k))", space: "Θ(n+k)" },
+  { name: "Bucket Sort", best: "Θ(n)", avg: "Θ(n)", worst: "Θ(n²)", space: "Θ(n)" },
+  { name: "Comparison Sort (Tree)", best: "Ω(n)", avg: "Ω(n log n)", worst: "Ω(n log n)", space: "O(1)" },
   { name: "Matrix Chain (DP)", best: "Θ(n³)", avg: "Θ(n³)", worst: "Θ(n³)", space: "O(n²)" },
   { name: "LCS (DP)", best: "Θ(m·n)", avg: "Θ(m·n)", worst: "Θ(m·n)", space: "Θ(m·n)" },
   { name: "Sequence Align (DP)", best: "Θ(m·n)", avg: "Θ(m·n)", worst: "Θ(m·n)", space: "Θ(m·n)" },
   { name: "0-1 Knapsack (DP)", best: "Θ(n·W)", avg: "Θ(n·W)", worst: "Θ(n·W)", space: "Θ(n·W)" },
+  { name: "Activity Selection (Greedy)", best: "O(n log n)", avg: "O(n log n)", worst: "O(n log n)", space: "O(n)" },
+  { name: "Dijkstra (Greedy)", best: "O((V+E) log V)", avg: "O((V+E) log V)", worst: "O((V+E) log V)", space: "O(V)" },
+  { name: "Prim's MST (Greedy)", best: "O(E log V)", avg: "O(E log V)", worst: "O(E log V)", space: "O(V)" },
+  { name: "Kruskal's MST (Greedy)", best: "O(E log E)", avg: "O(E log E)", worst: "O(E log E)", space: "O(V+E)" },
   { name: "Build Heap", best: "O(n)", avg: "O(n)", worst: "O(n)", space: "O(1)" },
   { name: "Heapify / PQ Ops", best: "O(1)", avg: "O(log n)", worst: "O(log n)", space: "O(1)" },
   { name: "BFS / DFS", best: "Θ(V + E)", avg: "Θ(V + E)", worst: "Θ(V + E)", space: "O(V)" },

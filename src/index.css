@@ -190,6 +190,18 @@ body,
   font-weight: 700;
 }
 
+.code-line-comment {
+  color: var(--muted);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.code-line-active .code-line-comment {
+  color: var(--on-yellow-soft);
+  font-style: italic;
+  font-weight: 500;
+}
+
 .explanation-rich code {
   font-family: var(--mono);
   font-size: 0.85em;

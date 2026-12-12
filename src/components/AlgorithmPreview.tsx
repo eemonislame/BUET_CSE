@@ -1716,6 +1716,603 @@ export const AlgorithmPreview: React.FC<AlgorithmPreviewProps> = ({ id }) => {
     );
   }
 
+  if (id === "activity-selection") {
+    const bars = [
+      { y: 20, x: 24, w: 62, picked: true, label: "a₁" },
+      { y: 44, x: 54, w: 58, picked: false, label: "a₂" },
+      { y: 68, x: 14, w: 94, picked: false, label: "a₃" },
+      { y: 92, x: 90, w: 56, picked: true, label: "a₄" },
+      { y: 116, x: 114, w: 72, picked: false, label: "a₅" },
+      { y: 140, x: 150, w: 68, picked: true, label: "a₆" },
+    ];
+    return (
+      <svg
+        viewBox="0 0 280 165"
+        className="w-full h-full pointer-events-none select-none"
+        aria-hidden="true"
+      >
+        {/* Vertical finish-time gridlines */}
+        {[86, 146, 218].map((gx, i) => (
+          <line
+            key={`gx-${i}`}
+            x1={gx}
+            y1="14"
+            x2={gx}
+            y2="156"
+            stroke="var(--blue)"
+            strokeWidth="1.3"
+            strokeDasharray="3 3"
+            opacity="0.55"
+          />
+        ))}
+        {/* Activity intervals */}
+        {bars.map((b, idx) => (
+          <g key={`act-${idx}`}>
+            <rect
+              x={b.x}
+              y={b.y}
+              width={b.w}
+              height="16"
+              rx="4"
+              fill={b.picked ? "var(--mint)" : "var(--hover)"}
+              stroke={b.picked ? "var(--green)" : "var(--muted)"}
+              strokeWidth={b.picked ? "1.8" : "1.2"}
+              opacity={b.picked ? 1 : 0.68}
+            />
+            <text
+              x={b.x + b.w / 2}
+              y={b.y + 8}
+              textAnchor="middle"
+              dominantBaseline="central"
+              className="font-mono-tabular"
+              fontSize="8.5"
+              fontWeight="800"
+              fill="var(--ink)"
+              opacity={b.picked ? 1 : 0.7}
+            >
+              {b.label}
+            </text>
+          </g>
+        ))}
+      </svg>
+    );
+  }
+
+  if (id === "dijkstra") {
+    const nodes = [
+      { id: "s", x: 52, y: 84, d: "0", settled: true },
+      { id: "t", x: 140, y: 40, d: "8", settled: false },
+      { id: "y", x: 140, y: 126, d: "5", settled: true },
+      { id: "x", x: 228, y: 40, d: "9", settled: false },
+      { id: "z", x: 228, y: 126, d: "7", settled: false },
+    ];
+    const edges = [
+      { x1: 52, y1: 84, x2: 140, y2: 40, w: "10", tree: false },
+      { x1: 52, y1: 84, x2: 140, y2: 126, w: "5", tree: true },
+      { x1: 140, y1: 126, x2: 140, y2: 40, w: "3", tree: true },
+      { x1: 140, y1: 40, x2: 228, y2: 40, w: "1", tree: false },
+      { x1: 140, y1: 126, x2: 228, y2: 126, w: "2", tree: true },
+      { x1: 228, y1: 40, x2: 228, y2: 126, w: "4", tree: false },
+    ];
+    return (
+      <svg
+        viewBox="0 0 280 165"
+        className="w-full h-full pointer-events-none select-none"
+        aria-hidden="true"
+      >
+        <defs>
+          <marker
+            id="pv-dij-arrow"
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="5.5"
+            markerHeight="5.5"
+            orient="auto"
+          >
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--edge-soft)" />
+          </marker>
+          <marker
+            id="pv-dij-arrow-tree"
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="5.5"
+            markerHeight="5.5"
+            orient="auto"
+          >
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--green)" />
+          </marker>
+        </defs>
+        {edges.map((e, idx) => {
+          const dx = e.x2 - e.x1;
+          const dy = e.y2 - e.y1;
+          const dist = Math.hypot(dx, dy) || 1;
+          const sx = e.x1 + (dx / dist) * 18;
+          const sy = e.y1 + (dy / dist) * 18;
+          const ex = e.x2 - (dx / dist) * 18;
+          const ey = e.y2 - (dy / dist) * 18;
+          const mx = (e.x1 + e.x2) / 2;
+          const my = (e.y1 + e.y2) / 2;
+          return (
+            <g key={`de-${idx}`}>
+              <line
+                x1={sx}
+                y1={sy}
+                x2={ex}
+                y2={ey}
+                stroke={e.tree ? "var(--green)" : "var(--edge-soft)"}
+                strokeWidth={e.tree ? "2.6" : "1.8"}
+                markerEnd={
+                  e.tree ? "url(#pv-dij-arrow-tree)" : "url(#pv-dij-arrow)"
+                }
+              />
+              <rect
+                x={mx - 9}
+                y={my - 8}
+                width="18"
+                height="15"
+                rx="3"
+                fill="var(--surface)"
+                stroke={e.tree ? "var(--green)" : "var(--edge-soft)"}
+                strokeWidth="1.2"
+              />
+              <text
+                x={mx}
+                y={my - 0.5}
+                textAnchor="middle"
+                dominantBaseline="central"
+                className="font-mono-tabular"
+                fontSize="8.5"
+                fontWeight="800"
+                fill="var(--ink)"
+              >
+                {e.w}
+              </text>
+            </g>
+          );
+        })}
+        {nodes.map((n) => (
+          <g key={`dn-${n.id}`}>
+            <circle
+              cx={n.x}
+              cy={n.y}
+              r="16"
+              fill={n.settled ? "var(--mint)" : "var(--orange-soft)"}
+              stroke={n.settled ? "var(--green)" : "var(--orange)"}
+              strokeWidth="2.2"
+            />
+            <text
+              x={n.x}
+              y={n.y - 3}
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontSize="11"
+              fontWeight="800"
+              fill="var(--ink)"
+            >
+              {n.id}
+            </text>
+            <text
+              x={n.x}
+              y={n.y + 8}
+              textAnchor="middle"
+              dominantBaseline="central"
+              className="font-mono-tabular"
+              fontSize="7.5"
+              fontWeight="800"
+              fill="var(--muted)"
+            >
+              d={n.d}
+            </text>
+          </g>
+        ))}
+      </svg>
+    );
+  }
+
+  if (id === "prim-mst") {
+    const nodes = [
+      { id: "a", x: 52, y: 84, k: "0", tree: true },
+      { id: "b", x: 140, y: 38, k: "4", tree: true },
+      { id: "f", x: 140, y: 128, k: "8", tree: true },
+      { id: "c", x: 228, y: 38, k: "2", tree: false },
+      { id: "e", x: 228, y: 128, k: "6", tree: false },
+    ];
+    const edges = [
+      { x1: 52, y1: 84, x2: 140, y2: 38, w: "4", mst: true, cand: false },
+      { x1: 52, y1: 84, x2: 140, y2: 128, w: "8", mst: true, cand: false },
+      { x1: 140, y1: 38, x2: 140, y2: 128, w: "11", mst: false, cand: false },
+      { x1: 140, y1: 38, x2: 228, y2: 38, w: "9", mst: false, cand: false },
+      { x1: 140, y1: 128, x2: 228, y2: 38, w: "2", mst: false, cand: true },
+      { x1: 140, y1: 128, x2: 228, y2: 128, w: "6", mst: false, cand: false },
+    ];
+    return (
+      <svg
+        viewBox="0 0 280 165"
+        className="w-full h-full pointer-events-none select-none"
+        aria-hidden="true"
+      >
+        {edges.map((e, idx) => {
+          const mx = (e.x1 + e.x2) / 2;
+          const my = (e.y1 + e.y2) / 2;
+          return (
+            <g key={`pe-${idx}`}>
+              <line
+                x1={e.x1}
+                y1={e.y1}
+                x2={e.x2}
+                y2={e.y2}
+                stroke={
+                  e.mst
+                    ? "var(--green)"
+                    : e.cand
+                      ? "var(--orange)"
+                      : "var(--edge-soft)"
+                }
+                strokeWidth={e.mst ? "3" : e.cand ? "2.6" : "1.7"}
+                strokeDasharray={e.cand ? "4 3" : undefined}
+              />
+              <rect
+                x={mx - 9}
+                y={my - 8}
+                width="18"
+                height="15"
+                rx="3"
+                fill={e.mst ? "var(--mint)" : e.cand ? "var(--yellow)" : "var(--surface)"}
+                stroke={e.mst ? "var(--green)" : "var(--edge-soft)"}
+                strokeWidth="1.2"
+              />
+              <text
+                x={mx}
+                y={my - 0.5}
+                textAnchor="middle"
+                dominantBaseline="central"
+                className="font-mono-tabular"
+                fontSize="8.5"
+                fontWeight="800"
+                fill="var(--ink)"
+              >
+                {e.w}
+              </text>
+            </g>
+          );
+        })}
+        {nodes.map((n) => (
+          <g key={`pn-${n.id}`}>
+            <circle
+              cx={n.x}
+              cy={n.y}
+              r="16"
+              fill={n.tree ? "var(--mint)" : "var(--blue-soft)"}
+              stroke={n.tree ? "var(--green)" : "var(--blue)"}
+              strokeWidth="2.2"
+            />
+            <text
+              x={n.x}
+              y={n.y - 3}
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontSize="11"
+              fontWeight="800"
+              fill="var(--ink)"
+            >
+              {n.id}
+            </text>
+            <text
+              x={n.x}
+              y={n.y + 8}
+              textAnchor="middle"
+              dominantBaseline="central"
+              className="font-mono-tabular"
+              fontSize="7.5"
+              fontWeight="800"
+              fill="var(--muted)"
+            >
+              k={n.k}
+            </text>
+          </g>
+        ))}
+      </svg>
+    );
+  }
+
+  if (id === "kruskal-mst") {
+    const nodes = [
+      { id: "a", x: 52, y: 84, fill: "#FFE4B5", stroke: "#D97706" },
+      { id: "b", x: 140, y: 38, fill: "#FFE4B5", stroke: "#D97706" },
+      { id: "c", x: 228, y: 38, fill: "#DBEAFE", stroke: "#2563EB" },
+      { id: "f", x: 140, y: 128, fill: "#DBEAFE", stroke: "#2563EB" },
+      { id: "e", x: 228, y: 128, fill: "#DBEAFE", stroke: "#2563EB" },
+    ];
+    const edges = [
+      { x1: 52, y1: 84, x2: 140, y2: 38, w: "4", state: "mst" },
+      { x1: 140, y1: 128, x2: 228, y2: 38, w: "2", state: "mst" },
+      { x1: 228, y1: 38, x2: 228, y2: 128, w: "4", state: "mst" },
+      { x1: 140, y1: 128, x2: 228, y2: 128, w: "6", state: "cycle" },
+      { x1: 52, y1: 84, x2: 140, y2: 128, w: "8", state: "idle" },
+      { x1: 140, y1: 38, x2: 228, y2: 38, w: "9", state: "idle" },
+    ];
+    return (
+      <svg
+        viewBox="0 0 280 165"
+        className="w-full h-full pointer-events-none select-none"
+        aria-hidden="true"
+      >
+        {edges.map((e, idx) => {
+          const mx = (e.x1 + e.x2) / 2;
+          const my = (e.y1 + e.y2) / 2;
+          return (
+            <g key={`ke-${idx}`}>
+              <line
+                x1={e.x1}
+                y1={e.y1}
+                x2={e.x2}
+                y2={e.y2}
+                stroke={
+                  e.state === "mst"
+                    ? "var(--green)"
+                    : e.state === "cycle"
+                      ? "var(--red)"
+                      : "var(--edge-soft)"
+                }
+                strokeWidth={e.state === "mst" ? "3" : "1.8"}
+                strokeDasharray={e.state === "cycle" ? "4 3" : undefined}
+                opacity={e.state === "idle" ? 0.6 : 1}
+              />
+              <rect
+                x={mx - 9}
+                y={my - 8}
+                width="18"
+                height="15"
+                rx="3"
+                fill={
+                  e.state === "mst"
+                    ? "var(--mint)"
+                    : e.state === "cycle"
+                      ? "var(--red-soft)"
+                      : "var(--surface)"
+                }
+                stroke={
+                  e.state === "mst"
+                    ? "var(--green)"
+                    : e.state === "cycle"
+                      ? "var(--red)"
+                      : "var(--edge-soft)"
+                }
+                strokeWidth="1.2"
+              />
+              <text
+                x={mx}
+                y={my - 0.5}
+                textAnchor="middle"
+                dominantBaseline="central"
+                className="font-mono-tabular"
+                fontSize="8.5"
+                fontWeight="800"
+                fill={e.state === "cycle" ? "var(--red)" : "var(--ink)"}
+              >
+                {e.w}
+              </text>
+            </g>
+          );
+        })}
+        {nodes.map((n) => (
+          <g key={`kn-${n.id}`}>
+            <circle
+              cx={n.x}
+              cy={n.y}
+              r="15"
+              fill={n.fill}
+              stroke={n.stroke}
+              strokeWidth="2.2"
+            />
+            <text
+              x={n.x}
+              y={n.y}
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontSize="11.5"
+              fontWeight="800"
+              fill="#181818"
+            >
+              {n.id}
+            </text>
+          </g>
+        ))}
+      </svg>
+    );
+  }
+
+  if (id === "counting-sort") {
+    const aVals = [2, 5, 3, 0, 2, 3];
+    const cVals = [1, 1, 3, 5, 5, 6];
+    const bVals = [0, 2, 2, 3, 3, 5];
+    return (
+      <svg
+        viewBox="0 0 280 165"
+        className="w-full h-full pointer-events-none select-none"
+        aria-hidden="true"
+      >
+        <text x="26" y="29" className="font-mono-tabular" fontSize="9.5" fontWeight="800" fill="var(--orange)">A</text>
+        {aVals.map((v, i) => (
+          <g key={`ca-${i}`} transform={`translate(${44 + i * 35}, 14)`}>
+            <rect width="29" height="24" rx="5" fill={i === 2 ? "var(--orange)" : "var(--surface)"} stroke="var(--edge)" strokeWidth="1.5" />
+            <text x="14.5" y="12" textAnchor="middle" dominantBaseline="central" className="font-mono-tabular" fontSize="10.5" fontWeight="800" fill={i === 2 ? "#232323" : "var(--ink)"}>{v}</text>
+          </g>
+        ))}
+        <text x="26" y="84" className="font-mono-tabular" fontSize="9.5" fontWeight="800" fill="var(--blue)">C</text>
+        {cVals.map((v, i) => (
+          <g key={`cc-${i}`} transform={`translate(${44 + i * 35}, 68)`}>
+            <rect width="29" height="24" rx="5" fill={i === 3 ? "var(--yellow)" : "var(--blue-soft)"} stroke={i === 3 ? "var(--edge)" : "var(--blue)"} strokeWidth="1.5" />
+            <text x="14.5" y="12" textAnchor="middle" dominantBaseline="central" className="font-mono-tabular" fontSize="10.5" fontWeight="800" fill="var(--ink)">{v}</text>
+            <text x="14.5" y="33" textAnchor="middle" className="font-mono-tabular" fontSize="7.5" fontWeight="700" fill="var(--muted)">{i}</text>
+          </g>
+        ))}
+        <text x="26" y="138" className="font-mono-tabular" fontSize="9.5" fontWeight="800" fill="var(--green)">B</text>
+        {bVals.map((v, i) => (
+          <g key={`cb-${i}`} transform={`translate(${44 + i * 35}, 122)`}>
+            <rect width="29" height="24" rx="5" fill="var(--mint)" stroke="var(--green)" strokeWidth="1.5" />
+            <text x="14.5" y="12" textAnchor="middle" dominantBaseline="central" className="font-mono-tabular" fontSize="10.5" fontWeight="800" fill="var(--ink)">{v}</text>
+          </g>
+        ))}
+      </svg>
+    );
+  }
+
+  if (id === "radix-sort") {
+    const nums = ["329", "720", "436", "457", "657"];
+    const bins = [
+      { idx: "0", vals: ["720"] },
+      { idx: "6", vals: ["436"] },
+      { idx: "7", vals: ["457", "657"] },
+      { idx: "9", vals: ["329"] },
+    ];
+    return (
+      <svg
+        viewBox="0 0 280 165"
+        className="w-full h-full pointer-events-none select-none"
+        aria-hidden="true"
+      >
+        {nums.map((str, i) => {
+          const x = 14 + i * 52;
+          return (
+            <g key={`rn-${i}`} transform={`translate(${x}, 18)`}>
+              <rect width="46" height="26" rx="6" fill="var(--surface)" stroke="var(--edge)" strokeWidth="1.5" />
+              <text x="14" y="13" textAnchor="middle" dominantBaseline="central" className="font-mono-tabular" fontSize="10.5" fontWeight="700" fill="var(--ink)">
+                {str.slice(0, 2)}
+              </text>
+              <rect x="26" y="4" width="15" height="18" rx="3" fill="var(--yellow)" stroke="var(--edge)" strokeWidth="1.2" />
+              <text x="33.5" y="13" textAnchor="middle" dominantBaseline="central" className="font-mono-tabular" fontSize="10.5" fontWeight="800" fill="var(--on-yellow)">
+                {str[2]}
+              </text>
+            </g>
+          );
+        })}
+        {bins.map((b, i) => {
+          const bx = 20 + i * 62;
+          return (
+            <g key={`rb-${b.idx}`} transform={`translate(${bx}, 64)`}>
+              <rect width="54" height="84" rx="7" fill="var(--surface)" stroke="var(--blue)" strokeWidth="1.7" />
+              <rect width="54" height="20" rx="5" fill="var(--blue-soft)" stroke="var(--blue)" strokeWidth="1.4" />
+              <text x="27" y="10" textAnchor="middle" dominantBaseline="central" className="font-mono-tabular" fontSize="10" fontWeight="800" fill="var(--ink)">
+                bin {b.idx}
+              </text>
+              {b.vals.map((val, vi) => (
+                <g key={val} transform={`translate(7, ${27 + vi * 25})`}>
+                  <rect width="40" height="20" rx="4" fill="var(--mint)" stroke="var(--green)" strokeWidth="1.3" />
+                  <text x="20" y="10" textAnchor="middle" dominantBaseline="central" className="font-mono-tabular" fontSize="9.5" fontWeight="800" fill="var(--ink)">
+                    {val}
+                  </text>
+                </g>
+              ))}
+            </g>
+          );
+        })}
+      </svg>
+    );
+  }
+
+  if (id === "bucket-sort") {
+    const buckets = [
+      { label: "B[0]", items: ["0.12", "0.17"] },
+      { label: "B[1]", items: ["0.21", "0.23", "0.26"] },
+      { label: "B[2]", items: ["0.39"] },
+      { label: "B[3]", items: ["0.72", "0.78"] },
+    ];
+    return (
+      <svg
+        viewBox="0 0 280 165"
+        className="w-full h-full pointer-events-none select-none"
+        aria-hidden="true"
+      >
+        {[0.78, 0.17, 0.39, 0.26].map((v, i) => (
+          <g key={`ba-${i}`} transform={`translate(${24 + i * 60}, 14)`}>
+            <rect width="50" height="22" rx="5" fill={i === 1 ? "var(--orange)" : "var(--surface)"} stroke="var(--edge)" strokeWidth="1.5" />
+            <text x="25" y="11" textAnchor="middle" dominantBaseline="central" className="font-mono-tabular" fontSize="10" fontWeight="800" fill={i === 1 ? "#232323" : "var(--ink)"}>
+              {v.toFixed(2)}
+            </text>
+          </g>
+        ))}
+        {buckets.map((b, i) => {
+          const bx = 18 + i * 62;
+          return (
+            <g key={b.label} transform={`translate(${bx}, 52)`}>
+              <rect width="54" height="98" rx="7" fill="var(--surface)" stroke="var(--green)" strokeWidth="1.6" />
+              <rect width="54" height="20" rx="5" fill="var(--mint)" stroke="var(--green)" strokeWidth="1.4" />
+              <text x="27" y="10" textAnchor="middle" dominantBaseline="central" className="font-mono-tabular" fontSize="9.5" fontWeight="800" fill="var(--ink)">
+                {b.label}
+              </text>
+              {b.items.map((item, idx) => (
+                <g key={item} transform={`translate(6, ${26 + idx * 23})`}>
+                  <rect width="42" height="19" rx="4" fill="var(--paper)" stroke="var(--edge)" strokeWidth="1.2" />
+                  <text x="21" y="9.5" textAnchor="middle" dominantBaseline="central" className="font-mono-tabular" fontSize="9.5" fontWeight="800" fill="var(--ink)">
+                    {item}
+                  </text>
+                </g>
+              ))}
+            </g>
+          );
+        })}
+      </svg>
+    );
+  }
+
+  if (id === "comparison-sort") {
+    return (
+      <svg
+        viewBox="0 0 280 165"
+        className="w-full h-full pointer-events-none select-none"
+        aria-hidden="true"
+      >
+        {/* Edges */}
+        <line x1="140" y1="30" x2="78" y2="76" stroke="var(--edge)" strokeWidth="1.5" strokeDasharray="3 2" />
+        <line x1="140" y1="30" x2="202" y2="76" stroke="#2563EB" strokeWidth="2.4" />
+        <line x1="78" y1="76" x2="44" y2="124" stroke="var(--edge)" strokeWidth="1.4" strokeDasharray="3 2" />
+        <line x1="78" y1="76" x2="112" y2="124" stroke="var(--edge)" strokeWidth="1.4" strokeDasharray="3 2" />
+        <line x1="202" y1="76" x2="168" y2="124" stroke="#2563EB" strokeWidth="2.4" />
+        <line x1="202" y1="76" x2="236" y2="124" stroke="var(--edge)" strokeWidth="1.4" strokeDasharray="3 2" />
+        <text x="176" y="49" fontSize="8.5" fontWeight="800" fill="#2563EB">&gt;</text>
+        <text x="100" y="49" fontSize="8.5" fontWeight="700" fill="var(--ink-soft)">≤</text>
+        <text x="176" y="101" fontSize="8.5" fontWeight="800" fill="#2563EB">≤</text>
+        {/* Root */}
+        <rect x="112" y="16" width="56" height="24" rx="12" fill="#FEF08A" stroke="var(--edge)" strokeWidth="1.8" />
+        <text x="140" y="28" textAnchor="middle" dominantBaseline="central" className="font-mono-tabular" fontSize="9.5" fontWeight="800" fill="var(--ink)">
+          a₁ : a₂
+        </text>
+        {/* Level 1 */}
+        <rect x="52" y="64" width="52" height="22" rx="11" fill="var(--paper)" stroke="var(--edge)" strokeWidth="1.5" />
+        <text x="78" y="75" textAnchor="middle" dominantBaseline="central" className="font-mono-tabular" fontSize="9" fontWeight="700" fill="var(--ink-soft)">
+          a₂ : a₃
+        </text>
+        <rect x="176" y="64" width="52" height="22" rx="11" fill="#BFDBFE" stroke="#2563EB" strokeWidth="2" />
+        <text x="202" y="75" textAnchor="middle" dominantBaseline="central" className="font-mono-tabular" fontSize="9" fontWeight="800" fill="#1E3A8A">
+          a₁ : a₃
+        </text>
+        {/* Leaves */}
+        <rect x="20" y="116" width="48" height="22" rx="5" fill="var(--paper)" stroke="var(--edge)" strokeWidth="1.4" />
+        <text x="44" y="127" textAnchor="middle" dominantBaseline="central" className="font-mono-tabular" fontSize="8" fontWeight="700" fill="var(--ink-soft)">
+          a₁,a₂,a₃
+        </text>
+        <rect x="88" y="116" width="48" height="22" rx="5" fill="var(--paper)" stroke="var(--edge)" strokeWidth="1.4" />
+        <text x="112" y="127" textAnchor="middle" dominantBaseline="central" className="font-mono-tabular" fontSize="8" fontWeight="700" fill="var(--ink-soft)">
+          a₂,a₃,a₁
+        </text>
+        <rect x="144" y="116" width="48" height="22" rx="5" fill="#86EFAC" stroke="#15803D" strokeWidth="2" />
+        <text x="168" y="127" textAnchor="middle" dominantBaseline="central" className="font-mono-tabular" fontSize="8" fontWeight="800" fill="#14532D">
+          a₂,a₁,a₃
+        </text>
+        <rect x="212" y="116" width="48" height="22" rx="5" fill="var(--paper)" stroke="var(--edge)" strokeWidth="1.4" />
+        <text x="236" y="127" textAnchor="middle" dominantBaseline="central" className="font-mono-tabular" fontSize="8" fontWeight="700" fill="var(--ink-soft)">
+          a₃,a₂,a₁
+        </text>
+        <text x="140" y="155" textAnchor="middle" className="font-mono-tabular" fontSize="8.5" fontWeight="800" fill="var(--ink-soft)">
+          n! leaves ⇒ h ≥ log₂(n!) = Ω(n log n)
+        </text>
+      </svg>
+    );
+  }
+
   // merge-sort
   return (
     <svg

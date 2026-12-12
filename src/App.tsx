@@ -96,6 +96,60 @@ import {
   buildKnapsackTrace,
 } from "./algorithms/knapsack";
 import {
+  ACTIVITY_CODE_LINES,
+  ACTIVITY_PRESETS,
+  ACTIVITY_PRESET_LIST,
+  buildActivitySelectionTrace,
+} from "./algorithms/activitySelection";
+import {
+  DIJKSTRA_CODE_LINES,
+  DIJKSTRA_PRESETS,
+  DIJKSTRA_PRESET_LIST,
+  DijkstraEdge,
+  DijkstraNode,
+  buildDijkstraTrace,
+} from "./algorithms/dijkstra";
+import {
+  KRUSKAL_CODE_LINES,
+  KRUSKAL_PRESETS,
+  KRUSKAL_PRESET_LIST,
+  KruskalEdge,
+  KruskalNode,
+  buildKruskalTrace,
+} from "./algorithms/kruskalMst";
+import {
+  PRIM_CODE_LINES,
+  PRIM_PRESETS,
+  PRIM_PRESET_LIST,
+  PrimEdge,
+  PrimNode,
+  buildPrimTrace,
+} from "./algorithms/primMst";
+import {
+  COUNTING_SORT_CODE_LINES,
+  COUNTING_SORT_PRESETS,
+  COUNTING_SORT_PRESET_LIST,
+  buildCountingSortTrace,
+} from "./algorithms/countingSort";
+import {
+  RADIX_SORT_CODE_LINES,
+  RADIX_SORT_PRESETS,
+  RADIX_SORT_PRESET_LIST,
+  buildRadixSortTrace,
+} from "./algorithms/radixSort";
+import {
+  BUCKET_SORT_CODE_LINES,
+  BUCKET_SORT_PRESETS,
+  BUCKET_SORT_PRESET_LIST,
+  buildBucketSortTrace,
+} from "./algorithms/bucketSort";
+import {
+  COMPARISON_SORT_CODE_LINES,
+  COMPARISON_SORT_PRESETS,
+  COMPARISON_SORT_PRESET_LIST,
+  buildComparisonSortTrace,
+} from "./algorithms/comparisonSort";
+import {
   MS_CODE_LINES,
   MS_PRESETS,
   MS_PRESET_LIST,
@@ -103,24 +157,32 @@ import {
 } from "./algorithms/mergeSort";
 import { LL_CODE_LINES, LL_STEPS } from "./algorithms/reverseLinkedList";
 import { AlgorithmMeta, TopicId, TopicMeta, VisualizerId } from "./algorithms/types";
+import { ActivitySelectionStage } from "./components/ActivitySelectionStage";
 import { BfsStage } from "./components/BfsStage";
 import { BstStage } from "./components/BstStage";
+import { BucketSortStage } from "./components/BucketSortStage";
 import { BuildHeapStage } from "./components/BuildHeapStage";
 import { CardZoomTransition } from "./components/CardZoomTransition";
+import { ComparisonSortStage } from "./components/ComparisonSortStage";
+import { CountingSortStage } from "./components/CountingSortStage";
 import { DfsStage } from "./components/DfsStage";
+import { DijkstraStage } from "./components/DijkstraStage";
 import { HeapOpsStage } from "./components/HeapOpsStage";
 import { HeapStage } from "./components/HeapStage";
 import { HeapsortStage } from "./components/HeapsortStage";
 import { CARD_ACCENTS, HomePage } from "./components/HomePage";
 import { InsertionSortStage } from "./components/InsertionSortStage";
 import { KnapsackStage } from "./components/KnapsackStage";
+import { KruskalStage } from "./components/KruskalStage";
 import { LcsStage } from "./components/LcsStage";
 import { LinkedListStage } from "./components/LinkedListStage";
 import { MatrixChainStage } from "./components/MatrixChainStage";
 import { MergeSortStage } from "./components/MergeSortStage";
+import { PrimStage } from "./components/PrimStage";
 import { PriorityQueueStage } from "./components/PriorityQueueStage";
 import { PseudocodePanel } from "./components/PseudocodePanel";
 import { QuickSortStage } from "./components/QuickSortStage";
+import { RadixSortStage } from "./components/RadixSortStage";
 import { SequenceAlignmentStage } from "./components/SequenceAlignmentStage";
 import { GuideDrawer } from "./components/GuideDrawer";
 
@@ -129,7 +191,7 @@ const TOPIC_LIST: TopicMeta[] = [
     id: "sorting",
     title: "Sorting",
     description:
-      "Compare sorting strategies side by side: shifting elements in Insertion Sort, Divide & Conquer in Merge/Quick Sort, and Heapsort.",
+      "Compare comparison-based sorts and the Ω(n log n) Decision Tree lower bound with linear-time non-comparison sorts (Counting, Radix & Bucket Sort).",
     previewId: "quick-sort",
     accentBg: "#FBBF24",
     tilt: "sm:-rotate-[0.75deg]",
@@ -151,6 +213,15 @@ const TOPIC_LIST: TopicMeta[] = [
     previewId: "matrix-chain",
     accentBg: "#FB7185",
     tilt: "sm:-rotate-[0.65deg]",
+  },
+  {
+    id: "greedy",
+    title: "Greedy",
+    description:
+      "Make the locally optimal choice at every step (Activity Selection, Dijkstra's, Prim's (MST) & Kruskal's (MST)) to build a global optimum.",
+    previewId: "activity-selection",
+    accentBg: "#FBBF24",
+    tilt: "sm:rotate-[0.6deg]",
   },
   {
     id: "heap",
@@ -479,6 +550,126 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
     presets: KNAPSACK_PRESET_LIST,
     hasSkipInit: false,
   },
+  {
+    id: "activity-selection",
+    title: "Activity Selection",
+    subtitle: "Greedy · 8 lines · Earliest Finish First",
+    description:
+      "Sorts activities by finish time fᵢ and greedily selects the maximum number of non-overlapping intervals in a single O(n) pass.",
+    complexity: "O(n log n)",
+    tag: "Greedy",
+    topics: ["greedy"],
+    codeTitle: "GREEDY-ACTIVITY-SELECTOR",
+    codeSub: "8 Lines · Greedy Scan",
+    codeLines: ACTIVITY_CODE_LINES,
+    presets: ACTIVITY_PRESET_LIST,
+    hasSkipInit: false,
+  },
+  {
+    id: "dijkstra",
+    title: "Dijkstra's Algorithm",
+    subtitle: "Greedy · 16 lines · Min-Priority Queue & Relaxation",
+    description:
+      "Greedily extracts the closest unsettled vertex u from Q, settles it into S, and relaxes every outgoing edge (u, v) using v.d = min(v.d, u.d + w(u, v)).",
+    complexity: "O((V+E) log V)",
+    tag: "Greedy",
+    topics: ["greedy"],
+    codeTitle: "DIJKSTRA(G, w, s)",
+    codeSub: "16 Lines · Greedy Shortest Paths",
+    codeLines: DIJKSTRA_CODE_LINES,
+    presets: DIJKSTRA_PRESET_LIST,
+    hasSkipInit: true,
+  },
+  {
+    id: "prim-mst",
+    title: "Prim's Algorithm (MST)",
+    subtitle: "Greedy · Minimum Spanning Tree (MST) · 14 lines",
+    description:
+      "Builds a Minimum Spanning Tree (MST) by growing one tree from root r, repeatedly extracting the lightest non-tree vertex from Min-Q and updating neighbor keys.",
+    complexity: "O(E log V)",
+    tag: "Greedy · MST",
+    topics: ["greedy"],
+    codeTitle: "MST-PRIM(G, w, r)",
+    codeSub: "14 Lines · Greedy MST",
+    codeLines: PRIM_CODE_LINES,
+    presets: PRIM_PRESET_LIST,
+    hasSkipInit: true,
+  },
+  {
+    id: "kruskal-mst",
+    title: "Kruskal's Algorithm (MST)",
+    subtitle: "Greedy · Minimum Spanning Tree (MST) · 10 lines",
+    description:
+      "Builds a Minimum Spanning Tree (MST) by sorting all edges by weight ascending and greedily adding each edge that joins two distinct components via Union-Find.",
+    complexity: "O(E log E)",
+    tag: "Greedy · MST",
+    topics: ["greedy"],
+    codeTitle: "MST-KRUSKAL(G, w)",
+    codeSub: "10 Lines · Greedy MST",
+    codeLines: KRUSKAL_CODE_LINES,
+    presets: KRUSKAL_PRESET_LIST,
+    hasSkipInit: true,
+  },
+  {
+    id: "counting-sort",
+    title: "Counting Sort",
+    subtitle: "Linear Sort · 14 lines · Frequency & Prefix Positions",
+    description:
+      "Counts frequencies in C[0..k], turns them into cumulative end-indices, and places elements backward into B[1..n] for a stable Θ(n + k) sort.",
+    complexity: "Θ(n + k)",
+    tag: "Sorting",
+    topics: ["sorting"],
+    codeTitle: "COUNTING-SORT(A, n, k)",
+    codeSub: "14 Lines · Linear Stable Sort",
+    codeLines: COUNTING_SORT_CODE_LINES,
+    presets: COUNTING_SORT_PRESET_LIST,
+    hasSkipInit: false,
+  },
+  {
+    id: "radix-sort",
+    title: "Radix Sort",
+    subtitle: "Linear Sort · 5 lines · Digit-by-Digit Passes",
+    description:
+      "Sorts multi-digit integers from least significant digit (Ones) to most significant digit using stable 0..9 buckets at every pass.",
+    complexity: "Θ(d(n+k))",
+    tag: "Sorting",
+    topics: ["sorting"],
+    codeTitle: "RADIX-SORT(A, d)",
+    codeSub: "5 Lines · LSD Stable Passes",
+    codeLines: RADIX_SORT_CODE_LINES,
+    presets: RADIX_SORT_PRESET_LIST,
+    hasSkipInit: false,
+  },
+  {
+    id: "bucket-sort",
+    title: "Bucket Sort",
+    subtitle: "Linear Sort · 9 lines · Scatter, Local Sort & Concat",
+    description:
+      "Scatters values in [0, 1) across n equal buckets B[⌊n·A[i]⌋], sorts each bucket with Insertion Sort, and concatenates B[0..n−1] in order.",
+    complexity: "Θ(n) avg",
+    tag: "Sorting",
+    topics: ["sorting"],
+    codeTitle: "BUCKET-SORT(A, n)",
+    codeSub: "9 Lines · Scatter & Gather",
+    codeLines: BUCKET_SORT_CODE_LINES,
+    presets: BUCKET_SORT_PRESET_LIST,
+    hasSkipInit: false,
+  },
+  {
+    id: "comparison-sort",
+    title: "Comparison Sort (Decision Tree)",
+    subtitle: "Lower Bound · 7 lines · Binary Decision Tree",
+    description:
+      "Pairs an easy adjacent-compare/swap sort on [a₁, a₂, a₃] with its binary Decision Tree showing why n! leaves force Ω(n log n) comparisons.",
+    complexity: "Ω(n log n)",
+    tag: "Sorting",
+    topics: ["sorting"],
+    codeTitle: "COMPARISON-SORT(A, n)",
+    codeSub: "7 Lines · Pairwise Compare",
+    codeLines: COMPARISON_SORT_CODE_LINES,
+    presets: COMPARISON_SORT_PRESET_LIST,
+    hasSkipInit: false,
+  },
 ];
 
 export default function App() {
@@ -782,6 +973,126 @@ export default function App() {
     [currentKnapsackPreset]
   );
 
+  // Greedy Activity Selection State
+  const [activityPresetId, setActivityPresetId] = useState<string>("classic7");
+  const [activityStepIdx, setActivityStepIdx] = useState(0);
+  const currentActivityPreset = useMemo(
+    () => ACTIVITY_PRESETS[activityPresetId] || ACTIVITY_PRESETS.classic7,
+    [activityPresetId]
+  );
+  const activityTrace = useMemo(
+    () => buildActivitySelectionTrace(currentActivityPreset.activities),
+    [currentActivityPreset]
+  );
+
+  // Greedy Dijkstra State
+  const [dijkstraPresetId, setDijkstraPresetId] = useState<string>("clrs5");
+  const [dijkstraNodes, setDijkstraNodes] = useState<DijkstraNode[]>(() =>
+    DIJKSTRA_PRESETS.clrs5.nodes.map((n) => ({ ...n }))
+  );
+  const [dijkstraEdges, setDijkstraEdges] = useState<DijkstraEdge[]>(() =>
+    DIJKSTRA_PRESETS.clrs5.edges.map((e) => ({ ...e }))
+  );
+  const [dijkstraSourceId, setDijkstraSourceId] = useState<string>(
+    DIJKSTRA_PRESETS.clrs5.defaultSource
+  );
+  const [dijkstraStepIdx, setDijkstraStepIdx] = useState(0);
+  const currentDijkstraPreset = useMemo(
+    () => DIJKSTRA_PRESETS[dijkstraPresetId] || DIJKSTRA_PRESETS.clrs5,
+    [dijkstraPresetId]
+  );
+  const dijkstraTrace = useMemo(
+    () => buildDijkstraTrace(dijkstraNodes, dijkstraEdges, dijkstraSourceId),
+    [dijkstraNodes, dijkstraEdges, dijkstraSourceId]
+  );
+
+  // Greedy Prim's MST State
+  const [primPresetId, setPrimPresetId] = useState<string>("clrs6");
+  const [primNodes, setPrimNodes] = useState<PrimNode[]>(() =>
+    PRIM_PRESETS.clrs6.nodes.map((n) => ({ ...n }))
+  );
+  const [primEdges, setPrimEdges] = useState<PrimEdge[]>(() =>
+    PRIM_PRESETS.clrs6.edges.map((e) => ({ ...e }))
+  );
+  const [primRootId, setPrimRootId] = useState<string>(
+    PRIM_PRESETS.clrs6.defaultRoot
+  );
+  const [primStepIdx, setPrimStepIdx] = useState(0);
+  const currentPrimPreset = useMemo(
+    () => PRIM_PRESETS[primPresetId] || PRIM_PRESETS.clrs6,
+    [primPresetId]
+  );
+  const primTrace = useMemo(
+    () => buildPrimTrace(primNodes, primEdges, primRootId),
+    [primNodes, primEdges, primRootId]
+  );
+
+  // Greedy Kruskal's MST State
+  const [kruskalPresetId, setKruskalPresetId] = useState<string>("clrs6");
+  const [kruskalNodes, setKruskalNodes] = useState<KruskalNode[]>(() =>
+    KRUSKAL_PRESETS.clrs6.nodes.map((n) => ({ ...n }))
+  );
+  const [kruskalEdges, setKruskalEdges] = useState<KruskalEdge[]>(() =>
+    KRUSKAL_PRESETS.clrs6.edges.map((e) => ({ ...e }))
+  );
+  const [kruskalStepIdx, setKruskalStepIdx] = useState(0);
+  const currentKruskalPreset = useMemo(
+    () => KRUSKAL_PRESETS[kruskalPresetId] || KRUSKAL_PRESETS.clrs6,
+    [kruskalPresetId]
+  );
+  const kruskalTrace = useMemo(
+    () => buildKruskalTrace(kruskalNodes, kruskalEdges),
+    [kruskalNodes, kruskalEdges]
+  );
+
+  // Counting Sort State
+  const [countingPresetId, setCountingPresetId] = useState<string>("clrs8");
+  const [countingStepIdx, setCountingStepIdx] = useState(0);
+  const currentCountingPreset = useMemo(
+    () => COUNTING_SORT_PRESETS[countingPresetId] || COUNTING_SORT_PRESETS.clrs8,
+    [countingPresetId]
+  );
+  const countingTrace = useMemo(
+    () => buildCountingSortTrace(currentCountingPreset.arr),
+    [currentCountingPreset]
+  );
+
+  // Radix Sort State
+  const [radixPresetId, setRadixPresetId] = useState<string>("clrs7");
+  const [radixStepIdx, setRadixStepIdx] = useState(0);
+  const currentRadixPreset = useMemo(
+    () => RADIX_SORT_PRESETS[radixPresetId] || RADIX_SORT_PRESETS.clrs7,
+    [radixPresetId]
+  );
+  const radixTrace = useMemo(
+    () => buildRadixSortTrace(currentRadixPreset.arr),
+    [currentRadixPreset]
+  );
+
+  // Bucket Sort State
+  const [bucketPresetId, setBucketPresetId] = useState<string>("clrs10");
+  const [bucketStepIdx, setBucketStepIdx] = useState(0);
+  const currentBucketPreset = useMemo(
+    () => BUCKET_SORT_PRESETS[bucketPresetId] || BUCKET_SORT_PRESETS.clrs10,
+    [bucketPresetId]
+  );
+  const bucketTrace = useMemo(
+    () => buildBucketSortTrace(currentBucketPreset.arr),
+    [currentBucketPreset]
+  );
+
+  // Comparison Sort (Decision Tree) State
+  const [comparisonPresetId, setComparisonPresetId] = useState<string>("branch3");
+  const [comparisonStepIdx, setComparisonStepIdx] = useState(0);
+  const currentComparisonPreset = useMemo(
+    () => COMPARISON_SORT_PRESETS[comparisonPresetId] || COMPARISON_SORT_PRESETS.branch3,
+    [comparisonPresetId]
+  );
+  const comparisonTrace = useMemo(
+    () => buildComparisonSortTrace(currentComparisonPreset.arr),
+    [currentComparisonPreset]
+  );
+
   const activeMeta = useMemo(
     () => ALGORITHM_LIST.find((a) => a.id === activeId) || ALGORITHM_LIST[0],
     [activeId]
@@ -1052,6 +1363,126 @@ export default function App() {
         minPlayDelay: 480,
       };
     }
+    if (activeId === "activity-selection") {
+      const step = activityTrace[activityStepIdx] || activityTrace[0];
+      return {
+        presetId: activityPresetId,
+        sidebarNoteHtml: currentActivityPreset.note,
+        displayStep: `Step ${activityStepIdx} / ${activityTrace.length - 1}`,
+        activeLines: step.lines,
+        phase: step.phase,
+        explanation: step.exp,
+        canBack: activityStepIdx > 0,
+        canNext: activityStepIdx < activityTrace.length - 1,
+        canSkipInit: false,
+        minPlayDelay: 550,
+      };
+    }
+    if (activeId === "dijkstra") {
+      const step = dijkstraTrace.steps[dijkstraStepIdx] || dijkstraTrace.steps[0];
+      return {
+        presetId: dijkstraPresetId,
+        sidebarNoteHtml: currentDijkstraPreset.note,
+        displayStep: `Step ${dijkstraStepIdx} / ${dijkstraTrace.steps.length - 1}`,
+        activeLines: step.lines,
+        phase: step.phase,
+        explanation: step.exp,
+        canBack: dijkstraStepIdx > 0,
+        canNext: dijkstraStepIdx < dijkstraTrace.steps.length - 1,
+        canSkipInit: dijkstraStepIdx < dijkstraTrace.mainLoopIdx,
+        minPlayDelay: 420,
+      };
+    }
+    if (activeId === "prim-mst") {
+      const step = primTrace.steps[primStepIdx] || primTrace.steps[0];
+      return {
+        presetId: primPresetId,
+        sidebarNoteHtml: currentPrimPreset.note,
+        displayStep: `Step ${primStepIdx} / ${primTrace.steps.length - 1}`,
+        activeLines: step.lines,
+        phase: step.phase,
+        explanation: step.exp,
+        canBack: primStepIdx > 0,
+        canNext: primStepIdx < primTrace.steps.length - 1,
+        canSkipInit: primStepIdx < primTrace.mainLoopIdx,
+        minPlayDelay: 420,
+      };
+    }
+    if (activeId === "kruskal-mst") {
+      const step = kruskalTrace.steps[kruskalStepIdx] || kruskalTrace.steps[0];
+      return {
+        presetId: kruskalPresetId,
+        sidebarNoteHtml: currentKruskalPreset.note,
+        displayStep: `Step ${kruskalStepIdx} / ${kruskalTrace.steps.length - 1}`,
+        activeLines: step.lines,
+        phase: step.phase,
+        explanation: step.exp,
+        canBack: kruskalStepIdx > 0,
+        canNext: kruskalStepIdx < kruskalTrace.steps.length - 1,
+        canSkipInit: kruskalStepIdx < kruskalTrace.mainLoopIdx,
+        minPlayDelay: 480,
+      };
+    }
+    if (activeId === "counting-sort") {
+      const step = countingTrace.steps[countingStepIdx] || countingTrace.steps[0];
+      return {
+        presetId: countingPresetId,
+        sidebarNoteHtml: currentCountingPreset.note,
+        displayStep: `Step ${countingStepIdx} / ${countingTrace.steps.length - 1}`,
+        activeLines: step.lines,
+        phase: step.phase,
+        explanation: step.exp,
+        canBack: countingStepIdx > 0,
+        canNext: countingStepIdx < countingTrace.steps.length - 1,
+        canSkipInit: false,
+        minPlayDelay: 450,
+      };
+    }
+    if (activeId === "radix-sort") {
+      const step = radixTrace[radixStepIdx] || radixTrace[0];
+      return {
+        presetId: radixPresetId,
+        sidebarNoteHtml: currentRadixPreset.note,
+        displayStep: `Step ${radixStepIdx} / ${radixTrace.length - 1}`,
+        activeLines: step.lines,
+        phase: step.phase,
+        explanation: step.exp,
+        canBack: radixStepIdx > 0,
+        canNext: radixStepIdx < radixTrace.length - 1,
+        canSkipInit: false,
+        minPlayDelay: 450,
+      };
+    }
+    if (activeId === "bucket-sort") {
+      const step = bucketTrace.steps[bucketStepIdx] || bucketTrace.steps[0];
+      return {
+        presetId: bucketPresetId,
+        sidebarNoteHtml: currentBucketPreset.note,
+        displayStep: `Step ${bucketStepIdx} / ${bucketTrace.steps.length - 1}`,
+        activeLines: step.lines,
+        phase: step.phase,
+        explanation: step.exp,
+        canBack: bucketStepIdx > 0,
+        canNext: bucketStepIdx < bucketTrace.steps.length - 1,
+        canSkipInit: false,
+        minPlayDelay: 480,
+      };
+    }
+    if (activeId === "comparison-sort") {
+      const step = comparisonTrace[comparisonStepIdx] || comparisonTrace[0];
+      return {
+        presetId: comparisonPresetId,
+        sidebarNoteHtml: currentComparisonPreset.note,
+        displayStep: `Step ${comparisonStepIdx} / ${comparisonTrace.length - 1}`,
+        activeLines: step.lines,
+        phase: step.phase,
+        explanation: step.exp,
+        canBack: comparisonStepIdx > 0,
+        canNext: comparisonStepIdx < comparisonTrace.length - 1,
+        canSkipInit: false,
+        minPlayDelay: 550,
+      };
+    }
     // merge-sort
     const st = msModel.trace[msStepIdx];
     return {
@@ -1131,6 +1562,38 @@ export default function App() {
     knapsackStepIdx,
     knapsackPresetId,
     currentKnapsackPreset,
+    activityTrace,
+    activityStepIdx,
+    activityPresetId,
+    currentActivityPreset,
+    dijkstraTrace,
+    dijkstraStepIdx,
+    dijkstraPresetId,
+    currentDijkstraPreset,
+    primTrace,
+    primStepIdx,
+    primPresetId,
+    currentPrimPreset,
+    kruskalTrace,
+    kruskalStepIdx,
+    kruskalPresetId,
+    currentKruskalPreset,
+    countingTrace,
+    countingStepIdx,
+    countingPresetId,
+    currentCountingPreset,
+    radixTrace,
+    radixStepIdx,
+    radixPresetId,
+    currentRadixPreset,
+    bucketTrace,
+    bucketStepIdx,
+    bucketPresetId,
+    currentBucketPreset,
+    comparisonTrace,
+    comparisonStepIdx,
+    comparisonPresetId,
+    currentComparisonPreset,
     msModel,
     msStepIdx,
     msPresetId,
@@ -1256,6 +1719,62 @@ export default function App() {
       }
       return false;
     }
+    if (activeId === "activity-selection") {
+      if (activityStepIdx < activityTrace.length - 1) {
+        setActivityStepIdx((s) => s + 1);
+        return true;
+      }
+      return false;
+    }
+    if (activeId === "dijkstra") {
+      if (dijkstraStepIdx < dijkstraTrace.steps.length - 1) {
+        setDijkstraStepIdx((s) => s + 1);
+        return true;
+      }
+      return false;
+    }
+    if (activeId === "prim-mst") {
+      if (primStepIdx < primTrace.steps.length - 1) {
+        setPrimStepIdx((s) => s + 1);
+        return true;
+      }
+      return false;
+    }
+    if (activeId === "kruskal-mst") {
+      if (kruskalStepIdx < kruskalTrace.steps.length - 1) {
+        setKruskalStepIdx((s) => s + 1);
+        return true;
+      }
+      return false;
+    }
+    if (activeId === "counting-sort") {
+      if (countingStepIdx < countingTrace.steps.length - 1) {
+        setCountingStepIdx((s) => s + 1);
+        return true;
+      }
+      return false;
+    }
+    if (activeId === "radix-sort") {
+      if (radixStepIdx < radixTrace.length - 1) {
+        setRadixStepIdx((s) => s + 1);
+        return true;
+      }
+      return false;
+    }
+    if (activeId === "bucket-sort") {
+      if (bucketStepIdx < bucketTrace.steps.length - 1) {
+        setBucketStepIdx((s) => s + 1);
+        return true;
+      }
+      return false;
+    }
+    if (activeId === "comparison-sort") {
+      if (comparisonStepIdx < comparisonTrace.length - 1) {
+        setComparisonStepIdx((s) => s + 1);
+        return true;
+      }
+      return false;
+    }
     if (msStepIdx < msModel.trace.length - 1) {
       setMsStepIdx((s) => s + 1);
       return true;
@@ -1296,6 +1815,22 @@ export default function App() {
     seqAlignTrace.length,
     knapsackStepIdx,
     knapsackTrace.length,
+    activityStepIdx,
+    activityTrace.length,
+    dijkstraStepIdx,
+    dijkstraTrace.steps.length,
+    primStepIdx,
+    primTrace.steps.length,
+    kruskalStepIdx,
+    kruskalTrace.steps.length,
+    countingStepIdx,
+    countingTrace.steps.length,
+    radixStepIdx,
+    radixTrace.length,
+    bucketStepIdx,
+    bucketTrace.steps.length,
+    comparisonStepIdx,
+    comparisonTrace.length,
     msStepIdx,
     msModel.trace.length,
   ]);
@@ -1335,6 +1870,22 @@ export default function App() {
       setSeqAlignStepIdx((s) => Math.max(0, s - 1));
     } else if (activeId === "knapsack-01") {
       setKnapsackStepIdx((s) => Math.max(0, s - 1));
+    } else if (activeId === "activity-selection") {
+      setActivityStepIdx((s) => Math.max(0, s - 1));
+    } else if (activeId === "dijkstra") {
+      setDijkstraStepIdx((s) => Math.max(0, s - 1));
+    } else if (activeId === "prim-mst") {
+      setPrimStepIdx((s) => Math.max(0, s - 1));
+    } else if (activeId === "kruskal-mst") {
+      setKruskalStepIdx((s) => Math.max(0, s - 1));
+    } else if (activeId === "counting-sort") {
+      setCountingStepIdx((s) => Math.max(0, s - 1));
+    } else if (activeId === "radix-sort") {
+      setRadixStepIdx((s) => Math.max(0, s - 1));
+    } else if (activeId === "bucket-sort") {
+      setBucketStepIdx((s) => Math.max(0, s - 1));
+    } else if (activeId === "comparison-sort") {
+      setComparisonStepIdx((s) => Math.max(0, s - 1));
     } else {
       setMsStepIdx((s) => Math.max(0, s - 1));
     }
@@ -1358,6 +1909,14 @@ export default function App() {
     else if (activeId === "lcs") setLcsStepIdx(0);
     else if (activeId === "sequence-alignment") setSeqAlignStepIdx(0);
     else if (activeId === "knapsack-01") setKnapsackStepIdx(0);
+    else if (activeId === "activity-selection") setActivityStepIdx(0);
+    else if (activeId === "dijkstra") setDijkstraStepIdx(0);
+    else if (activeId === "prim-mst") setPrimStepIdx(0);
+    else if (activeId === "kruskal-mst") setKruskalStepIdx(0);
+    else if (activeId === "counting-sort") setCountingStepIdx(0);
+    else if (activeId === "radix-sort") setRadixStepIdx(0);
+    else if (activeId === "bucket-sort") setBucketStepIdx(0);
+    else if (activeId === "comparison-sort") setComparisonStepIdx(0);
     else setMsStepIdx(0);
   }, [activeId]);
 
@@ -1366,8 +1925,21 @@ export default function App() {
       setBfsStepIdx(bfsTrace.mainLoopIdx);
     } else if (activeId === "dfs") {
       setDfsStepIdx(dfsTrace.mainLoopIdx);
+    } else if (activeId === "dijkstra") {
+      setDijkstraStepIdx(dijkstraTrace.mainLoopIdx);
+    } else if (activeId === "prim-mst") {
+      setPrimStepIdx(primTrace.mainLoopIdx);
+    } else if (activeId === "kruskal-mst") {
+      setKruskalStepIdx(kruskalTrace.mainLoopIdx);
     }
-  }, [activeId, bfsTrace.mainLoopIdx, dfsTrace.mainLoopIdx]);
+  }, [
+    activeId,
+    bfsTrace.mainLoopIdx,
+    dfsTrace.mainLoopIdx,
+    dijkstraTrace.mainLoopIdx,
+    primTrace.mainLoopIdx,
+    kruskalTrace.mainLoopIdx,
+  ]);
 
   const selectPreset = useCallback(
     (presetId: string) => {
@@ -1436,6 +2008,41 @@ export default function App() {
       } else if (activeId === "knapsack-01") {
         setKnapsackPresetId(presetId);
         setKnapsackStepIdx(0);
+      } else if (activeId === "activity-selection") {
+        setActivityPresetId(presetId);
+        setActivityStepIdx(0);
+      } else if (activeId === "dijkstra") {
+        const p = DIJKSTRA_PRESETS[presetId];
+        setDijkstraPresetId(presetId);
+        setDijkstraNodes(p.nodes.map((n) => ({ ...n })));
+        setDijkstraEdges(p.edges.map((e) => ({ ...e })));
+        setDijkstraSourceId(p.defaultSource);
+        setDijkstraStepIdx(0);
+      } else if (activeId === "prim-mst") {
+        const p = PRIM_PRESETS[presetId];
+        setPrimPresetId(presetId);
+        setPrimNodes(p.nodes.map((n) => ({ ...n })));
+        setPrimEdges(p.edges.map((e) => ({ ...e })));
+        setPrimRootId(p.defaultRoot);
+        setPrimStepIdx(0);
+      } else if (activeId === "kruskal-mst") {
+        const p = KRUSKAL_PRESETS[presetId];
+        setKruskalPresetId(presetId);
+        setKruskalNodes(p.nodes.map((n) => ({ ...n })));
+        setKruskalEdges(p.edges.map((e) => ({ ...e })));
+        setKruskalStepIdx(0);
+      } else if (activeId === "counting-sort") {
+        setCountingPresetId(presetId);
+        setCountingStepIdx(0);
+      } else if (activeId === "radix-sort") {
+        setRadixPresetId(presetId);
+        setRadixStepIdx(0);
+      } else if (activeId === "bucket-sort") {
+        setBucketPresetId(presetId);
+        setBucketStepIdx(0);
+      } else if (activeId === "comparison-sort") {
+        setComparisonPresetId(presetId);
+        setComparisonStepIdx(0);
       } else if (activeId === "merge-sort") {
         setMsPresetId(presetId);
         setMsStepIdx(0);
@@ -1534,6 +2141,51 @@ export default function App() {
       setDfsStepIdx(0);
     },
     [stopPlayback]
+  );
+
+  const handleMoveDijkstraNode = useCallback(
+    (id: string, x: number, y: number) => {
+      setDijkstraNodes((prev) =>
+        prev.map((n) => (n.id === id ? { ...n, x, y } : n))
+      );
+    },
+    []
+  );
+
+  const handleSelectDijkstraSource = useCallback(
+    (id: string) => {
+      stopPlayback();
+      setDijkstraSourceId(id);
+      setDijkstraStepIdx(0);
+    },
+    [stopPlayback]
+  );
+
+  const handleMovePrimNode = useCallback(
+    (id: string, x: number, y: number) => {
+      setPrimNodes((prev) =>
+        prev.map((n) => (n.id === id ? { ...n, x, y } : n))
+      );
+    },
+    []
+  );
+
+  const handleSelectPrimRoot = useCallback(
+    (id: string) => {
+      stopPlayback();
+      setPrimRootId(id);
+      setPrimStepIdx(0);
+    },
+    [stopPlayback]
+  );
+
+  const handleMoveKruskalNode = useCallback(
+    (id: string, x: number, y: number) => {
+      setKruskalNodes((prev) =>
+        prev.map((n) => (n.id === id ? { ...n, x, y } : n))
+      );
+    },
+    []
   );
 
   const clearTransitionTimers = useCallback(() => {
@@ -1871,6 +2523,66 @@ export default function App() {
             {activeId === "knapsack-01" && (
               <KnapsackStage
                 step={knapsackTrace[knapsackStepIdx] || knapsackTrace[0]}
+              />
+            )}
+            {activeId === "activity-selection" && (
+              <ActivitySelectionStage
+                step={activityTrace[activityStepIdx] || activityTrace[0]}
+              />
+            )}
+            {activeId === "dijkstra" && (
+              <DijkstraStage
+                nodes={dijkstraNodes}
+                edges={dijkstraEdges}
+                step={
+                  dijkstraTrace.steps[dijkstraStepIdx] ||
+                  dijkstraTrace.steps[0]
+                }
+                sourceId={dijkstraSourceId}
+                onMoveNode={handleMoveDijkstraNode}
+                onSelectSource={handleSelectDijkstraSource}
+              />
+            )}
+            {activeId === "prim-mst" && (
+              <PrimStage
+                nodes={primNodes}
+                edges={primEdges}
+                step={primTrace.steps[primStepIdx] || primTrace.steps[0]}
+                rootId={primRootId}
+                onMoveNode={handleMovePrimNode}
+                onSelectRoot={handleSelectPrimRoot}
+              />
+            )}
+            {activeId === "kruskal-mst" && (
+              <KruskalStage
+                nodes={kruskalNodes}
+                edges={kruskalEdges}
+                step={
+                  kruskalTrace.steps[kruskalStepIdx] || kruskalTrace.steps[0]
+                }
+                onMoveNode={handleMoveKruskalNode}
+              />
+            )}
+            {activeId === "counting-sort" && (
+              <CountingSortStage
+                step={
+                  countingTrace.steps[countingStepIdx] || countingTrace.steps[0]
+                }
+              />
+            )}
+            {activeId === "radix-sort" && (
+              <RadixSortStage
+                step={radixTrace[radixStepIdx] || radixTrace[0]}
+              />
+            )}
+            {activeId === "bucket-sort" && (
+              <BucketSortStage
+                step={bucketTrace.steps[bucketStepIdx] || bucketTrace.steps[0]}
+              />
+            )}
+            {activeId === "comparison-sort" && (
+              <ComparisonSortStage
+                step={comparisonTrace[comparisonStepIdx] || comparisonTrace[0]}
               />
             )}
           </section>

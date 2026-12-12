@@ -33,6 +33,14 @@ export const CARD_ACCENTS: Record<
   lcs: { bg: "#2DD4BF", tilt: "sm:-rotate-[0.55deg]" },
   "sequence-alignment": { bg: "#A3E635", tilt: "sm:rotate-[0.5deg]" },
   "knapsack-01": { bg: "#38BDF8", tilt: "sm:-rotate-[0.5deg]" },
+  "activity-selection": { bg: "#FBBF24", tilt: "sm:rotate-[0.5deg]" },
+  dijkstra: { bg: "#FB923C", tilt: "sm:-rotate-[0.55deg]" },
+  "prim-mst": { bg: "#34D399", tilt: "sm:rotate-[0.5deg]" },
+  "kruskal-mst": { bg: "#A78BFA", tilt: "sm:-rotate-[0.5deg]" },
+  "counting-sort": { bg: "#63E2E0", tilt: "sm:rotate-[0.45deg]" },
+  "radix-sort": { bg: "#FF8A1F", tilt: "sm:-rotate-[0.55deg]" },
+  "bucket-sort": { bg: "#58D68D", tilt: "sm:rotate-[0.5deg]" },
+  "comparison-sort": { bg: "#F472B6", tilt: "sm:-rotate-[0.45deg]" },
 };
 
 export const HomePage: React.FC<HomePageProps> = ({

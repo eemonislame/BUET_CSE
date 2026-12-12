@@ -16,12 +16,21 @@ export type VisualizerId =
   | "matrix-chain"
   | "lcs"
   | "sequence-alignment"
-  | "knapsack-01";
+  | "knapsack-01"
+  | "activity-selection"
+  | "dijkstra"
+  | "prim-mst"
+  | "kruskal-mst"
+  | "counting-sort"
+  | "radix-sort"
+  | "bucket-sort"
+  | "comparison-sort";
 
 export type TopicId =
   | "sorting"
   | "divide-conquer"
   | "dynamic-programming"
+  | "greedy"
   | "heap"
   | "priority-queue"
   | "bfs"
