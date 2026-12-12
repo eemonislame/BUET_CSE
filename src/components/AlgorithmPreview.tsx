@@ -1437,6 +1437,285 @@ export const AlgorithmPreview: React.FC<AlgorithmPreviewProps> = ({ id }) => {
     );
   }
 
+  if (id === "sequence-alignment") {
+    const xCols = ["S", "T", "–", "O", "P"];
+    const yCols = ["–", "T", "O", "P", "S"];
+    const miniGrid = [
+      ["0", "2", "4", "6"],
+      ["2", "3", "4", "6"],
+      ["4", "2", "4", "6"],
+      ["6", "4", "2", "4"],
+    ];
+    return (
+      <svg
+        viewBox="0 0 280 165"
+        className="w-full h-full pointer-events-none select-none"
+        aria-hidden="true"
+      >
+        {/* Aligned character stacks with gap */}
+        {xCols.map((xc, idx) => {
+          const yc = yCols[idx];
+          const isMatch = xc === yc;
+          const isGap = xc === "–" || yc === "–";
+          const fill = isMatch
+            ? "var(--mint)"
+            : isGap
+              ? "var(--blue-soft)"
+              : "var(--paper)";
+          const stroke = isMatch
+            ? "var(--green)"
+            : isGap
+              ? "var(--blue)"
+              : "var(--orange)";
+          return (
+            <g key={`sa-${idx}`} transform={`translate(${54 + idx * 36}, 14)`}>
+              <rect
+                width="28"
+                height="34"
+                rx="5"
+                fill={fill}
+                stroke={stroke}
+                strokeWidth="1.6"
+              />
+              <text
+                x="14"
+                y="10"
+                textAnchor="middle"
+                dominantBaseline="central"
+                className="font-mono-tabular"
+                fontSize="10"
+                fontWeight="800"
+                fill="var(--ink)"
+              >
+                {xc}
+              </text>
+              <line
+                x1="6"
+                y1="17"
+                x2="22"
+                y2="17"
+                stroke={stroke}
+                strokeWidth="1"
+                opacity="0.45"
+              />
+              <text
+                x="14"
+                y="25"
+                textAnchor="middle"
+                dominantBaseline="central"
+                className="font-mono-tabular"
+                fontSize="10"
+                fontWeight="800"
+                fill="var(--ink)"
+              >
+                {yc}
+              </text>
+            </g>
+          );
+        })}
+
+        {/* Mini DP cost table M[i,j] */}
+        <g transform="translate(46, 58)">
+          {miniGrid.map((row, r) => (
+            <g key={`sar-${r}`} transform={`translate(0, ${r * 24})`}>
+              {row.map((val, c) => {
+                const isDiagMatch =
+                  (r === 2 && c === 1) || (r === 3 && c === 2);
+                const isCornerGap = (r === 1 && c === 0) || (r === 3 && c === 3);
+                const fill = isDiagMatch
+                  ? "var(--mint)"
+                  : isCornerGap
+                    ? "var(--blue-soft)"
+                    : r === 0 || c === 0
+                      ? "var(--hover)"
+                      : "var(--surface)";
+                const stroke = isDiagMatch
+                  ? "var(--green)"
+                  : isCornerGap
+                    ? "var(--blue)"
+                    : "var(--edge)";
+                return (
+                  <g key={`sac-${r}-${c}`} transform={`translate(${14 + c * 42}, 0)`}>
+                    <rect
+                      width="36"
+                      height="20"
+                      rx="4"
+                      fill={fill}
+                      stroke={stroke}
+                      strokeWidth={isDiagMatch || isCornerGap ? "1.7" : "1.2"}
+                    />
+                    <text
+                      x="18"
+                      y="10"
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      className="font-mono-tabular"
+                      fontSize="9.5"
+                      fontWeight="700"
+                      fill="var(--ink)"
+                    >
+                      {val}
+                    </text>
+                  </g>
+                );
+              })}
+            </g>
+          ))}
+        </g>
+      </svg>
+    );
+  }
+
+  if (id === "knapsack-01") {
+    const weights = [2, 1, 3, 2];
+    const values = [12, 10, 20, 15];
+    const pickedCols = [false, true, true, true];
+    const grid = [
+      ["0", "0", "0", "0"],
+      ["0", "0", "12", "12"],
+      ["0", "10", "12", "22"],
+      ["0", "10", "15", "30"],
+    ];
+    return (
+      <svg
+        viewBox="0 0 280 165"
+        className="w-full h-full pointer-events-none select-none"
+        aria-hidden="true"
+      >
+        {/* Two stacked arrays: w[] directly over v[] */}
+        <g transform="translate(36, 10)">
+          <text
+            x="24"
+            y="10"
+            textAnchor="end"
+            dominantBaseline="central"
+            className="font-mono-tabular"
+            fontSize="9"
+            fontWeight="800"
+            fill="var(--blue)"
+          >
+            w[]
+          </text>
+          <text
+            x="24"
+            y="29"
+            textAnchor="end"
+            dominantBaseline="central"
+            className="font-mono-tabular"
+            fontSize="9"
+            fontWeight="800"
+            fill="var(--green)"
+          >
+            v[]
+          </text>
+          {weights.map((wt, idx) => {
+            const picked = pickedCols[idx];
+            const fill = picked ? "var(--mint)" : "var(--surface)";
+            const stroke = picked ? "var(--green)" : "var(--edge)";
+            return (
+              <g key={`k-arr-${idx}`} transform={`translate(${32 + idx * 42}, 0)`}>
+                <rect
+                  x="0"
+                  y="1"
+                  width="38"
+                  height="18"
+                  rx="3"
+                  fill={fill}
+                  stroke={stroke}
+                  strokeWidth={picked ? "1.6" : "1.2"}
+                />
+                <text
+                  x="19"
+                  y="10"
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  className="font-mono-tabular"
+                  fontSize="9"
+                  fontWeight="800"
+                  fill="var(--ink)"
+                >
+                  {wt}
+                </text>
+                <rect
+                  x="0"
+                  y="20"
+                  width="38"
+                  height="18"
+                  rx="3"
+                  fill={fill}
+                  stroke={stroke}
+                  strokeWidth={picked ? "1.6" : "1.2"}
+                />
+                <text
+                  x="19"
+                  y="29"
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  className="font-mono-tabular"
+                  fontSize="9"
+                  fontWeight="800"
+                  fill="var(--ink)"
+                >
+                  {values[idx]}
+                </text>
+              </g>
+            );
+          })}
+        </g>
+
+        {/* Mini DP Table M[i,w] */}
+        <g transform="translate(52, 58)">
+          {grid.map((row, r) => (
+            <g key={`kr-${r}`} transform={`translate(0, ${r * 24})`}>
+              {row.map((val, c) => {
+                const isPicked =
+                  (r === 2 && c === 1) ||
+                  (r === 3 && c === 3);
+                const isActive = r === 3 && c === 2;
+                const fill = isPicked
+                  ? "var(--mint)"
+                  : isActive
+                    ? "var(--paper)"
+                    : r === 0
+                      ? "var(--hover)"
+                      : "var(--surface)";
+                const stroke = isPicked
+                  ? "var(--green)"
+                  : isActive
+                    ? "var(--orange)"
+                    : "var(--edge)";
+                return (
+                  <g key={`kc-${r}-${c}`} transform={`translate(${c * 45}, 0)`}>
+                    <rect
+                      width="40"
+                      height="20"
+                      rx="4"
+                      fill={fill}
+                      stroke={stroke}
+                      strokeWidth={isPicked || isActive ? "1.7" : "1.2"}
+                    />
+                    <text
+                      x="20"
+                      y="10"
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      className="font-mono-tabular"
+                      fontSize="9.5"
+                      fontWeight="700"
+                      fill="var(--ink)"
+                    >
+                      {val}
+                    </text>
+                  </g>
+                );
+              })}
+            </g>
+          ))}
+        </g>
+      </svg>
+    );
+  }
+
   // merge-sort
   return (
     <svg

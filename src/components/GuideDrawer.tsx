@@ -185,6 +185,36 @@ const ALGO_NOTES: Record<VisualizerId, AlgoSidebarNote> = {
       "<code>c[i, j] = c[i−1, j−1] + 1</code> &nbsp;if <code>i, j &gt; 0</code> and <code>x<sub>i</sub> = y<sub>j</sub></code><br/>" +
       "<code>c[i, j] = max(c[i, j−1], c[i−1, j])</code> &nbsp;if <code>i, j &gt; 0</code> and <code>x<sub>i</sub> &ne; y<sub>j</sub></code>",
   },
+  "sequence-alignment": {
+    quickSummary:
+      "Fill the edge row and column with gap costs, then fill each grid cell by choosing the cheapest of three moves: pair the two current letters (diagonal plus mismatch penalty or 0 if equal), or leave one letter unmatched with a gap penalty above or left. Trace backward from the bottom-right corner to build the optimal alignment.",
+    complexity: { best: "Θ(m·n)", avg: "Θ(m·n)", worst: "Θ(m·n)", space: "Θ(m·n)" },
+    highlights: [
+      "<code>M[i, j]</code> holds the minimum total penalty to align prefixes <code>x<sub>1</sub>…x<sub>i</sub></code> and <code>y<sub>1</sub>…y<sub>j</sub></code>.",
+      "<strong>3 choices:</strong> match/mismatch <code>α<sub>x<sub>i</sub>y<sub>j</sub></sub> + M[i−1, j−1]</code>, gap in <code>Y</code> (<code>δ + M[i−1, j]</code>), or gap in <code>X</code> (<code>δ + M[i, j−1]</code>).",
+      "Base cases <code>M[i, 0] = iδ</code> and <code>M[0, j] = jδ</code> penalize aligning against an empty prefix.",
+    ],
+    referenceHtml:
+      "<strong>OPT(i, j) Recurrence:</strong><br/>" +
+      "Case 1 (match <code>x<sub>i</sub>, y<sub>j</sub></code>): <code>α<sub>x<sub>i</sub>y<sub>j</sub></sub> + OPT(i−1, j−1)</code><br/>" +
+      "Case 2 (leave <code>x<sub>i</sub></code> unmatched): <code>δ + OPT(i−1, j)</code><br/>" +
+      "Case 3 (leave <code>y<sub>j</sub></code> unmatched): <code>δ + OPT(i, j−1)</code>",
+  },
+  "knapsack-01": {
+    quickSummary:
+      "Start row 0 at 0. For each item and weight limit w, copy the cell above if the item is too heavy; otherwise take the better of skipping (above cell) or picking (item value plus remaining weight w − wᵢ from the row above). At the end, start at the bottom-right corner and check each row up: if M[i, w] changed from M[i−1, w], pick item i and subtract wᵢ from w; if it stayed the same, skip item i.",
+    complexity: { best: "Θ(n·W)", avg: "Θ(n·W)", worst: "Θ(n·W)", space: "Θ(n·W)" },
+    highlights: [
+      "<code>OPT(i, w)</code> is the max value using items <code>1…i</code> within weight limit <code>w</code>.",
+      "<strong>Fill table:</strong> copy <code>M[i−1, w]</code> if <code>wᵢ &gt; w</code>, else <code>max(M[i−1, w], vᵢ + M[i−1, w−wᵢ])</code>.",
+      "<strong>Select items:</strong> trace back from <code>M[n, W]</code>—whenever <code>M[i, w] ≠ M[i−1, w]</code>, pick item <code>i</code> and move to <code>w − wᵢ</code>.",
+    ],
+    referenceHtml:
+      "<strong>OPT(i, w) Recurrence:</strong><br/>" +
+      "<code>0</code> &nbsp;if <code>i = 0</code><br/>" +
+      "<code>OPT(i−1, w)</code> &nbsp;if <code>w<sub>i</sub> &gt; w</code><br/>" +
+      "<code>max { OPT(i−1, w), v<sub>i</sub> + OPT(i−1, w − w<sub>i</sub>) }</code> &nbsp;otherwise",
+  },
 };
 
 const COMPLEXITY_CHEATSHEET = [
@@ -194,6 +224,8 @@ const COMPLEXITY_CHEATSHEET = [
   { name: "Heapsort", best: "O(n log n)", avg: "O(n log n)", worst: "O(n log n)", space: "O(1)" },
   { name: "Matrix Chain (DP)", best: "Θ(n³)", avg: "Θ(n³)", worst: "Θ(n³)", space: "O(n²)" },
   { name: "LCS (DP)", best: "Θ(m·n)", avg: "Θ(m·n)", worst: "Θ(m·n)", space: "Θ(m·n)" },
+  { name: "Sequence Align (DP)", best: "Θ(m·n)", avg: "Θ(m·n)", worst: "Θ(m·n)", space: "Θ(m·n)" },
+  { name: "0-1 Knapsack (DP)", best: "Θ(n·W)", avg: "Θ(n·W)", worst: "Θ(n·W)", space: "Θ(n·W)" },
   { name: "Build Heap", best: "O(n)", avg: "O(n)", worst: "O(n)", space: "O(1)" },
   { name: "Heapify / PQ Ops", best: "O(1)", avg: "O(log n)", worst: "O(log n)", space: "O(1)" },
   { name: "BFS / DFS", best: "Θ(V + E)", avg: "Θ(V + E)", worst: "Θ(V + E)", space: "O(V)" },

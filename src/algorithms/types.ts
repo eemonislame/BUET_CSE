@@ -14,7 +14,9 @@ export type VisualizerId =
   | "insertion-sort"
   | "quick-sort"
   | "matrix-chain"
-  | "lcs";
+  | "lcs"
+  | "sequence-alignment"
+  | "knapsack-01";
 
 export type TopicId =
   | "sorting"

@@ -84,6 +84,18 @@ import {
   buildLcsTrace,
 } from "./algorithms/lcs";
 import {
+  SEQUENCE_ALIGN_CODE_LINES,
+  SEQUENCE_ALIGN_PRESETS,
+  SEQUENCE_ALIGN_PRESET_LIST,
+  buildSequenceAlignmentTrace,
+} from "./algorithms/sequenceAlignment";
+import {
+  KNAPSACK_CODE_LINES,
+  KNAPSACK_PRESETS,
+  KNAPSACK_PRESET_LIST,
+  buildKnapsackTrace,
+} from "./algorithms/knapsack";
+import {
   MS_CODE_LINES,
   MS_PRESETS,
   MS_PRESET_LIST,
@@ -101,6 +113,7 @@ import { HeapStage } from "./components/HeapStage";
 import { HeapsortStage } from "./components/HeapsortStage";
 import { CARD_ACCENTS, HomePage } from "./components/HomePage";
 import { InsertionSortStage } from "./components/InsertionSortStage";
+import { KnapsackStage } from "./components/KnapsackStage";
 import { LcsStage } from "./components/LcsStage";
 import { LinkedListStage } from "./components/LinkedListStage";
 import { MatrixChainStage } from "./components/MatrixChainStage";
@@ -108,6 +121,7 @@ import { MergeSortStage } from "./components/MergeSortStage";
 import { PriorityQueueStage } from "./components/PriorityQueueStage";
 import { PseudocodePanel } from "./components/PseudocodePanel";
 import { QuickSortStage } from "./components/QuickSortStage";
+import { SequenceAlignmentStage } from "./components/SequenceAlignmentStage";
 import { GuideDrawer } from "./components/GuideDrawer";
 
 const TOPIC_LIST: TopicMeta[] = [
@@ -133,7 +147,7 @@ const TOPIC_LIST: TopicMeta[] = [
     id: "dynamic-programming",
     title: "Dynamic Programming",
     description:
-      "Solve overlapping subproblems once, fill DP tables bottom-up (Matrix Chain Order & Longest Common Subsequence), and reconstruct optimal choices.",
+      "Solve overlapping subproblems once, fill DP tables bottom-up (Matrix Chain, LCS, Sequence Alignment & 0-1 Knapsack), and reconstruct optimal choices.",
     previewId: "matrix-chain",
     accentBg: "#FB7185",
     tilt: "sm:-rotate-[0.65deg]",
@@ -435,6 +449,36 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
     presets: LCS_PRESET_LIST,
     hasSkipInit: false,
   },
+  {
+    id: "sequence-alignment",
+    title: "Sequence Alignment",
+    subtitle: "DP · 10 lines · Gap δ & Mismatch α",
+    description:
+      "Finds the minimum-penalty alignment between two sequences by choosing between pairing (α) or inserting gaps (δ) at every cell M[i,j].",
+    complexity: "Θ(m·n)",
+    tag: "DP",
+    topics: ["dynamic-programming"],
+    codeTitle: "SEQUENCE-ALIGNMENT(m, n, ...)",
+    codeSub: "10 Lines · Bottom-Up DP",
+    codeLines: SEQUENCE_ALIGN_CODE_LINES,
+    presets: SEQUENCE_ALIGN_PRESET_LIST,
+    hasSkipInit: false,
+  },
+  {
+    id: "knapsack-01",
+    title: "0-1 Knapsack Problem",
+    subtitle: "DP · 7 lines · Capacity & Value Table",
+    description:
+      "Maximizes total value within weight limit W by filling M[i,w] row by row, choosing whether to skip or pick each item.",
+    complexity: "Θ(n·W)",
+    tag: "DP",
+    topics: ["dynamic-programming"],
+    codeTitle: "KNAPSACK(n, W, w, v)",
+    codeSub: "7 Lines · Bottom-Up DP",
+    codeLines: KNAPSACK_CODE_LINES,
+    presets: KNAPSACK_PRESET_LIST,
+    hasSkipInit: false,
+  },
 ];
 
 export default function App() {
@@ -702,6 +746,42 @@ export default function App() {
     [currentLcsPreset]
   );
 
+  // Sequence Alignment State
+  const [seqAlignPresetId, setSeqAlignPresetId] = useState<string>("compact4");
+  const [seqAlignStepIdx, setSeqAlignStepIdx] = useState(0);
+  const currentSeqAlignPreset = useMemo(
+    () =>
+      SEQUENCE_ALIGN_PRESETS[seqAlignPresetId] ||
+      SEQUENCE_ALIGN_PRESETS.compact4,
+    [seqAlignPresetId]
+  );
+  const seqAlignTrace = useMemo(
+    () =>
+      buildSequenceAlignmentTrace(
+        currentSeqAlignPreset.x,
+        currentSeqAlignPreset.y,
+        currentSeqAlignPreset.delta,
+        currentSeqAlignPreset.alpha
+      ),
+    [currentSeqAlignPreset]
+  );
+
+  // 0-1 Knapsack State
+  const [knapsackPresetId, setKnapsackPresetId] = useState<string>("classic4");
+  const [knapsackStepIdx, setKnapsackStepIdx] = useState(0);
+  const currentKnapsackPreset = useMemo(
+    () => KNAPSACK_PRESETS[knapsackPresetId] || KNAPSACK_PRESETS.classic4,
+    [knapsackPresetId]
+  );
+  const knapsackTrace = useMemo(
+    () =>
+      buildKnapsackTrace(
+        currentKnapsackPreset.items,
+        currentKnapsackPreset.capacity
+      ),
+    [currentKnapsackPreset]
+  );
+
   const activeMeta = useMemo(
     () => ALGORITHM_LIST.find((a) => a.id === activeId) || ALGORITHM_LIST[0],
     [activeId]
@@ -942,6 +1022,36 @@ export default function App() {
         minPlayDelay: 500,
       };
     }
+    if (activeId === "sequence-alignment") {
+      const step = seqAlignTrace[seqAlignStepIdx] || seqAlignTrace[0];
+      return {
+        presetId: seqAlignPresetId,
+        sidebarNoteHtml: currentSeqAlignPreset.note,
+        displayStep: `Step ${seqAlignStepIdx} / ${seqAlignTrace.length - 1}`,
+        activeLines: step.lines,
+        phase: step.phase,
+        explanation: step.exp,
+        canBack: seqAlignStepIdx > 0,
+        canNext: seqAlignStepIdx < seqAlignTrace.length - 1,
+        canSkipInit: false,
+        minPlayDelay: 520,
+      };
+    }
+    if (activeId === "knapsack-01") {
+      const step = knapsackTrace[knapsackStepIdx] || knapsackTrace[0];
+      return {
+        presetId: knapsackPresetId,
+        sidebarNoteHtml: currentKnapsackPreset.note,
+        displayStep: `Step ${knapsackStepIdx} / ${knapsackTrace.length - 1}`,
+        activeLines: step.lines,
+        phase: step.phase,
+        explanation: step.exp,
+        canBack: knapsackStepIdx > 0,
+        canNext: knapsackStepIdx < knapsackTrace.length - 1,
+        canSkipInit: false,
+        minPlayDelay: 480,
+      };
+    }
     // merge-sort
     const st = msModel.trace[msStepIdx];
     return {
@@ -1013,6 +1123,14 @@ export default function App() {
     lcsStepIdx,
     lcsPresetId,
     currentLcsPreset,
+    seqAlignTrace,
+    seqAlignStepIdx,
+    seqAlignPresetId,
+    currentSeqAlignPreset,
+    knapsackTrace,
+    knapsackStepIdx,
+    knapsackPresetId,
+    currentKnapsackPreset,
     msModel,
     msStepIdx,
     msPresetId,
@@ -1124,6 +1242,20 @@ export default function App() {
       }
       return false;
     }
+    if (activeId === "sequence-alignment") {
+      if (seqAlignStepIdx < seqAlignTrace.length - 1) {
+        setSeqAlignStepIdx((s) => s + 1);
+        return true;
+      }
+      return false;
+    }
+    if (activeId === "knapsack-01") {
+      if (knapsackStepIdx < knapsackTrace.length - 1) {
+        setKnapsackStepIdx((s) => s + 1);
+        return true;
+      }
+      return false;
+    }
     if (msStepIdx < msModel.trace.length - 1) {
       setMsStepIdx((s) => s + 1);
       return true;
@@ -1160,6 +1292,10 @@ export default function App() {
     matrixChainTrace.length,
     lcsStepIdx,
     lcsTrace.length,
+    seqAlignStepIdx,
+    seqAlignTrace.length,
+    knapsackStepIdx,
+    knapsackTrace.length,
     msStepIdx,
     msModel.trace.length,
   ]);
@@ -1195,6 +1331,10 @@ export default function App() {
       setMatrixChainStepIdx((s) => Math.max(0, s - 1));
     } else if (activeId === "lcs") {
       setLcsStepIdx((s) => Math.max(0, s - 1));
+    } else if (activeId === "sequence-alignment") {
+      setSeqAlignStepIdx((s) => Math.max(0, s - 1));
+    } else if (activeId === "knapsack-01") {
+      setKnapsackStepIdx((s) => Math.max(0, s - 1));
     } else {
       setMsStepIdx((s) => Math.max(0, s - 1));
     }
@@ -1216,6 +1356,8 @@ export default function App() {
     else if (activeId === "quick-sort") setQuickSortStepIdx(0);
     else if (activeId === "matrix-chain") setMatrixChainStepIdx(0);
     else if (activeId === "lcs") setLcsStepIdx(0);
+    else if (activeId === "sequence-alignment") setSeqAlignStepIdx(0);
+    else if (activeId === "knapsack-01") setKnapsackStepIdx(0);
     else setMsStepIdx(0);
   }, [activeId]);
 
@@ -1288,6 +1430,12 @@ export default function App() {
       } else if (activeId === "lcs") {
         setLcsPresetId(presetId);
         setLcsStepIdx(0);
+      } else if (activeId === "sequence-alignment") {
+        setSeqAlignPresetId(presetId);
+        setSeqAlignStepIdx(0);
+      } else if (activeId === "knapsack-01") {
+        setKnapsackPresetId(presetId);
+        setKnapsackStepIdx(0);
       } else if (activeId === "merge-sort") {
         setMsPresetId(presetId);
         setMsStepIdx(0);
@@ -1714,6 +1862,16 @@ export default function App() {
             )}
             {activeId === "lcs" && (
               <LcsStage step={lcsTrace[lcsStepIdx] || lcsTrace[0]} />
+            )}
+            {activeId === "sequence-alignment" && (
+              <SequenceAlignmentStage
+                step={seqAlignTrace[seqAlignStepIdx] || seqAlignTrace[0]}
+              />
+            )}
+            {activeId === "knapsack-01" && (
+              <KnapsackStage
+                step={knapsackTrace[knapsackStepIdx] || knapsackTrace[0]}
+              />
             )}
           </section>
 

@@ -31,6 +31,8 @@ export const CARD_ACCENTS: Record<
   "quick-sort": { bg: "#34D399", tilt: "sm:-rotate-[0.5deg]" },
   "matrix-chain": { bg: "#FB7185", tilt: "sm:rotate-[0.55deg]" },
   lcs: { bg: "#2DD4BF", tilt: "sm:-rotate-[0.55deg]" },
+  "sequence-alignment": { bg: "#A3E635", tilt: "sm:rotate-[0.5deg]" },
+  "knapsack-01": { bg: "#38BDF8", tilt: "sm:-rotate-[0.5deg]" },
 };
 
 export const HomePage: React.FC<HomePageProps> = ({
