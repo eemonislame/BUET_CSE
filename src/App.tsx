@@ -2256,36 +2256,49 @@ export default function App() {
         contextNoteHtml={viewState.sidebarNoteHtml}
       />
 
-      {/* SLIM TOP BAR — MATCHES CARD HEADING ON VISUALIZER VIEWS */}
+      {/* SLIM TOP BAR — FROSTED GLASS ON HOME, CARD-MATCHED ON VISUALIZER */}
       <header
-        className={`h-[46px] lg:h-[50px] shrink-0 border-b-2 px-2 lg:px-3.5 flex items-center justify-between gap-2 lg:gap-3 ${
-          activeView === "visualizer" ? "comic-halftone" : ""
+        className={`shrink-0 px-2.5 lg:px-4 flex items-center justify-between gap-2 lg:gap-3 ${
+          activeView === "home"
+            ? "absolute top-0 inset-x-0 z-20 h-[54px] lg:h-[58px] border-b-[1.5px]"
+            : "relative h-[46px] lg:h-[50px] border-b-2 comic-halftone overflow-hidden"
         }`}
         style={{
           backgroundColor:
             activeView === "visualizer"
               ? CARD_ACCENTS[activeId].bg
-              : "var(--topbar)",
-          borderColor: "var(--edge)",
+              : theme === "light"
+                ? "rgba(233, 230, 221, 0.72)"
+                : "rgba(29, 28, 25, 0.72)",
+          borderColor:
+            activeView === "visualizer"
+              ? "var(--edge)"
+              : theme === "light"
+                ? "rgba(35, 35, 35, 0.18)"
+                : "rgba(220, 215, 203, 0.16)",
           backdropFilter:
-            activeView === "visualizer" ? undefined : "blur(8px)",
+            activeView === "home" ? "blur(14px) saturate(150%)" : undefined,
+          WebkitBackdropFilter:
+            activeView === "home" ? "blur(14px) saturate(150%)" : undefined,
+          boxShadow:
+            activeView === "home"
+              ? theme === "light"
+                ? "inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 4px 16px rgba(0, 0, 0, 0.06)"
+                : "inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 16px rgba(0, 0, 0, 0.28)"
+              : undefined,
         }}
       >
-        <div className="flex items-center gap-1.5 lg:gap-2.5 min-w-0">
-          <button
-            onClick={() => setGuideOpen(true)}
-            className="hlb-chip text-xs lg:text-[13px] font-semibold px-2.5 py-1 lg:px-3 lg:py-1 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
-            title={
-              activeView === "visualizer"
-                ? "Open Algorithm Notes & Formulas (Esc)"
-                : "Open CS Cheat Sheet & Shortcuts (Esc)"
-            }
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">
-              {activeView === "visualizer" ? "Algo Notes" : "Cheat Sheet"}
-            </span>
-          </button>
+        <div className="relative z-10 flex items-center gap-2 lg:gap-3 min-w-0">
+          {activeView === "visualizer" && (
+            <button
+              onClick={() => setGuideOpen(true)}
+              className="hlb-chip text-xs lg:text-[13px] font-semibold px-2.5 py-1 lg:px-3 lg:py-1 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+              title="Open Algorithm Notes & Formulas (Esc)"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Algo Notes</span>
+            </button>
+          )}
 
           {activeView === "visualizer" && (
             <button
@@ -2301,20 +2314,31 @@ export default function App() {
 
           {activeView === "home" ? (
             <h1
-              className="text-[14px] lg:text-[17px] font-bold truncate"
-              style={{ color: "var(--ink)" }}
+              className="inline-flex items-stretch min-w-0 leading-none rounded-lg border-2 overflow-hidden"
+              style={{
+                borderColor: "var(--edge)",
+                boxShadow: "2.5px 2.5px 0 var(--shadow)",
+              }}
             >
               <span
-                className="px-1.5 py-0.5 rounded-md mr-1.5 hidden sm:inline-block font-display text-[15px] lg:text-[18px] font-normal tracking-wide border"
+                className="shrink-0 inline-flex items-center px-2 sm:px-2.5 py-1 font-display text-[15px] sm:text-[17px] lg:text-[19px] font-normal uppercase tracking-wide whitespace-nowrap"
                 style={{
                   background: "var(--yellow)",
                   color: "var(--on-yellow)",
-                  borderColor: "var(--on-yellow)",
+                  borderRight: "2px solid var(--edge)",
                 }}
               >
                 Visual CS
               </span>
-              Algorithm Visualizer
+              <span
+                className="inline-flex items-center px-2.5 sm:px-3 py-1 font-display text-[16px] sm:text-[19px] lg:text-[21px] font-normal uppercase tracking-wide truncate"
+                style={{
+                  background: "var(--surface)",
+                  color: "var(--ink)",
+                }}
+              >
+                Algorithm Visualizer
+              </span>
             </h1>
           ) : (
             <h1
@@ -2336,7 +2360,7 @@ export default function App() {
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 lg:gap-2.5 shrink-0">
+        <div className="relative z-10 flex items-center gap-1.5 lg:gap-2.5 shrink-0">
           {activeView === "visualizer" && activeMeta.presets.length > 0 && (
             <div className="flex items-center gap-1 lg:gap-1.5 max-w-[54vw] lg:max-w-none overflow-x-auto py-0.5 pr-0.5">
               {activeMeta.presets.map((p) => {
@@ -2357,7 +2381,7 @@ export default function App() {
           {/* Theme Switch (Light Warm Paper / Dark Warm Slate) */}
           <button
             onClick={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
-            className="hlb-chip w-7 h-7 lg:w-8 lg:h-8 shrink-0 flex items-center justify-center cursor-pointer"
+            className="hlb-chip h-7 lg:h-8 px-2 lg:px-2.5 shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer text-[11px] font-semibold"
             title={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
             aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
           >
@@ -2365,6 +2389,11 @@ export default function App() {
               <Moon className="w-3.5 h-3.5" />
             ) : (
               <Sun className="w-3.5 h-3.5" />
+            )}
+            {activeView === "home" && (
+              <span className="hidden sm:inline capitalize">
+                {theme === "light" ? "Dark" : "Light"}
+              </span>
             )}
           </button>
         </div>

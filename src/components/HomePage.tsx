@@ -53,7 +53,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   const topicMap = new Map(topics.map((t) => [t.id, t.title]));
 
   return (
-    <main className="flex-1 min-h-0 overflow-y-auto px-3.5 py-4 sm:px-6 sm:py-6 lg:px-10 lg:py-7">
+    <main className="flex-1 min-h-0 overflow-y-auto px-3.5 pt-[70px] pb-4 sm:px-6 sm:pt-[76px] sm:pb-6 lg:px-10 lg:pt-[82px] lg:pb-7">
       <div className="max-w-[1160px] mx-auto flex flex-col gap-4 sm:gap-5 pb-6">
         {/* Intro */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
