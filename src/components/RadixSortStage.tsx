@@ -136,7 +136,7 @@ export const RadixSortStage: React.FC<RadixSortStageProps> = ({ step }) => {
       </div>
 
       {/* 10 Stable Digit Buckets (0..9) */}
-      <div className="flex-1 min-h-0 px-3 pb-3 pt-1 flex flex-col">
+      <div className="flex-1 min-h-0 overflow-y-auto sm:overflow-visible px-2.5 sm:px-3 pb-2.5 sm:pb-3 pt-1 flex flex-col">
         <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5 flex-1 min-h-0">
           {step.buckets.map((bucket, digit) => {
             const isTarget = step.activeBucket === digit;

@@ -101,7 +101,7 @@ export const BucketSortStage: React.FC<BucketSortStageProps> = ({ step }) => {
       </div>
 
       {/* Row 2: n Buckets B[0..n-1] */}
-      <div className="flex-1 min-h-0 px-3 pb-3 pt-1 flex flex-col">
+      <div className="flex-1 min-h-0 overflow-y-auto sm:overflow-visible px-2.5 sm:px-3 pb-2.5 sm:pb-3 pt-1 flex flex-col">
         <div
           className="grid gap-1.5 flex-1 min-h-0"
           style={{

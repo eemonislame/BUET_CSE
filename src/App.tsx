@@ -685,6 +685,7 @@ export default function App() {
   const transitionTimersRef = useRef<number[]>([]);
   const [isPlaying, setIsPlaying] = useState(false);
   const [playDelayMs, setPlayDelayMs] = useState(700);
+  const [mobileTab, setMobileTab] = useState<"stage" | "code">("stage");
   const [theme, setTheme] = useState<"light" | "dark">(() => {
     try {
       const saved = localStorage.getItem("hlb-theme");
@@ -2209,6 +2210,7 @@ export default function App() {
       if (!sourceRect || reduceMotion) {
         setCardTransition(null);
         setActiveId(id);
+        setMobileTab("stage");
         setActiveView("visualizer");
         return;
       }
@@ -2217,6 +2219,7 @@ export default function App() {
 
       const t1 = window.setTimeout(() => {
         setActiveId(id);
+        setMobileTab("stage");
         setActiveView("visualizer");
         setCardTransition((prev) =>
           prev ? { ...prev, phase: "revealing" } : null
@@ -2260,8 +2263,8 @@ export default function App() {
       <header
         className={`shrink-0 px-2.5 lg:px-4 flex items-center justify-between gap-2 lg:gap-3 ${
           activeView === "home"
-            ? "absolute top-0 inset-x-0 z-20 h-[54px] lg:h-[58px] border-b-[1.5px]"
-            : "relative h-[46px] lg:h-[50px] border-b-2 comic-halftone overflow-hidden"
+            ? "absolute top-0 inset-x-0 z-20 h-[50px] sm:h-[54px] lg:h-[58px] border-b-[1.5px]"
+            : "relative h-[44px] sm:h-[46px] lg:h-[50px] border-b-2 comic-halftone overflow-hidden"
         }`}
         style={{
           backgroundColor:
@@ -2288,11 +2291,11 @@ export default function App() {
               : undefined,
         }}
       >
-        <div className="relative z-10 flex items-center gap-2 lg:gap-3 min-w-0">
+        <div className="relative z-10 flex items-center gap-1.5 sm:gap-2 lg:gap-3 min-w-0">
           {activeView === "visualizer" && (
             <button
               onClick={() => setGuideOpen(true)}
-              className="hlb-chip text-xs lg:text-[13px] font-semibold px-2.5 py-1 lg:px-3 lg:py-1 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+              className="hlb-chip text-xs lg:text-[13px] font-semibold px-2 py-1 sm:px-2.5 lg:px-3 lg:py-1 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
               title="Open Algorithm Notes & Formulas (Esc)"
             >
               <BookOpen className="w-3.5 h-3.5" />
@@ -2321,7 +2324,7 @@ export default function App() {
               }}
             >
               <span
-                className="shrink-0 inline-flex items-center px-2 sm:px-2.5 py-1 font-display text-[15px] sm:text-[17px] lg:text-[19px] font-normal uppercase tracking-wide whitespace-nowrap"
+                className="shrink-0 inline-flex items-center px-1.5 sm:px-2.5 py-1 font-display text-[13.5px] sm:text-[17px] lg:text-[19px] font-normal uppercase tracking-wide whitespace-nowrap"
                 style={{
                   background: "var(--yellow)",
                   color: "var(--on-yellow)",
@@ -2331,7 +2334,7 @@ export default function App() {
                 Visual CS
               </span>
               <span
-                className="inline-flex items-center px-2.5 sm:px-3 py-1 font-display text-[16px] sm:text-[19px] lg:text-[21px] font-normal uppercase tracking-wide truncate"
+                className="inline-flex items-center px-2 sm:px-3 py-1 font-display text-[14.5px] sm:text-[19px] lg:text-[21px] font-normal uppercase tracking-wide truncate"
                 style={{
                   background: "var(--surface)",
                   color: "var(--ink)",
@@ -2342,7 +2345,7 @@ export default function App() {
             </h1>
           ) : (
             <h1
-              className="flex items-center gap-2 min-w-0 font-display text-[18px] lg:text-[21px] font-normal uppercase tracking-wide leading-none"
+              className="flex items-center gap-2 min-w-0 font-display text-[16px] sm:text-[18px] lg:text-[21px] font-normal uppercase tracking-wide leading-none"
               style={{ color: "#181818" }}
             >
               <span
@@ -2362,7 +2365,7 @@ export default function App() {
 
         <div className="relative z-10 flex items-center gap-1.5 lg:gap-2.5 shrink-0">
           {activeView === "visualizer" && activeMeta.presets.length > 0 && (
-            <div className="flex items-center gap-1 lg:gap-1.5 max-w-[54vw] lg:max-w-none overflow-x-auto py-0.5 pr-0.5">
+            <div className="hidden sm:flex landscape:flex items-center gap-1 lg:gap-1.5 max-w-[54vw] lg:max-w-none overflow-x-auto py-0.5 pr-0.5">
               {activeMeta.presets.map((p) => {
                 const active = p.id === viewState.presetId;
                 return (
@@ -2399,6 +2402,27 @@ export default function App() {
         </div>
       </header>
 
+      {/* MOBILE-ONLY PRESET STRIP (keeps top header uncluttered on <640px portrait) */}
+      {activeView === "visualizer" && activeMeta.presets.length > 0 && (
+        <div
+          className="sm:hidden landscape:hidden shrink-0 border-b-2 px-2 py-1 flex items-center gap-1.5 overflow-x-auto"
+          style={{ background: "var(--bg)", borderColor: "var(--edge)" }}
+        >
+          {activeMeta.presets.map((p) => {
+            const active = p.id === viewState.presetId;
+            return (
+              <button
+                key={`m-${p.id}`}
+                onClick={() => selectPreset(p.id)}
+                className={`${active ? "hlb-chip-active" : "hlb-chip"} text-[11px] px-2.5 py-0.5 whitespace-nowrap cursor-pointer`}
+              >
+                {p.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {activeView === "home" ? (
         <HomePage
           topics={TOPIC_LIST}
@@ -2408,14 +2432,60 @@ export default function App() {
           onSelectAlgorithm={openVisualizer}
         />
       ) : (
-        /* WORKSPACE: SIDE-BY-SIDE ON HORIZONTAL (LANDSCAPE) SCREENS, STACKED ON VERTICAL (PORTRAIT) SCREENS */
+        /* WORKSPACE: SIDE-BY-SIDE ON HORIZONTAL (LANDSCAPE) SCREENS, TABBED STAGE/CODE ON SMALL PORTRAIT MOBILE */
         <main
           key={`visualizer-${activeId}`}
-          className="visualizer-enter flex-1 min-h-0 flex flex-col landscape:grid landscape:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-2 lg:gap-3 p-2 lg:p-3"
+          className="visualizer-enter flex-1 min-h-0 flex flex-col landscape:grid landscape:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-1.5 sm:gap-2 lg:gap-3 p-1.5 sm:p-2 lg:p-3"
         >
+          {/* MOBILE-ONLY STAGE / PSEUDOCODE TAB BAR */}
+          <div
+            className="sm:hidden landscape:hidden shrink-0 grid grid-cols-2 gap-1.5"
+            role="tablist"
+            aria-label="Mobile workspace view"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mobileTab === "stage"}
+              onClick={() => setMobileTab("stage")}
+              className={`${mobileTab === "stage" ? "hlb-chip-active" : "hlb-chip"} text-xs font-bold py-1 px-2.5 flex items-center justify-center gap-1.5 cursor-pointer`}
+            >
+              <span>Visual Stage</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mobileTab === "code"}
+              onClick={() => setMobileTab("code")}
+              className={`${mobileTab === "code" ? "hlb-chip-active" : "hlb-chip"} text-xs font-bold py-1 px-2.5 flex items-center justify-center gap-1.5 cursor-pointer`}
+            >
+              <span>Pseudocode</span>
+              {viewState.activeLines.length > 0 && (
+                <span
+                  className="font-mono-tabular text-[10px] font-bold px-1.5 rounded border"
+                  style={{
+                    background: "var(--surface)",
+                    color: "var(--ink)",
+                    borderColor: "var(--edge)",
+                  }}
+                >
+                  L{viewState.activeLines[0]}
+                </span>
+              )}
+            </button>
+          </div>
+
         {/* LEFT / TOP COLUMN: INTERACTIVE STAGE + PLAYBACK CONTROLS */}
-        <div className="flex flex-col gap-2 lg:gap-2.5 min-h-0 min-w-0 flex-[1.25] landscape:flex-none">
-          <section className="hlb-card flex-1 min-h-0 relative stage-grid-bg flex flex-col overflow-hidden select-none">
+        <div
+          className={`flex flex-col gap-1.5 sm:gap-2 lg:gap-2.5 min-h-0 min-w-0 ${
+            mobileTab === "stage" ? "flex-1" : "shrink-0"
+          } sm:flex-[1.25] landscape:flex-none`}
+        >
+          <section
+            className={`${
+              mobileTab === "stage" ? "flex" : "hidden sm:flex landscape:flex"
+            } hlb-card flex-1 min-h-0 relative stage-grid-bg flex-col overflow-hidden select-none`}
+          >
             {activeId === "bfs" && (
               <BfsStage
                 nodes={bfsNodes}
@@ -2699,8 +2769,20 @@ export default function App() {
               className="flex items-center gap-1.5 sm:gap-2 lg:gap-3 text-[10.5px] lg:text-xs font-mono-tabular min-w-0"
               style={{ color: "var(--soft)" }}
             >
-              <label className="flex items-center gap-1 lg:gap-2 cursor-pointer">
-                <span className="hidden sm:inline">Speed</span>
+              <button
+                type="button"
+                onClick={() =>
+                  setPlayDelayMs((d) =>
+                    d <= 450 ? 1100 : d <= 750 ? 400 : 700
+                  )
+                }
+                className="sm:hidden landscape:hidden hlb-chip text-[10px] font-bold px-1.5 py-0.5 whitespace-nowrap cursor-pointer"
+                title="Cycle playback speed"
+              >
+                {playDelayMs <= 450 ? "1.5×" : playDelayMs >= 950 ? "0.6×" : "1×"}
+              </button>
+              <label className="hidden sm:flex landscape:flex items-center gap-1 lg:gap-2 cursor-pointer">
+                <span>Speed</span>
                 <input
                   type="range"
                   min={250}
@@ -2708,11 +2790,11 @@ export default function App() {
                   step={50}
                   value={playDelayMs}
                   onChange={(e) => setPlayDelayMs(Number(e.target.value))}
-                  className="w-[38px] sm:w-[60px] lg:w-[72px] cursor-pointer"
+                  className="w-[60px] lg:w-[72px] cursor-pointer"
                   style={{ accentColor: "var(--blue)" }}
                   aria-label="Playback delay in milliseconds"
                 />
-                <span className="hidden sm:inline text-[11px] w-11">
+                <span className="text-[11px] w-11">
                   {playDelayMs}ms
                 </span>
               </label>
@@ -2731,8 +2813,13 @@ export default function App() {
         </div>
 
         {/* RIGHT / BOTTOM COLUMN: PSEUDOCODE + STEP EXPLANATION */}
-        <div className="flex flex-col gap-2 lg:gap-2.5 min-h-0 min-w-0 flex-1 landscape:flex-none">
+        <div
+          className={`flex flex-col gap-1.5 sm:gap-2 lg:gap-2.5 min-h-0 min-w-0 ${
+            mobileTab === "code" ? "flex-1" : "shrink-0"
+          } sm:flex-1 landscape:flex-none`}
+        >
           <PseudocodePanel
+            className={mobileTab === "code" ? "flex" : "hidden sm:flex landscape:flex"}
             title={
               activeId === "build-heap"
                 ? buildHeapMode === "max"
@@ -2765,7 +2852,7 @@ export default function App() {
 
           <section
             aria-live="polite"
-            className="hlb-card-sm shrink-0 min-h-[60px] max-h-[104px] lg:min-h-[92px] lg:max-h-[156px] overflow-y-auto px-2.5 py-2 lg:px-3.5 lg:py-2.5 text-[12px] lg:text-[13.5px] leading-snug lg:leading-relaxed flex flex-col justify-start gap-0.5 lg:gap-1"
+            className="hlb-card-sm shrink-0 min-h-[54px] max-h-[96px] sm:min-h-[60px] sm:max-h-[104px] lg:min-h-[92px] lg:max-h-[156px] overflow-y-auto px-2.5 py-1.5 sm:py-2 lg:px-3.5 lg:py-2.5 text-[12px] lg:text-[13.5px] leading-snug lg:leading-relaxed flex flex-col justify-start gap-0.5 lg:gap-1"
             style={{
               background: "var(--paper)",
               color: "var(--ink)",

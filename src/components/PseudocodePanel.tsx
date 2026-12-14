@@ -6,6 +6,7 @@ interface PseudocodePanelProps {
   subtitle: string;
   codeLines: CodeLine[];
   activeLines: number[];
+  className?: string;
 }
 
 export const PseudocodePanel: React.FC<PseudocodePanelProps> = ({
@@ -13,6 +14,7 @@ export const PseudocodePanel: React.FC<PseudocodePanelProps> = ({
   subtitle,
   codeLines,
   activeLines,
+  className = "flex",
 }) => {
   const activeSet = new Set(activeLines);
   const firstActiveRef = useRef<HTMLDivElement | null>(null);
@@ -28,18 +30,18 @@ export const PseudocodePanel: React.FC<PseudocodePanelProps> = ({
   let assignedRef = false;
 
   return (
-    <section className="hlb-card flex-1 min-h-0 flex flex-col p-2 lg:p-3 gap-1 lg:gap-2 overflow-hidden">
+    <section className={`hlb-card flex-1 min-h-0 flex-col p-2.5 sm:p-2 lg:p-3 gap-1.5 sm:gap-1 lg:gap-2 overflow-hidden ${className}`}>
       {/* Header */}
       <div
-        className="shrink-0 flex items-center justify-between pb-1 lg:pb-1.5 border-b-2 text-[10.5px] lg:text-xs font-semibold tracking-wide font-mono-tabular uppercase"
+        className="shrink-0 flex items-center justify-between gap-2 pb-1 lg:pb-1.5 border-b-2 text-[10.5px] lg:text-xs font-semibold tracking-wide font-mono-tabular uppercase"
         style={{ borderColor: "var(--line)", color: "var(--soft)" }}
       >
-        <span>{title}</span>
-        <span className="text-[10px] lg:text-[11px]">{subtitle}</span>
+        <span className="truncate">{title}</span>
+        <span className="text-[10px] lg:text-[11px] shrink-0">{subtitle}</span>
       </div>
 
-      {/* Pseudocode lines — compact on mobile, scales cleanly on desktop */}
-      <div className="flex-1 min-h-0 font-mono-tabular flex flex-col justify-start lg:justify-center overflow-y-auto lg:overflow-hidden text-[clamp(0.58rem,1.22vh,0.72rem)] lg:text-[clamp(0.68rem,1.35vh,0.84rem)]">
+      {/* Pseudocode lines — readable on mobile, scales cleanly on desktop */}
+      <div className="flex-1 min-h-0 font-mono-tabular flex flex-col justify-start lg:justify-center overflow-y-auto overflow-x-auto lg:overflow-hidden text-[11.5px] sm:text-[clamp(0.58rem,1.22vh,0.72rem)] lg:text-[clamp(0.68rem,1.35vh,0.84rem)]">
         {codeLines.map((line, idx) => {
           const isActive = line.num !== "" && activeSet.has(Number(line.num));
           const attachRef = isActive && !assignedRef;
