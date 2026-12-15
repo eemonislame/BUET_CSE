@@ -9,6 +9,7 @@ export type VisualizerId =
   | "increase-key"
   | "heapsort"
   | "bst"
+  | "bst-traversal"
   | "reverse-ll"
   | "merge-sort"
   | "insertion-sort"

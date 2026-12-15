@@ -20,6 +20,16 @@ import {
   BST_PRESET_LIST,
 } from "./algorithms/bst";
 import {
+  BST_PREORDER_CODE_LINES,
+  BST_TRAVERSAL_PRESETS,
+  BST_TRAVERSAL_PRESET_LIST,
+  BstTraversalMode,
+  BstTraversalTreeId,
+  buildBstTraversalTrace,
+  getBstTraversalCodeLines,
+  getBstTraversalCodeTitle,
+} from "./algorithms/bstTraversal";
+import {
   MAX_HEAPIFY_CODE_LINES,
   MAX_HEAP_PRESETS,
   MAX_HEAP_PRESET_LIST,
@@ -160,6 +170,7 @@ import { AlgorithmMeta, TopicId, TopicMeta, VisualizerId } from "./algorithms/ty
 import { ActivitySelectionStage } from "./components/ActivitySelectionStage";
 import { BfsStage } from "./components/BfsStage";
 import { BstStage } from "./components/BstStage";
+import { BstTraversalStage } from "./components/BstTraversalStage";
 import { BucketSortStage } from "./components/BucketSortStage";
 import { BuildHeapStage } from "./components/BuildHeapStage";
 import { CardZoomTransition } from "./components/CardZoomTransition";
@@ -263,7 +274,7 @@ const TOPIC_LIST: TopicMeta[] = [
     id: "bst",
     title: "Binary Search Tree",
     description:
-      "Master pointer rewiring in ordered binary trees across all five CLRS TREE_DELETE cases and successor swaps.",
+      "Master Pre-order, In-order, and Post-order BST traversals with live recursion stacks, plus CLRS TREE_DELETE pointer rewiring.",
     previewId: "bst",
     accentBg: "#FF8A1F",
     tilt: "sm:-rotate-[0.55deg]",
@@ -428,6 +439,21 @@ const ALGORITHM_LIST: AlgorithmMeta[] = [
     codeSub: "13 Lines · All Cases",
     codeLines: BST_CODE_LINES,
     presets: BST_PRESET_LIST,
+    hasSkipInit: false,
+  },
+  {
+    id: "bst-traversal",
+    title: "BST Traversals (Pre / In / Post)",
+    subtitle: "Tree · Recursive Walks · N-L-R / L-N-R / L-R-N",
+    description:
+      "Step through Pre-order, In-order (sorted BST output), and Post-order recursive traversals with mode-specific CLRS pseudocode and a live call stack.",
+    complexity: "Θ(n)",
+    tag: "BST",
+    topics: ["bst"],
+    codeTitle: "PREORDER-WALK(x)",
+    codeSub: "5 Lines · Recursive",
+    codeLines: BST_PREORDER_CODE_LINES,
+    presets: BST_TRAVERSAL_PRESET_LIST,
     hasSkipInit: false,
   },
   {
@@ -879,6 +905,25 @@ export default function App() {
     [bstCaseId]
   );
 
+  // BST Traversal State
+  const [bstTraversalMode, setBstTraversalMode] =
+    useState<BstTraversalMode>("preorder");
+  const [bstTraversalTreeId, setBstTraversalTreeId] =
+    useState<BstTraversalTreeId>("balanced");
+  const [bstTraversalStepIdx, setBstTraversalStepIdx] = useState(0);
+  const bstTraversalTrace = useMemo(
+    () => buildBstTraversalTrace(bstTraversalMode, bstTraversalTreeId),
+    [bstTraversalMode, bstTraversalTreeId]
+  );
+  const bstTraversalCodeLines = useMemo(
+    () => getBstTraversalCodeLines(bstTraversalMode),
+    [bstTraversalMode]
+  );
+  const bstTraversalCodeTitle = useMemo(
+    () => getBstTraversalCodeTitle(bstTraversalMode),
+    [bstTraversalMode]
+  );
+
   // Linked List State
   const [llStepIdx, setLlStepIdx] = useState(0);
 
@@ -1256,6 +1301,23 @@ export default function App() {
         minPlayDelay: 950,
       };
     }
+    if (activeId === "bst-traversal") {
+      const step =
+        bstTraversalTrace[bstTraversalStepIdx] || bstTraversalTrace[0];
+      const preset = BST_TRAVERSAL_PRESETS[bstTraversalMode];
+      return {
+        presetId: bstTraversalMode,
+        sidebarNoteHtml: preset.idea,
+        displayStep: `Step ${bstTraversalStepIdx + 1} / ${bstTraversalTrace.length}`,
+        activeLines: step.line >= 0 ? [step.line] : [],
+        phase: step.phase,
+        explanation: step.exp,
+        canBack: bstTraversalStepIdx > 0,
+        canNext: bstTraversalStepIdx < bstTraversalTrace.length - 1,
+        canSkipInit: false,
+        minPlayDelay: 550,
+      };
+    }
     if (activeId === "reverse-ll") {
       const st = LL_STEPS[llStepIdx];
       return {
@@ -1595,6 +1657,9 @@ export default function App() {
     comparisonStepIdx,
     comparisonPresetId,
     currentComparisonPreset,
+    bstTraversalMode,
+    bstTraversalTrace,
+    bstTraversalStepIdx,
     msModel,
     msStepIdx,
     msPresetId,
@@ -1667,6 +1732,13 @@ export default function App() {
     if (activeId === "bst") {
       if (bstStepIdx < currentBstCase.steps.length - 1) {
         setBstStepIdx((s) => s + 1);
+        return true;
+      }
+      return false;
+    }
+    if (activeId === "bst-traversal") {
+      if (bstTraversalStepIdx < bstTraversalTrace.length - 1) {
+        setBstTraversalStepIdx((s) => s + 1);
         return true;
       }
       return false;
@@ -1803,6 +1875,8 @@ export default function App() {
     heapsortTrace.length,
     bstStepIdx,
     currentBstCase.steps.length,
+    bstTraversalStepIdx,
+    bstTraversalTrace.length,
     llStepIdx,
     insertionStepIdx,
     insertionTrace.length,
@@ -1857,6 +1931,8 @@ export default function App() {
       setHeapsortStepIdx((s) => Math.max(0, s - 1));
     } else if (activeId === "bst") {
       setBstStepIdx((s) => Math.max(0, s - 1));
+    } else if (activeId === "bst-traversal") {
+      setBstTraversalStepIdx((s) => Math.max(0, s - 1));
     } else if (activeId === "reverse-ll") {
       setLlStepIdx((s) => Math.max(0, s - 1));
     } else if (activeId === "insertion-sort") {
@@ -1903,6 +1979,7 @@ export default function App() {
     else if (activeId === "increase-key") setIncreaseKeyStepIdx(0);
     else if (activeId === "heapsort") setHeapsortStepIdx(0);
     else if (activeId === "bst") setBstStepIdx(0);
+    else if (activeId === "bst-traversal") setBstTraversalStepIdx(0);
     else if (activeId === "reverse-ll") setLlStepIdx(0);
     else if (activeId === "insertion-sort") setInsertionStepIdx(0);
     else if (activeId === "quick-sort") setQuickSortStepIdx(0);
@@ -1991,6 +2068,9 @@ export default function App() {
       } else if (activeId === "bst") {
         setBstCaseId(presetId);
         setBstStepIdx(0);
+      } else if (activeId === "bst-traversal") {
+        setBstTraversalMode(presetId as BstTraversalMode);
+        setBstTraversalStepIdx(0);
       } else if (activeId === "insertion-sort") {
         setInsertionPresetId(presetId);
         setInsertionStepIdx(0);
@@ -2590,6 +2670,21 @@ export default function App() {
             {activeId === "bst" && (
               <BstStage bstCase={currentBstCase} stepIdx={bstStepIdx} />
             )}
+            {activeId === "bst-traversal" && (
+              <BstTraversalStage
+                mode={bstTraversalMode}
+                treeId={bstTraversalTreeId}
+                step={
+                  bstTraversalTrace[bstTraversalStepIdx] ||
+                  bstTraversalTrace[0]
+                }
+                onChangeTree={(nextTreeId) => {
+                  stopPlayback();
+                  setBstTraversalTreeId(nextTreeId);
+                  setBstTraversalStepIdx(0);
+                }}
+              />
+            )}
             {activeId === "reverse-ll" && (
               <LinkedListStage stepIdx={llStepIdx} />
             )}
@@ -2831,7 +2926,9 @@ export default function App() {
                     : heapOpsMode === "max"
                       ? "HEAP-EXTRACT-MAX(A)"
                       : "HEAP-EXTRACT-MIN(A)"
-                  : activeMeta.codeTitle
+                  : activeId === "bst-traversal"
+                    ? bstTraversalCodeTitle
+                    : activeMeta.codeTitle
             }
             subtitle={
               activeId === "heap-ops"
@@ -2845,7 +2942,9 @@ export default function App() {
                 ? buildHeapCodeLines
                 : activeId === "heap-ops"
                   ? heapOpsCodeLines
-                  : activeMeta.codeLines
+                  : activeId === "bst-traversal"
+                    ? bstTraversalCodeLines
+                    : activeMeta.codeLines
             }
             activeLines={viewState.activeLines}
           />

@@ -25,6 +25,7 @@ export const CARD_ACCENTS: Record<
   "increase-key": { bg: "#38BDF8", tilt: "sm:-rotate-[0.5deg]" },
   heapsort: { bg: "#B892FF", tilt: "sm:-rotate-[0.45deg]" },
   bst: { bg: "#FF8A1F", tilt: "sm:-rotate-[0.5deg]" },
+  "bst-traversal": { bg: "#38BDF8", tilt: "sm:rotate-[0.5deg]" },
   "reverse-ll": { bg: "#FFD21E", tilt: "sm:rotate-[0.55deg]" },
   "merge-sort": { bg: "#7CA8FF", tilt: "sm:-rotate-[0.55deg]" },
   "insertion-sort": { bg: "#FBBF24", tilt: "sm:rotate-[0.5deg]" },

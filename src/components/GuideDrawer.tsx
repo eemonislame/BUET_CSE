@@ -120,6 +120,18 @@ const ALGO_NOTES: Record<VisualizerId, AlgoSidebarNote> = {
     ],
     referenceHtml: "<strong>TRANSPLANT(T, a, b):</strong> <code>a</code>&rsquo;s parent &rarr; <code>b</code>; <code>b-&gt;parent = a-&gt;parent</code> (if <code>b</code> exists); <code>b</code>&rsquo;s children do not change.",
   },
+  "bst-traversal": {
+    quickSummary:
+      "Every depth-first tree walk visits each node once, its left subtree once, and its right subtree once—changing only whether visit(x.key) runs before (Pre-order), between (In-order), or after (Post-order) the two recursive calls.",
+    complexity: { best: "Θ(n)", avg: "Θ(n)", worst: "Θ(n)", space: "O(h)" },
+    highlights: [
+      "<strong>Pre-order (N-L-R):</strong> visits root before children—great for copying or serializing tree structure.",
+      "<strong>In-order (L-N-R):</strong> visits left, then node, then right—always yields keys in <strong>sorted ascending order</strong> for any BST.",
+      "<strong>Post-order (L-R-N):</strong> finishes both subtrees before visiting root—used for freeing nodes or bottom-up expression evaluation.",
+    ],
+    referenceHtml:
+      "<strong>Memory Note:</strong> Call stack depth equals tree height <code>h</code> (<code>O(log n)</code> balanced, <code>O(n)</code> skewed).",
+  },
   "reverse-ll": {
     quickSummary:
       "Dive recursively to the tail node, which becomes the new head. As each call unwinds back up, flip the next node's arrow backward to point at the current node and clear the old forward link.",
@@ -385,6 +397,7 @@ const COMPLEXITY_CHEATSHEET = [
   { name: "Build Heap", best: "O(n)", avg: "O(n)", worst: "O(n)", space: "O(1)" },
   { name: "Heapify / PQ Ops", best: "O(1)", avg: "O(log n)", worst: "O(log n)", space: "O(1)" },
   { name: "BFS / DFS", best: "Θ(V + E)", avg: "Θ(V + E)", worst: "Θ(V + E)", space: "O(V)" },
+  { name: "BST Traversals (Pre/In/Post)", best: "Θ(n)", avg: "Θ(n)", worst: "Θ(n)", space: "O(h)" },
   { name: "BST Delete", best: "O(log n)", avg: "O(log n)", worst: "O(n)", space: "O(h)" },
   { name: "Reverse Linked List", best: "Θ(n)", avg: "Θ(n)", worst: "Θ(n)", space: "O(n)" },
 ];

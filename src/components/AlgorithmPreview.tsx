@@ -2313,6 +2313,59 @@ export const AlgorithmPreview: React.FC<AlgorithmPreviewProps> = ({ id }) => {
     );
   }
 
+  if (id === "bst-traversal") {
+    return (
+      <svg
+        viewBox="0 0 280 165"
+        className="w-full h-full pointer-events-none select-none"
+        aria-hidden="true"
+      >
+        {/* Edges */}
+        <line x1="140" y1="30" x2="80" y2="74" stroke="#15803D" strokeWidth="2.2" />
+        <line x1="140" y1="30" x2="200" y2="74" stroke="#2563EB" strokeWidth="2.4" />
+        <line x1="80" y1="74" x2="46" y2="118" stroke="#15803D" strokeWidth="2" />
+        <line x1="80" y1="74" x2="114" y2="118" stroke="#15803D" strokeWidth="2" />
+        <line x1="200" y1="74" x2="166" y2="118" stroke="var(--edge)" strokeWidth="1.5" strokeDasharray="3 2" />
+        <line x1="200" y1="74" x2="234" y2="118" stroke="var(--edge)" strokeWidth="1.5" strokeDasharray="3 2" />
+
+        {/* Root 8 (visited #4) */}
+        <circle cx="140" cy="30" r="14" fill="#FEF08A" stroke="var(--edge)" strokeWidth="2" />
+        <text x="140" y="34" textAnchor="middle" className="font-mono-tabular" fontSize="11" fontWeight="800" fill="#1E1B18">8</text>
+        <rect x="149" y="12" width="16" height="12" rx="3" fill="#EA580C" stroke="var(--edge)" strokeWidth="1.2" />
+        <text x="157" y="21" textAnchor="middle" className="font-mono-tabular" fontSize="7.5" fontWeight="800" fill="#FFFFFF">#4</text>
+
+        {/* Left subtree 4 (#2), 2 (#1), 6 (#3) */}
+        <circle cx="80" cy="74" r="13" fill="#86EFAC" stroke="#15803D" strokeWidth="2" />
+        <text x="80" y="78" textAnchor="middle" className="font-mono-tabular" fontSize="10.5" fontWeight="800" fill="#14532D">4</text>
+        <rect x="89" y="57" width="15" height="11" rx="3" fill="#15803D" stroke="var(--edge)" strokeWidth="1.1" />
+        <text x="96.5" y="65.5" textAnchor="middle" className="font-mono-tabular" fontSize="7" fontWeight="800" fill="#FFFFFF">#2</text>
+
+        <circle cx="46" cy="118" r="12" fill="#86EFAC" stroke="#15803D" strokeWidth="2" />
+        <text x="46" y="122" textAnchor="middle" className="font-mono-tabular" fontSize="10" fontWeight="800" fill="#14532D">2</text>
+        <rect x="54" y="102" width="15" height="11" rx="3" fill="#15803D" stroke="var(--edge)" strokeWidth="1.1" />
+        <text x="61.5" y="110.5" textAnchor="middle" className="font-mono-tabular" fontSize="7" fontWeight="800" fill="#FFFFFF">#1</text>
+
+        <circle cx="114" cy="118" r="12" fill="#86EFAC" stroke="#15803D" strokeWidth="2" />
+        <text x="114" y="122" textAnchor="middle" className="font-mono-tabular" fontSize="10" fontWeight="800" fill="#14532D">6</text>
+        <rect x="122" y="102" width="15" height="11" rx="3" fill="#15803D" stroke="var(--edge)" strokeWidth="1.1" />
+        <text x="129.5" y="110.5" textAnchor="middle" className="font-mono-tabular" fontSize="7" fontWeight="800" fill="#FFFFFF">#3</text>
+
+        {/* Right subtree 12 (active), 10, 14 */}
+        <circle cx="200" cy="74" r="13" fill="#BFDBFE" stroke="#2563EB" strokeWidth="2" />
+        <text x="200" y="78" textAnchor="middle" className="font-mono-tabular" fontSize="10.5" fontWeight="800" fill="#1E3A8A">12</text>
+        <circle cx="166" cy="118" r="12" fill="var(--paper)" stroke="var(--edge)" strokeWidth="1.6" />
+        <text x="166" y="122" textAnchor="middle" className="font-mono-tabular" fontSize="10" fontWeight="700" fill="var(--ink-soft)">10</text>
+        <circle cx="234" cy="118" r="12" fill="var(--paper)" stroke="var(--edge)" strokeWidth="1.6" />
+        <text x="234" y="122" textAnchor="middle" className="font-mono-tabular" fontSize="10" fontWeight="700" fill="var(--ink-soft)">14</text>
+
+        {/* Bottom label */}
+        <text x="140" y="152" textAnchor="middle" className="font-mono-tabular" fontSize="8.8" fontWeight="800" fill="var(--ink-soft)">
+          Pre (N-L-R) · In (L-N-R) · Post (L-R-N)
+        </text>
+      </svg>
+    );
+  }
+
   // merge-sort
   return (
     <svg
