@@ -33,7 +33,7 @@
   --black-node: #232323;
   --black-node-ink: #FBF8F1;
 
-  --display: "Chewy", system-ui, cursive;
+  --display: "Anton", Impact, system-ui, sans-serif;
   --body: "Source Sans 3", -apple-system, BlinkMacSystemFont, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, monospace;
   color-scheme: light;
@@ -98,6 +98,7 @@ body,
 
 .font-display {
   font-family: var(--display);
+  font-weight: 400;
 }
 
 .font-mono-tabular {

@@ -60,7 +60,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
             <h2
-              className="font-display text-3xl sm:text-4xl tracking-wide leading-tight"
+              className="font-display text-3xl sm:text-4xl uppercase tracking-wide leading-tight"
               style={{ color: "var(--ink)" }}
             >
               Topics

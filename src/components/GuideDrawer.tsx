@@ -456,7 +456,7 @@ export const GuideDrawer: React.FC<GuideDrawerProps> = ({
               <BookOpen className="w-5 h-5 shrink-0" style={{ color: "var(--orange)" }} />
             )}
             <div className="flex flex-col min-w-0">
-              <span className="font-display text-xl leading-none truncate" style={{ color: "var(--ink)" }}>
+              <span className="font-display text-xl uppercase tracking-wide leading-none truncate" style={{ color: "var(--ink)" }}>
                 {isVisualizer ? "Algorithm Notes" : "CS Cheat Sheet"}
               </span>
               <span className="text-xs mt-0.5 truncate" style={{ color: "var(--soft)" }}>
