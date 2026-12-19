@@ -60,8 +60,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
             <h2
-              className="font-display text-3xl sm:text-4xl uppercase tracking-wide leading-tight"
-              style={{ color: "var(--ink)" }}
+              className="font-display comic-topics-title inline-block origin-left rotate-[1.4deg] text-[40px] sm:text-[50px] uppercase tracking-[0.02em] leading-[0.95] pr-1.5 mb-1.5"
             >
               Topics
             </h2>
@@ -111,8 +110,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 >
                   <div className="flex flex-wrap items-baseline gap-x-3.5 gap-y-0.5 min-w-0">
                     <span
-                      className="font-display text-2xl sm:text-[26px] uppercase tracking-wide leading-none"
-                      style={{ color: "#181818" }}
+                      className="font-display topic-heading-outline text-[26px] sm:text-[28px] uppercase tracking-[0.055em] leading-none"
                     >
                       {topic.title}
                     </span>

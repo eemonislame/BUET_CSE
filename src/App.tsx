@@ -2396,30 +2396,25 @@ export default function App() {
           )}
 
           {activeView === "home" ? (
-            <h1
-              className="inline-flex items-stretch min-w-0 leading-none rounded-lg border-2 overflow-hidden"
-              style={{
-                borderColor: "var(--edge)",
-                boxShadow: "2.5px 2.5px 0 var(--shadow)",
-              }}
-            >
-              <span
-                className="shrink-0 inline-flex items-center px-1.5 sm:px-2.5 py-1 font-display text-[13.5px] sm:text-[17px] lg:text-[19px] font-normal uppercase tracking-wide whitespace-nowrap"
-                style={{
-                  background: "var(--yellow)",
-                  color: "var(--on-yellow)",
-                  borderRight: "2px solid var(--edge)",
-                }}
-              >
-                Visual CS
+            <h1 className="comic-brand-box inline-flex items-center gap-2 sm:gap-3 min-w-0 leading-none -rotate-[0.9deg] hover:rotate-0">
+              <span className="comic-brand-yellow comic-halftone shrink-0 inline-flex items-center px-2 sm:px-3.5 py-1 sm:py-1.5">
+                <span className="comic-brand-unskew inline-flex items-center gap-1.5 sm:gap-2 font-display text-[15px] sm:text-[21px] lg:text-[24px] font-normal uppercase tracking-[0.04em] whitespace-nowrap">
+                  <svg
+                    viewBox="0 0 20 18"
+                    className="hidden sm:block w-[18px] h-[16px] lg:w-[22px] lg:h-[19px] shrink-0"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <line x1="10" y1="4" x2="4" y2="14" stroke="#181818" strokeWidth="2.4" strokeLinecap="round" />
+                    <line x1="10" y1="4" x2="16" y2="14" stroke="#181818" strokeWidth="2.4" strokeLinecap="round" />
+                    <circle cx="10" cy="4" r="3" fill="#FF8A1F" stroke="#181818" strokeWidth="2" />
+                    <circle cx="4" cy="14" r="2.7" fill="#FFFFFF" stroke="#181818" strokeWidth="1.9" />
+                    <circle cx="16" cy="14" r="2.7" fill="#63E2E0" stroke="#181818" strokeWidth="1.9" />
+                  </svg>
+                  <span>Visual CS</span>
+                </span>
               </span>
-              <span
-                className="inline-flex items-center px-2 sm:px-3 py-1 font-display text-[14.5px] sm:text-[19px] lg:text-[21px] font-normal uppercase tracking-wide truncate"
-                style={{
-                  background: "var(--surface)",
-                  color: "var(--ink)",
-                }}
-              >
+              <span className="comic-brand-title font-display text-[17px] sm:text-[24px] lg:text-[28px] font-normal uppercase tracking-[0.03em] truncate pr-1">
                 Algorithm Visualizer
               </span>
             </h1>
